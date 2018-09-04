@@ -1,0 +1,7 @@
+*.*~
+*~
+*.pyc
+.*.swp
+.idea/workspace.xml
+.idea/proto.iml
+.idea/misc.xml

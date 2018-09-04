@@ -1,0 +1,352 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2017-12-20 15:30+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: admin.py:74 admin.py:144
+msgid "Details"
+msgstr ""
+
+#: admin.py:79
+msgid "Font"
+msgstr ""
+
+#: admin.py:93
+msgid "Align"
+msgstr ""
+
+#: admin.py:104
+msgid "Borders"
+msgstr ""
+
+#: admin.py:114 models.py:290
+msgid "Pattern"
+msgstr ""
+
+#: admin.py:153
+msgid "Related tables"
+msgstr ""
+
+#: admin.py:161
+msgid "Enabling"
+msgstr ""
+
+#: admin.py:167
+msgid "Default styles"
+msgstr ""
+
+#: admin.py:177 admin.py:179 models.py:112 models.py:129
+msgid "Export"
+msgstr ""
+
+#: forms.py:24
+msgid ""
+"You must set the template when you choose one of HTML or PDF export types"
+msgstr ""
+
+#: forms.py:37
+msgid "Some characters are invalids. Ex.[]:\\?/* "
+msgstr ""
+
+#: models.py:22
+msgid "PDF_TEMPLATES_PATH is not set in your settings.py"
+msgstr ""
+
+#: models.py:24
+msgid " TEMP_PATH is not set in your settings.py"
+msgstr ""
+
+#: models.py:37
+msgid "Template description"
+msgstr ""
+
+#: models.py:38
+msgid "Name"
+msgstr ""
+
+#: models.py:41
+msgid "Export template"
+msgstr ""
+
+#: models.py:42
+msgid "Esport templates"
+msgstr ""
+
+#: models.py:61
+msgid "Export description"
+msgstr ""
+
+#: models.py:62
+msgid "Action name"
+msgstr ""
+
+#: models.py:63
+msgid "File name"
+msgstr ""
+
+#: models.py:63
+msgid "It's possibile set model info. Example:"
+msgstr ""
+
+#: models.py:64
+msgid "File type"
+msgstr ""
+
+#: models.py:65
+msgid "Template"
+msgstr ""
+
+#: models.py:65
+msgid "To set only if you want to export in PDF or HTML"
+msgstr ""
+
+#: models.py:66
+msgid "Reference application"
+msgstr ""
+
+#: models.py:67
+msgid "Reference model"
+msgstr ""
+
+#: models.py:67
+msgid "Main model for data export"
+msgstr ""
+
+#: models.py:68
+msgid "Search depth between models"
+msgstr ""
+
+#: models.py:70
+msgid "Enabled groups for this export"
+msgstr ""
+
+#: models.py:71
+msgid "Exclude models"
+msgstr ""
+
+#: models.py:73 models.py:134
+msgid "Model header style"
+msgstr ""
+
+#: models.py:73 models.py:74 models.py:75
+msgid "Main style, you can overload it in each cell"
+msgstr ""
+
+#: models.py:74 models.py:135
+msgid "Field header style"
+msgstr ""
+
+#: models.py:75 models.py:136
+msgid "Column header style"
+msgstr ""
+
+#: models.py:79
+msgid "Export model"
+msgstr ""
+
+#: models.py:80
+msgid "Export models"
+msgstr ""
+
+#: models.py:111
+msgid "Sheet order"
+msgstr ""
+
+#: models.py:113
+msgid "Sheet name"
+msgstr ""
+
+#: models.py:117
+msgid "Export sheet"
+msgstr ""
+
+#: models.py:118
+msgid "Export sheets"
+msgstr ""
+
+#: models.py:128
+msgid "Column order"
+msgstr ""
+
+#: models.py:130
+msgid "Sheet"
+msgstr ""
+
+#: models.py:131
+msgid "Model"
+msgstr ""
+
+#: models.py:132
+msgid "Field"
+msgstr ""
+
+#: models.py:133
+msgid "Field header"
+msgstr ""
+
+#: models.py:139
+msgid "Export field"
+msgstr ""
+
+#: models.py:140
+msgid "Export fields"
+msgstr ""
+
+#: models.py:249
+msgid "Style title"
+msgstr ""
+
+#: models.py:253
+msgid "Font weight"
+msgstr ""
+
+#: models.py:254
+msgid "Chars group"
+msgstr ""
+
+#: models.py:255
+msgid "Colour"
+msgstr ""
+
+#: models.py:256
+msgid "Font name"
+msgstr ""
+
+#: models.py:258
+msgid "Italics"
+msgstr ""
+
+#: models.py:259
+msgid "Profile"
+msgstr ""
+
+#: models.py:260
+msgid "Shadow"
+msgstr ""
+
+#: models.py:262
+msgid "Underline"
+msgstr ""
+
+#: models.py:265
+msgid "Direction"
+msgstr ""
+
+#: models.py:266
+msgid "Horizontal align"
+msgstr ""
+
+#: models.py:267
+msgid "Indent"
+msgstr ""
+
+#: models.py:268
+msgid "Rotation"
+msgstr ""
+
+#: models.py:269
+msgid "Shrink and fit"
+msgstr ""
+
+#: models.py:270
+msgid "Vertical align"
+msgstr ""
+
+#: models.py:271
+msgid "Wrap"
+msgstr ""
+
+#: models.py:274
+msgid "Left"
+msgstr ""
+
+#: models.py:275
+msgid "Right"
+msgstr ""
+
+#: models.py:276
+msgid "Top"
+msgstr ""
+
+#: models.py:277
+msgid "Bottom"
+msgstr ""
+
+#: models.py:278
+msgid "Diagonal"
+msgstr ""
+
+#: models.py:279
+msgid "Left colour"
+msgstr ""
+
+#: models.py:280
+msgid "Right colour"
+msgstr ""
+
+#: models.py:281
+msgid "Top colour"
+msgstr ""
+
+#: models.py:282
+msgid "Bottom colour"
+msgstr ""
+
+#: models.py:283
+msgid "Diagonal colour"
+msgstr ""
+
+#: models.py:284
+msgid "Enable diagonal 1"
+msgstr ""
+
+#: models.py:285
+msgid "Enable diagonal 2"
+msgstr ""
+
+#: models.py:288
+msgid "Background colour"
+msgstr ""
+
+#: models.py:289
+msgid "Foreground colour"
+msgstr ""
+
+#: models.py:294
+msgid "Export cell style"
+msgstr ""
+
+#: models.py:295
+msgid "Export cell styles"
+msgstr ""
+
+#: utils_extractor.py:348
+#, python-format
+msgid "Cannot delete old temporary file: %(filepath)s"
+msgstr ""
+
+#: utils_extractor.py:373
+msgid "No filetype found for saving"
+msgstr ""
+
+#: views.py:76 views.py:105
+msgid "Model not found"
+msgstr ""
+
+#: views.py:93
+msgid "Attribute not found"
+msgstr ""
