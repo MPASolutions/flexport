@@ -31,8 +31,15 @@ except:
   def create_pdf():
     pass
 from exceptions import IndexError
+from decimal import Decimal
 
 ################################## UTILS FUNCTIONS ##################################
+def adapt_value(value):
+  if type(value)!=Decimal:
+    return value
+  else:
+    return float(value)
+
 def rgetattr(instance=None,field=''):
   '''
   Custom robust getattr because Istance can be None
@@ -234,7 +241,7 @@ def add_field(OUT,_field):
       for j,_val in enumerate(val):
         header =  field['header'] if (field['header'] not in ['',u'',None]) else key.replace('_',' ').capitalize()
         _OUTPUT.append([{
-                  'value':  _val, 
+                  'value':  _val,
                   'order':  field['order'],
                   'header': header,
                   'style_column_id': field['style_column_id'],
@@ -254,14 +261,14 @@ def add_field(OUT,_field):
         else:
           keys = field['header']
         for key in keys:
-          values_by_keys = []
-          try:
-           _value = _val[key]
-          except:
-            _value = None
+          #values_by_keys = []
+          #try:
+          # _value = _val[key]
+          #except:
+          #  _value = None
           __OUTPUT.append(
                      {
-                       'value':  _val.get(key,None), 
+                       'value':  _val.get(key,None),
                        'order':  field['order'],
                        'header': key.replace('_',' ').capitalize(),
                        'style_column_id': field['style_column_id'],
@@ -288,7 +295,7 @@ def add_field(OUT,_field):
     for key in keys:
       #raise Exception(key,val,val.get(key,None))
       OUT = appendi_destra(OUT,[[{
-              'value':  val.get(key,None) if val!=None else None, 
+              'value':  val.get(key,None) if val!=None else None,
               'order':  field['order'],
               'header': key.replace('_',' ').capitalize(),
               'style_column_id': field['style_column_id'],
@@ -370,7 +377,7 @@ def _extractor(export,filepath=None,qs=None,show=False):
         #print >> sys.stderr, 'extractor: instance %s - %s %s %s (kb)' % (instance.pk,m0,m1-m0,m2-m1)
         #mem += m2-m0
         for a in data_flat:
-          ROWS_OUT.append([i['value'] for i in a])
+          ROWS_OUT.append([adapt_value(i['value']) for i in a])
         # CREAZIONE HEADER
         if j==0:
           num_colonne = len(data_flat)
