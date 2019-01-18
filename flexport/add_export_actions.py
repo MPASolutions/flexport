@@ -15,7 +15,7 @@ def export_actions_for_model(model,request):
   actions = []
   def action_builder(EXP):
     action = lambda modeladmin, request, qs: create_extraction(request, EXP.id,qs)
-    action.func_name = 'EXP_action_%s' % EXP.id
+    action.__name__ = 'EXP_action_%s' % EXP.id # verificare se è corretto
     action.short_description = EXP.action_name
     return action
   for EXP in  Export.objects.filter(model = model_ct, active=True):
@@ -30,8 +30,7 @@ def patch_admin_site_actions():
     def wrapped(request,*args,**kwargs):
       actions = func(request,*args,**kwargs)
       for action in export_actions_for_model(m,request):
-        actions.update({action.func_name: (action,action.func_name,action.short_description)}) 
-#        actions.insert(0, action.func_name, (action,action.func_name,action.short_description)) #.append(action) # <- non funziona perchè è un SortedDict()e non un array
+        actions.update({action.__name__: (action,action.__name__,action.short_description)})
       return actions
     wrapped._already_wrapped = True
     return wrapped
