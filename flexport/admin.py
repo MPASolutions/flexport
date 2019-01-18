@@ -6,10 +6,11 @@ from django.contrib import admin
 from django.template import RequestContext
 from django.utils.translation import ugettext as _
 from django.conf import settings
+from django.utils.safestring import mark_safe
 
 # flexport packet
-from models import Export, SheetExport, FieldExport, StyleExport, ExportTemplate
-from forms import ExportForm,SheetExportForm
+from .models import Export, SheetExport, FieldExport, StyleExport, ExportTemplate
+from .forms import ExportForm,SheetExportForm
 
 from django.contrib.contenttypes.models import ContentType
 admin.site.register(ContentType)
@@ -174,8 +175,7 @@ class ExportAdmin(admin.ModelAdmin):
     )  
     # link nella change_list per testare l'export di tutti i dati del modello impostato
     def _export_all(self,obj):
-        return ('<a href="%s/extract/%d/">'+_('Export')+'</a>') % (settings.FORCE_SCRIPT_NAME_URL if settings.FORCE_SCRIPT_NAME_URL else '',obj.id)
-    _export_all.allow_tags = True
+        return mark_safe(('<a href="%s/extract/%d/">'+_('Export')+'</a>') % (settings.FORCE_SCRIPT_NAME_URL if settings.FORCE_SCRIPT_NAME_URL else '',obj.id))
     _export_all.verbose_name = _('Export')
 
 admin.site.register( Export,ExportAdmin )

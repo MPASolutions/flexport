@@ -9,7 +9,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.contrib.auth.models import Group
 from django.template import Context, Template
 # flexport packet
-from utils_extractor import extractor
+from .utils_extractor import extractor
 from .fields import ColorLiteField
 from django.utils.translation import ugettext_lazy as _
 
@@ -37,11 +37,11 @@ class ExportTemplate(models.Model):
     template = models.FileField(_("Template description"),upload_to=settings.PDF_TEMPLATES_PATH)
     name = models.CharField(_(u"Name"),max_length=50)
     class Meta:
-        db_table            = u'flexport_templates'
-        verbose_name        = _(u'Export template')
-        verbose_name_plural = _(u'Esport templates')
-    def __unicode__(self):
-      return u"%s" % (self.name)
+        db_table            = 'flexport_templates'
+        verbose_name        = _('Export template')
+        verbose_name_plural = _('Esport templates')
+    def __str__(self):
+      return self.name
 
 def get_apps_labels():
   return [(i,i) for i in ContentType.objects.values_list('app_label',flat=True).distinct()]
@@ -58,28 +58,28 @@ class Export(models.Model):
 #        APPS = ((None,None),)
     EXPORT_TYPES   = (('xlsx','Excel XLSX'),('xls','Excel XLS'),('pdf','PDF'),('html','HTML'))
     # fields
-    description    = models.TextField(_(u"Export description"),blank=True,null=True)
-    action_name    = models.CharField(_(u"Action name"),max_length=50)
-    file_name      = models.CharField(_(u'File name'),max_length=50,help_text=_(u"It's possibile set model info. Example:")+'"{{NOME}}_{% now "Y-m-d_H-i" %}"')
-    file_type      = models.CharField(_(u'File type'),max_length=10,choices=EXPORT_TYPES,default='xlsx')
-    template       = models.ForeignKey('ExportTemplate',verbose_name=_('Template'),blank=True,null=True,help_text=_('To set only if you want to export in PDF or HTML'))
-    app            = models.CharField(_(u'Reference application'),max_length=100,choices=[])
-    model          = models.ForeignKey(ContentType,verbose_name=_(u'Reference model'),help_text = _(u"Main model for data export"))
-    depth          = models.IntegerField(_(u'Search depth between models'),choices=[(i,i) for i in range(1,11)],default=3)
+    description    = models.TextField(_("Export description"),blank=True,null=True)
+    action_name    = models.CharField(_("Action name"),max_length=50)
+    file_name      = models.CharField(_('File name'),max_length=50,help_text=_("It's possibile set model info. Example:")+'"{{NOME}}_{% now "Y-m-d_H-i" %}"')
+    file_type      = models.CharField(_('File type'),max_length=10,choices=EXPORT_TYPES,default='xlsx')
+    template       = models.ForeignKey('ExportTemplate',verbose_name=_('Template'),blank=True,null=True,help_text=_('To set only if you want to export in PDF or HTML'), on_delete=models.CASCADE)
+    app            = models.CharField(_('Reference application'),max_length=100,choices=[])
+    model          = models.ForeignKey(ContentType,verbose_name=_('Reference model'),help_text = _("Main model for data export"), on_delete=models.CASCADE)
+    depth          = models.IntegerField(_('Search depth between models'),choices=[(i,i) for i in range(1,11)],default=3)
     active         = models.BooleanField('Active',default=True,blank=True)
-    groups         = models.ManyToManyField(Group,verbose_name=_(u"Enabled groups for this export"),blank=True)
-    exclude_models = models.ManyToManyField(ContentType,verbose_name=_(u'Exclude models'),blank=True,related_name='exclude_models')
+    groups         = models.ManyToManyField(Group,verbose_name=_("Enabled groups for this export"),blank=True)
+    exclude_models = models.ManyToManyField(ContentType,verbose_name=_('Exclude models'),blank=True,related_name='exclude_models')
 
-    style_model    = models.ForeignKey('StyleExport',verbose_name=_(u'Model header style'),blank=True,null=True,related_name='style_model_main',help_text=_(u"Main style, you can overload it in each cell"))
-    style_field    = models.ForeignKey('StyleExport',verbose_name=_(u'Field header style'),blank=True,null=True,related_name='style_field_main',help_text=_(u"Main style, you can overload it in each cell"))
-    style_column   = models.ForeignKey('StyleExport',verbose_name=_(u'Column header style'),blank=True,null=True,related_name='style_column_main',help_text=_(u"Main style, you can overload it in each cell"))
+    style_model    = models.ForeignKey('StyleExport',verbose_name=_('Model header style'),blank=True,null=True,related_name='style_model_main',help_text=_(u"Main style, you can overload it in each cell"), on_delete=models.CASCADE)
+    style_field    = models.ForeignKey('StyleExport',verbose_name=_('Field header style'),blank=True,null=True,related_name='style_field_main',help_text=_(u"Main style, you can overload it in each cell"), on_delete=models.CASCADE)
+    style_column   = models.ForeignKey('StyleExport',verbose_name=_('Column header style'),blank=True,null=True,related_name='style_column_main',help_text=_(u"Main style, you can overload it in each cell"), on_delete=models.CASCADE)
 
     class Meta:
-        db_table            = u'flexport_exports'
-        verbose_name        = _(u'Export model')
-        verbose_name_plural = _(u'Export models')
-    def __unicode__(self):
-      return u"%s" % (self.action_name)
+        db_table            = 'flexport_exports'
+        verbose_name        = _('Export model')
+        verbose_name_plural = _('Export models')
+    def __str__(self):
+      return self.action_name
     def extractor(self,filepath=None,qs=None):
         return extractor(self,filepath,qs)
     def get_filename(self):
@@ -108,39 +108,39 @@ class SheetExport(models.Model):
     '''
     Model for set export sheets
     '''
-    order      = models.IntegerField(_(u'Sheet order'))
-    export     = models.ForeignKey('Export',verbose_name=_(u'Export'))
-    sheet_name = models.CharField(max_length=30,verbose_name=_(u'Sheet name'))
+    order      = models.IntegerField(_('Sheet order'))
+    export     = models.ForeignKey('Export',verbose_name=_('Export'), on_delete=models.CASCADE)
+    sheet_name = models.CharField(max_length=30,verbose_name=_('Sheet name'))
 #    class Meta(Sortable.Meta):
     class Meta:
-        db_table            = u'flexport_sheets'
-        verbose_name        = _(u'Export sheet')
-        verbose_name_plural = _(u'Export sheets')
+        db_table            = 'flexport_sheets'
+        verbose_name        = _('Export sheet')
+        verbose_name_plural = _('Export sheets')
         #ordering            = ['order']
-    def __unicode__(self):
-      return u"%s" % (self.sheet_name)
+    def __str__(self):
+      return self.sheet_name
 
 class FieldExport(models.Model):
     '''
     Fields that are included in sheets with style features
     NOTE: possibility of recursion / duplication of lines per data 1TM
     '''
-    order        = models.PositiveIntegerField(_(u'Column order'))
-    export       = models.ForeignKey('Export',verbose_name=_(u'Export'))
-    sheet        = models.ForeignKey('SheetExport',verbose_name=_('Sheet'))
+    order        = models.PositiveIntegerField(_('Column order'))
+    export       = models.ForeignKey('Export',verbose_name=_('Export'), on_delete=models.CASCADE)
+    sheet        = models.ForeignKey('SheetExport',verbose_name=_('Sheet'), on_delete=models.CASCADE)
     model        = models.CharField(_('Model'),max_length=2000)
     field        = models.CharField(_("Field"),max_length=2000,blank=True,null=True)
     field_header = models.CharField(_("Field header"),max_length=255,blank=True,null=True)
-    style_model  = models.ForeignKey('StyleExport',verbose_name=_('Model header style'),blank=True,null=True,related_name='style_model')
-    style_field  = models.ForeignKey('StyleExport',verbose_name=_('Field header style'),blank=True,null=True,related_name='style_field')
-    style_column = models.ForeignKey('StyleExport',verbose_name=_('Column header style'),blank=True,null=True,related_name='style_column')
+    style_model  = models.ForeignKey('StyleExport',verbose_name=_('Model header style'),blank=True,null=True,related_name='style_model', on_delete=models.CASCADE)
+    style_field  = models.ForeignKey('StyleExport',verbose_name=_('Field header style'),blank=True,null=True,related_name='style_field', on_delete=models.CASCADE)
+    style_column = models.ForeignKey('StyleExport',verbose_name=_('Column header style'),blank=True,null=True,related_name='style_column', on_delete=models.CASCADE)
     class Meta:
-        db_table            = u'flexport_fields'
-        verbose_name        = _(u'Export field')
-        verbose_name_plural = _(u'Export fields')
+        db_table            = 'flexport_fields'
+        verbose_name        = _('Export field')
+        verbose_name_plural = _('Export fields')
         ordering            = ['sheet','order']
-    def __unicode__(self):
-      return u"%s %s" % (self.model,(self.field or ''))
+    def __str__(self):
+      return "%s %s" % (self.model,(self.field or ''))
     def get_style_model(self):
       if self.style_model:
         return self.style_model
@@ -290,11 +290,11 @@ class StyleExport(models.Model):
     pattern     = models.CharField(_('Pattern'),max_length=50,choices=PATTERN,default ='none')
 
     class Meta:
-        db_table            = u'flexport_styles'
-        verbose_name        = _(u'Export cell style')
-        verbose_name_plural = _(u'Export cell styles')
-    def __unicode__(self):
-      return u"%s" % (self.name)
+        db_table            = 'flexport_styles'
+        verbose_name        = _('Export cell style')
+        verbose_name_plural = _('Export cell styles')
+    def __str__(self):
+      return self.name
     
     @property
     def css(self):
@@ -324,9 +324,3 @@ class StyleExport(models.Model):
           'fg_color': dict(COLOURS_DECOD)[self.fore_colour],
           #'parrern': None,
         }
-    
-try:
-    from mpaauth.utils import add_read_permissions
-    add_read_permissions(globals())
-except:
-    pass

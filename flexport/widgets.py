@@ -1,6 +1,8 @@
+from django import forms
+from django.conf import settings
 from django.forms.widgets import Select
-from django.utils.safestring import mark_saf
-from dajngo.conf import settings
+from django.utils.safestring import mark_safe
+
 
 class ColorPickerLiteWidget(Select):
 
@@ -17,7 +19,7 @@ class ColorPickerLiteWidget(Select):
 
     def render(self, name, value, attrs=None):
         rendered = super(ColorPickerLiteWidget, self).render(name, value, attrs)
-        return rendered + mark_safe(u'''<script type="text/javascript">
+        return rendered + mark_safe('''<script type="text/javascript">
             $(document).ready(function(){  
                 $('#id_%s').colorpicker({  
                     size: 20,  

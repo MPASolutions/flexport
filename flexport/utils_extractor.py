@@ -19,8 +19,8 @@ except: # django > 1.9
 from django.utils.translation import ugettext as _
 
 # flexport packet
-from utils_configure import get_model_elements, get_model_elements_values, get_all_available_elements
-from logging_flexport import init_logger
+from .utils_configure import get_model_elements, get_model_elements_values, get_all_available_elements
+from .logging_flexport import init_logger
 from django.template.loader import render_to_string
 from django.http import HttpResponse,Http404
 from django.db.models import Q
@@ -30,7 +30,6 @@ except:
   # TODO
   def create_pdf():
     pass
-from exceptions import IndexError
 from decimal import Decimal
 
 ################################## UTILS FUNCTIONS ##################################
@@ -58,7 +57,7 @@ def rgetattr(instance=None,field=''):
 def show_mem(message=None):
     mem = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     if message:
-        print >> sys.stderr, '%s: %s (kb)' % (message, mem)
+        print(sys.stderr, '%s: %s (kb)' % (message, mem))
     return mem
 ################################## UTIL FUNCTIONS ##################################
 
@@ -83,7 +82,7 @@ def build_nested_structure(base_model_origin,paths):
       if part not in current_level['children']:
         current_level['children'][part] = {'fields':[],'children':{},'model':  base_model}
       if len(__path) == j+1: # se sono in fondo al path
-        if path['field'] not in [None,'',u'']:
+        if path['field'] not in [None,'','']:
           fields_name = [path['field']]
         else:
           fields_name = [_field.attname for _field in base_model._meta.fields]
@@ -125,7 +124,7 @@ def build_django_paths_models(base_model_origin,paths):
       __full_path = ''
       __path_internal = []
       for _path in __path:
-        print base_model,_path
+        print(base_model,_path)
         if _path!='':
             field = base_model._meta.get_field(_path)
             base_model = field.related_model
@@ -164,7 +163,6 @@ def _get_instances(instance,part):
 
   #m1 = show_mem()
   #if m1-m0:
-  #  print >> sys.stderr, 'extractor: _get_instances %s.%s.%s - %s %s (kb)' % (type(instance),instance and instance.pk or '',part,m0,m1-m0)
 
   return _instances
 
@@ -194,7 +192,7 @@ def get_fields(instance,structure):
 def build_nested_data(instance,structure): # structure = {'children':DICT, 'fields': []}
   children = {}
   #m0 = show_mem()
-  for key, value in structure['children'].iteritems():
+  for (key, value) in structure['children'].items():
     _instances = _get_instances(instance,key) # sono tutte le istanze data dalla singola chiave del children
     children[key] = []
     for _instance in _instances:
@@ -203,7 +201,6 @@ def build_nested_data(instance,structure): # structure = {'children':DICT, 'fiel
       children[key].append(build_nested_data(None,value))
   #m1 = show_mem()
   #if m1-m0:
-  #  print >> sys.stderr, 'extractor: build_nested_data %s.%s - %s %s (kb)' % (type(instance),instance and instance.pk or '',m0,m1-m0)
   return {
     'children': children,
     'fields':   get_fields(instance,structure)
@@ -212,7 +209,6 @@ def build_nested_data(instance,structure): # structure = {'children':DICT, 'fiel
 #-------------------------- RICSOTRUZIONE DATI FLAT ---------------------------------- 
 
 def appendi_destra(fields_groups,new_fields): # almeno [[]] , [[]]
-  #print fields_groups,new_fields
   if len(new_fields)== 0:
     return fields_groups
   if len(fields_groups)==0:
@@ -224,12 +220,10 @@ def appendi_destra(fields_groups,new_fields): # almeno [[]] , [[]]
   return OUT
 
 def add_field(OUT,_field):
-  #print '#',_field,'#'
-  key,field = [i for i in _field.iteritems()][0]
+  key,field = [i for i in _field.items()][0] # verificare oerchè era iteritems
   val = field['value']
 
   if (type(field['header']) != types.ListType) and (type(val) not in [types.DictionaryType,types.ListType]):
-    #print 'tipo 1',field
     OUT = appendi_destra(OUT,[[field]])
 
 
@@ -237,9 +231,8 @@ def add_field(OUT,_field):
     _OUTPUT = []
 
     if len(val) > 0 and type(val[0]) != types.DictionaryType:
-      #print 'tipo 3 A',field
       for j,_val in enumerate(val):
-        header =  field['header'] if (field['header'] not in ['',u'',None]) else key.replace('_',' ').capitalize()
+        header =  field['header'] if (field['header'] not in ['','',None]) else key.replace('_',' ').capitalize()
         _OUTPUT.append([{
                   'value':  _val,
                   'order':  field['order'],
@@ -251,21 +244,13 @@ def add_field(OUT,_field):
       OUT = appendi_destra(OUT,_OUTPUT)
  
     if len(val) > 0 and type(val[0]) == types.DictionaryType: # QUESTA E' L'ULTIMA COSA DA SISTEMARE....
-      #print '---------------------------'
-      #print 'tipo 3 B',field
       for j,_val in enumerate(val):
-       # ***
         __OUTPUT = []
         if field['header']==None:
           keys = [key in val.keys()]
         else:
           keys = field['header']
         for key in keys:
-          #values_by_keys = []
-          #try:
-          # _value = _val[key]
-          #except:
-          #  _value = None
           __OUTPUT.append(
                      {
                        'value':  _val.get(key,None),
@@ -276,24 +261,17 @@ def add_field(OUT,_field):
                        'style_model_id':  field['style_model_id'],
                        })
         _OUTPUT.append(__OUTPUT)
-      #print
-      #print _OUTPUT
-      #print
-      #print '---------------------------'
       OUT = appendi_destra(OUT,_OUTPUT)
       
       
       
   elif (type(val) == types.DictionaryType) or (type(field['header']) == types.ListType): # *** prima era or
-    #print 'tipo 2',field
-    
-    if field['header'] in ['',u'',None]:
+
+    if field['header'] in ['','',None]:
       keys = list(val.keys())
     else:
       keys = field['header']
-    #raise Exception('test')
     for key in keys:
-      #raise Exception(key,val,val.get(key,None))
       OUT = appendi_destra(OUT,[[{
               'value':  val.get(key,None) if val!=None else None,
               'order':  field['order'],
@@ -311,7 +289,7 @@ def get_flat_fields(data,OUT = []):# NOTA: ritorna [[A,B,C]] oppure [[A,B,C1],[A
   # NOTA : attenzione -> qui devo anche duplicare le righe e appendere dentro dati (solo su quel percorso)
   for field in data['fields']:
     OUT = add_field(OUT,field) # questo lavora con campi dict, list, list(dict), ecc.
-  for key, child in data['children'].iteritems(): # ogni children ha una chiave -> se ho [] faccio spazio, altrimenti duplico le righe se > 1
+  for (key, child) in data['children'].items(): # ogni children ha una chiave -> se ho [] faccio spazio, altrimenti duplico le righe se > 1
     _OUT = []
     for _c in child:
       _OUT += get_flat_fields(_c)
@@ -352,30 +330,19 @@ def _extractor(export,filepath=None,qs=None,show=False):
   # ELABORO OGNI SHEET
   dfs = []
   for sheet in export.sheetexport_set.all():
-    if show: print 1
     # CREAZIONE STRUTTURA DICT DELLA CONFIGURAZIONE
     paths     = sheet.fieldexport_set.values('model','field','order','field_header','style_column_id','style_field_id','style_model_id').distinct()
     structure = build_nested_structure(base_model,paths)['children']['None']
-    #print build_django_paths(base_model,paths)
-    #pp.pprint(structure)
     ROWS_OUT  = []
     # ELABORO IL QUERYSET
     if len(list(qs)) > 0:
-      if show: print 2
-      #show_mem('extractor - before qs iteration')
-      #mem = 0
       models_paths = build_django_paths_models(base_model,paths)
-      if show: print models_paths
+      if show: print(models_paths)
       for j,instance in enumerate(qs.prefetch_related(*models_paths).only()):
-        if show: print 3
+        if show: print(3)
         # CREAZIONE DATI
-        #m0 = show_mem()
         data      = build_nested_data(instance,structure)
-        #m1 = show_mem()
         data_flat = get_flat_fields(data)
-        #m2 = show_mem()
-        #print >> sys.stderr, 'extractor: instance %s - %s %s %s (kb)' % (instance.pk,m0,m1-m0,m2-m1)
-        #mem += m2-m0
         for a in data_flat:
           ROWS_OUT.append([adapt_value(i['value']) for i in a])
         # CREAZIONE HEADER
@@ -384,14 +351,11 @@ def _extractor(export,filepath=None,qs=None,show=False):
           num_righe   = len(data_flat[0])
           _header_columns = [i['header'] for i in data_flat[0]]
           _header_order   = [i['header'] for i in sorted(data_flat[0], key=lambda k: k['order']) ]
-      #print >>sys.stderr, "allocated from qs: %s (kb)" % mem
-      #show_mem('extractor - after qs iteration')
       # CARICO I DATI NELLO SHEET
       df = pd.DataFrame(ROWS_OUT)
       df.columns = _header_columns
       # RIORDINO LE COLONNE
       df = df[_header_order]
-      #show_mem('extractor - after data frame')
       ############################# EXCEL EXPORT #############################
       if export.file_type in ['xlsx','xls']:
         # ESPORTO I DATI
@@ -399,7 +363,7 @@ def _extractor(export,filepath=None,qs=None,show=False):
         # APPLICO GLI STILI DELLO SHEET
         worksheet = writer.sheets[sheet.sheet_name]
         for j,col in enumerate(data_flat[0]):
-          #print j
+          #print(j)
           column_style_id = col['style_column_id'] or rgetattr(export.style_model,'id')
           if column_style_id > 0:
             worksheet.conditional_format(1,j,num_colonne+1,j, {'type': 'no_errors','format': STILI[column_style_id]})

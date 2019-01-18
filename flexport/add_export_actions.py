@@ -6,8 +6,8 @@ from functools import wraps
 import copy
 from django.contrib.contenttypes.models import ContentType
 # custom import 
-from models import Export
-from views import create_extraction
+from .models import Export
+from .views import create_extraction
 from django.template import RequestContext
 
 def export_actions_for_model(model,request):

@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 
 # standard library
-import os,mimetypes
-from json import dumps
-from django.shortcuts import  get_object_or_404
-from django.http import  HttpResponse, JsonResponse
+import mimetypes
+import os
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404
+
 try:
   from filter.utils import get_filter_from_request
 except:
@@ -19,16 +20,12 @@ except: # django > 1.9
   def get_model(app,model):
     return apps.get_app_config(app).get_model(model)
 
-from django.utils.encoding import smart_str
 from django.http import Http404
-from django.contrib.contenttypes.models import ContentType
 from django.utils.translation import ugettext as _
 
-from django.conf import settings
-
 # flexport packet
-from models import *
-from utils_configure import *
+from .models import *
+from .utils_configure import *
 
 ############################# FUNCTION FOR AJAX REQUESTS #############################
 @login_required
@@ -97,7 +94,7 @@ def js_attributes(request,id_extract,follow):
                   LAST_MODEL = getattr(_field,'related_model')
                 else:
                   # direct link
-                  LAST_MODEL = _field.rel.to
+                  LAST_MODEL = _field.remote_field.get_related_field().model
         FIELDS = get_model_elements(LAST_MODEL)
         data = {'fields' : [{'value':field,'text':field} for field in FIELDS]}
         return JsonResponse(data)
@@ -117,7 +114,7 @@ def create_extraction(request,id_extract,qs = None):
         qs = BASE_MODEL.objects.all()
         filters = []
         # guardo se ho filtri in sessione
-        if request.GET.has_key('savedid'):
+        if 'savedid' in request.GET:
             saved_id = int(request.GET['savedid'])
 
             if settings.LAYERS_VERSION == 1:

@@ -87,8 +87,9 @@ def get_model_elements_values(MODEL,MODEL_Istance):
         if MODEL_Istance!=None:
             item = getattr(MODEL_Istance,attr)
             try:
-              if MODEL_Istance._meta.get_field(attr)[0].choices and item!= None:
-                item = dict(field.choices)[item]
+              choices = MODEL_Istance._meta.get_field(attr)[0].choices
+              if choices and item!= None:
+                item = dict(choices)[item]
             except: # c'è il problema delle proprietà :-)
                 pass
         else:
@@ -125,4 +126,4 @@ def print_all_available_elements(MODEL,depth):
         out = MODEL._meta.model_name
         for (model,field) in array:
             out+= '.' + field
-        print out
+        print(out)
