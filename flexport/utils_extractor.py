@@ -365,10 +365,10 @@ def _extractor(export,filepath=None,qs=None,show=False):
         for j,col in enumerate(data_flat[0]):
           #print(j)
           column_style_id = col['style_column_id'] or rgetattr(export.style_model,'id')
-          if column_style_id > 0:
+          if column_style_id!=None and column_style_id > 0:
             worksheet.conditional_format(1,j,num_colonne+1,j, {'type': 'no_errors','format': STILI[column_style_id]})
           model_style_id = col['style_model_id'] or rgetattr(export.style_model,'id')
-          if model_style_id > 0:
+          if model_style_id!=None and model_style_id > 0:
             worksheet.conditional_format(0,j,0,j, {'type': 'no_errors','format': STILI[model_style_id]})
     #  else:
       dfs.append(df)
