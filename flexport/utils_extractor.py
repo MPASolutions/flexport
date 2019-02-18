@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 # standard library
-import os, types, string,datetime
+import os, string, datetime
 from xlwt import *
 import sys, resource
 from multiprocessing import Process
@@ -223,14 +223,14 @@ def add_field(OUT,_field):
   key,field = [i for i in _field.items()][0] # verificare oerchè era iteritems
   val = field['value']
 
-  if (type(field['header']) != types.ListType) and (type(val) not in [types.DictionaryType,types.ListType]):
+  if (type(field['header']) != type([])) and (type(val) not in [type({}),type([])]):
     OUT = appendi_destra(OUT,[[field]])
 
 
-  elif type(val) == types.ListType:
+  elif type(val) == type([]):
     _OUTPUT = []
 
-    if len(val) > 0 and type(val[0]) != types.DictionaryType:
+    if len(val) > 0 and type(val[0]) != type({}):
       for j,_val in enumerate(val):
         header =  field['header'] if (field['header'] not in ['','',None]) else key.replace('_',' ').capitalize()
         _OUTPUT.append([{
@@ -243,7 +243,7 @@ def add_field(OUT,_field):
                   }])
       OUT = appendi_destra(OUT,_OUTPUT)
  
-    if len(val) > 0 and type(val[0]) == types.DictionaryType: # QUESTA E' L'ULTIMA COSA DA SISTEMARE....
+    if len(val) > 0 and type(val[0]) == type({}): # QUESTA E' L'ULTIMA COSA DA SISTEMARE....
       for j,_val in enumerate(val):
         __OUTPUT = []
         if field['header']==None:
@@ -265,7 +265,7 @@ def add_field(OUT,_field):
       
       
       
-  elif (type(val) == types.DictionaryType) or (type(field['header']) == types.ListType): # *** prima era or
+  elif (type(val) == type({})) or (type(field['header']) == type([]))): # *** prima era or
 
     if field['header'] in ['','',None]:
       keys = list(val.keys())
