@@ -265,7 +265,7 @@ def add_field(OUT,_field):
       
       
       
-  elif (type(val) == type({})) or (type(field['header']) == type([]))): # *** prima era or
+  elif (type(val) == type({})) or (type(field['header']) == type([])): # *** prima era or
 
     if field['header'] in ['','',None]:
       keys = list(val.keys())
