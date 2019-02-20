@@ -35,7 +35,7 @@ class ExportTemplate(models.Model):
     Model for manage PDF templates
     '''
     template = models.FileField(_("Template description"),upload_to=settings.PDF_TEMPLATES_PATH)
-    name = models.CharField(_(u"Name"),max_length=50)
+    name = models.CharField(_("Name"),max_length=50)
     class Meta:
         db_table            = 'flexport_templates'
         verbose_name        = _('Export template')
@@ -70,9 +70,9 @@ class Export(models.Model):
     groups         = models.ManyToManyField(Group,verbose_name=_("Enabled groups for this export"),blank=True)
     exclude_models = models.ManyToManyField(ContentType,verbose_name=_('Exclude models'),blank=True,related_name='exclude_models')
 
-    style_model    = models.ForeignKey('StyleExport',verbose_name=_('Model header style'),blank=True,null=True,related_name='style_model_main',help_text=_(u"Main style, you can overload it in each cell"), on_delete=models.CASCADE)
-    style_field    = models.ForeignKey('StyleExport',verbose_name=_('Field header style'),blank=True,null=True,related_name='style_field_main',help_text=_(u"Main style, you can overload it in each cell"), on_delete=models.CASCADE)
-    style_column   = models.ForeignKey('StyleExport',verbose_name=_('Column header style'),blank=True,null=True,related_name='style_column_main',help_text=_(u"Main style, you can overload it in each cell"), on_delete=models.CASCADE)
+    style_model    = models.ForeignKey('StyleExport',verbose_name=_('Model header style'),blank=True,null=True,related_name='style_model_main',help_text=_("Main style, you can overload it in each cell"), on_delete=models.CASCADE)
+    style_field    = models.ForeignKey('StyleExport',verbose_name=_('Field header style'),blank=True,null=True,related_name='style_field_main',help_text=_("Main style, you can overload it in each cell"), on_delete=models.CASCADE)
+    style_column   = models.ForeignKey('StyleExport',verbose_name=_('Column header style'),blank=True,null=True,related_name='style_column_main',help_text=_("Main style, you can overload it in each cell"), on_delete=models.CASCADE)
 
     class Meta:
         db_table            = 'flexport_exports'
