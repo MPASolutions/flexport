@@ -5,7 +5,6 @@ from django.conf.urls import url, include
 from django.contrib import admin
 import flexport.views
 
-admin.autodiscover()
 try:
   from flexport.add_export_actions import patch_admin_site_actions
   patch_admin_site_actions() 

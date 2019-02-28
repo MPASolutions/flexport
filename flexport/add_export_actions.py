@@ -34,7 +34,7 @@ def patch_admin_site_actions():
       return actions
     wrapped._already_wrapped = True
     return wrapped
-  admin.autodiscover() #make sure that all admin models are registered
+  #admin.autodiscover() #make sure that all admin models are registered
 
   for m,a in admin.site._registry.items():
     if not getattr(a.get_actions,'_already_wrapped',False): #do not wrap the same function twice
