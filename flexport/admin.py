@@ -9,8 +9,8 @@ from django.conf import settings
 from django.utils.safestring import mark_safe
 
 # flexport packet
-from .models import Export, SheetExport, FieldExport, StyleExport, ExportTemplate
-from .forms import ExportForm,SheetExportForm
+from flexport.models import Export, SheetExport, FieldExport, StyleExport, ExportTemplate
+from flexport.forms import ExportForm,SheetExportForm
 
 from django.contrib.contenttypes.models import ContentType
 admin.site.register(ContentType)

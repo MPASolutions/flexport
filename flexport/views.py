@@ -13,19 +13,16 @@ except:
   def get_filter_from_request(request):
     return None
 
-try:
-  from django.db.models import get_model
-except: # django > 1.9
-  from django.apps import apps
-  def get_model(app,model):
+from django.apps import apps
+def get_model(app,model):
     return apps.get_app_config(app).get_model(model)
 
 from django.http import Http404
 from django.utils.translation import ugettext as _
 
 # flexport packet
-from .models import *
-from .utils_configure import *
+from flexport.models import *
+from flexport.utils_configure import *
 
 ############################# FUNCTION FOR AJAX REQUESTS #############################
 @login_required

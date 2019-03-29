@@ -9,18 +9,15 @@ from multiprocessing import Process
 import pprint
 pp = pprint.PrettyPrinter(indent=2)
 
-try:
-  from django.db.models import get_model
-except: # django > 1.9
-  from django.apps import apps
-  def get_model(app,model):
+from django.apps import apps
+def get_model(app,model):
     return apps.get_app_config(app).get_model(model)
   
 from django.utils.translation import ugettext as _
 
 # flexport packet
-from .utils_configure import get_model_elements, get_model_elements_values, get_all_available_elements
-from .logging_flexport import init_logger
+from flexport.utils_configure import get_model_elements, get_model_elements_values, get_all_available_elements
+from flexport.logging_flexport import init_logger
 from django.template.loader import render_to_string
 from django.http import HttpResponse,Http404
 from django.db.models import Q
@@ -316,7 +313,7 @@ def _extractor(export,filepath=None,qs=None,show=False):
       writer    = pd.ExcelWriter(filepath, engine='xlsxwriter')
     workbook  = writer.book
     STILI = {}
-    from .models import StyleExport # se lo metto in cima al file da problemi perchè urls risolve prima questo url a causa di action dinamiche prima dei models
+    from flexport.models import StyleExport # se lo metto in cima al file da problemi perchè urls risolve prima questo url a causa di action dinamiche prima dei models
     # AGGIUNGO STILI SCELTI
     for style in StyleExport.objects.filter(Q(id__in=[#rgetattr(export.style_field,'id'),
                                                       rgetattr(export.style_model,'id'),

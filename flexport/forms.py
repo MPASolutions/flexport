@@ -6,7 +6,7 @@ from django import forms
 from django.contrib.contenttypes.models import ContentType
 
 # flexport packet
-from .models import Export,SheetExport
+from flexport.models import Export,SheetExport
 import xlwt
 
 class ExportForm(forms.ModelForm):

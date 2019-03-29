@@ -9,8 +9,8 @@ from django.contrib.contenttypes.models import ContentType
 from django.contrib.auth.models import Group
 from django.template import Context, Template
 # flexport packet
-from .utils_extractor import extractor
-from .fields import ColorLiteField
+from flexport.utils_extractor import extractor
+from flexport.fields import ColorLiteField
 from django.utils.translation import ugettext_lazy as _
 
 try:
