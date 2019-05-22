@@ -30,7 +30,7 @@ def js_models(request):
   MODELS = []
   if (request.GET):
     app = request.GET.get('app',None)
-    if app!=None:
+    if app is not None:
       for model in ContentType.objects.filter(app_label=app):
         MODELS.append(({'id':model.pk,'model_name':model.name}))
     data = {'models' : MODELS}

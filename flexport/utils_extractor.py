@@ -40,7 +40,7 @@ def rgetattr(instance=None,field=''):
   '''
   Custom robust getattr because Istance can be None
   '''
-  if instance==None or field=='':
+  if instance is None or field=='':
     return None
   else:
     try:
@@ -85,7 +85,7 @@ def build_nested_structure(base_model_origin,paths):
           fields_name = [_field.attname for _field in base_model._meta.fields]
         for field_name in fields_name:
           _obj = base_model()
-          if getattr(_obj,field_name+'_keys',None)!=None:
+          if getattr(_obj,field_name+'_keys',None) is not None:
             header = getattr(_obj,field_name+'_keys')
           else:
             header = path['field_header']
@@ -140,7 +140,7 @@ def _get_instances(instance,part):
   '''
   Funzione di utilità per l'estrazione delle istanze del path
   '''
-  if instance==None:
+  if instance is None:
     return []
 
   #m0 = show_mem()
@@ -166,7 +166,7 @@ def _get_instances(instance,part):
 def get_fields(instance,structure):
   FIELDS = []
   for field in structure['fields']:
-    if instance == None:
+    if instance is None:
       _value = None
     else:
       _value = rgetattr(instance,field['name'])
@@ -243,7 +243,7 @@ def add_field(OUT,_field):
     if len(val) > 0 and type(val[0]) == type({}): # QUESTA E' L'ULTIMA COSA DA SISTEMARE....
       for j,_val in enumerate(val):
         __OUTPUT = []
-        if field['header']==None:
+        if field['header'] is None:
           keys = [key in val.keys()]
         else:
           keys = field['header']
@@ -270,7 +270,7 @@ def add_field(OUT,_field):
       keys = field['header']
     for key in keys:
       OUT = appendi_destra(OUT,[[{
-              'value':  val.get(key,None) if val!=None else None,
+              'value':  val.get(key,None) if val is not None else None,
               'order':  field['order'],
               'header': key.replace('_',' ').capitalize(),
               'style_column_id': field['style_column_id'],
@@ -302,7 +302,7 @@ def _extractor(export,filepath=None,qs=None,show=False):
   base_model = get_model(export.app, export.model.model)
   if not qs:
     qs = base_model.objects.all()[:300]
-  if filepath==None:
+  if filepath is None:
     filepath = export.get_filepath()
 
   ############################# EXCEL HEADER #############################
@@ -362,10 +362,10 @@ def _extractor(export,filepath=None,qs=None,show=False):
         for j,col in enumerate(data_flat[0]):
           #print(j)
           column_style_id = col['style_column_id'] or rgetattr(export.style_model,'id')
-          if column_style_id!=None and column_style_id > 0:
+          if column_style_id is not None and column_style_id > 0:
             worksheet.conditional_format(1,j,num_colonne+1,j, {'type': 'no_errors','format': STILI[column_style_id]})
           model_style_id = col['style_model_id'] or rgetattr(export.style_model,'id')
-          if model_style_id!=None and model_style_id > 0:
+          if model_style_id is not None and model_style_id > 0:
             worksheet.conditional_format(0,j,0,j, {'type': 'no_errors','format': STILI[model_style_id]})
     #  else:
       dfs.append(df)

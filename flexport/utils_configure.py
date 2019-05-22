@@ -52,7 +52,7 @@ def get_model_elements(MODEL,verbose=False):
     Estrae tutti gli attributi di un modello che contengono direttamente i valori: fields e properties
     (quindi non restituisce link ad altri modelli o funzioni)
     '''
-    if MODEL == None:
+    if MODEL is None:
         return []
     else:
         if verbose:
@@ -84,11 +84,11 @@ def get_model_elements_values(MODEL,MODEL_Istance):
     '''
     OUTPUT = []
     for attr in get_model_elements(MODEL):
-        if MODEL_Istance!=None:
+        if MODEL_Istance is not None:
             item = getattr(MODEL_Istance,attr)
             try:
               choices = MODEL_Istance._meta.get_field(attr)[0].choices
-              if choices and item!= None:
+              if choices and item is not None:
                 item = dict(choices)[item]
             except: # c'è il problema delle proprietà :-)
                 pass

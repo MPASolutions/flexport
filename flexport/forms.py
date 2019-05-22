@@ -20,7 +20,7 @@ class ExportForm(forms.ModelForm):
     cl_data   = self.cleaned_data
     file_type = cl_data.get('file_type')
     template  = cl_data.get('template')
-    if file_type in ['pdf','html'] and template == None:
+    if file_type in ['pdf','html'] and template is None:
       raise forms.ValidationError(_("You must set the template when you choose one of HTML or PDF export types"))
     return cl_data
   def __init__(self, *args, **kwargs):  
