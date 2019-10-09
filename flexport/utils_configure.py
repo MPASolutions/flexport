@@ -7,7 +7,7 @@ try:
   from django.contrib.gis.db import models
 except:
   from django.db import models
-from django.db.models import FieldDoesNotExist
+from django.core.exceptions import FieldDoesNotExist
  
 def get_related_models(Model,exclude_models):
     '''
