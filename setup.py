@@ -29,8 +29,8 @@ setup(
     author_email='info@mpasol.it',
     install_requires=[
         'Django>=1.11',
-        'pandas==0.23.4',
-        'WeasyPrint==0.42.3',
+        'pandas',
+        'WeasyPrint',
     ],
     classifiers=[
         'Environment :: Web Environment',
