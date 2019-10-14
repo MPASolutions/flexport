@@ -410,7 +410,7 @@ def extractor(export,filepath=None,qs=None):
   p.start()
   p.join()
   try:
-    from users.utils import MpaReconnect
+    from mpaauth.utils_reconnect import MpaReconnect
     MpaReconnect()
   except:
     pass
