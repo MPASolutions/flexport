@@ -114,12 +114,8 @@ def create_extraction(request,id_extract,qs = None):
         if 'savedid' in request.GET:
             saved_id = int(request.GET['savedid'])
 
-            if settings.LAYERS_VERSION == 1:
-                from filter.utils import get_saved_layer_filter
-                saved_filter = get_saved_layer_filter(saved_id)
-            else:
-                from layer.utils_high import get_saved_layer_filter2
-                saved_filter = get_saved_layer_filter2(saved_id)
+            from filter.utils import get_saved_layer_filter
+            saved_filter = get_saved_layer_filter(saved_id)
 
             filters.append(saved_filter)
 
