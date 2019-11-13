@@ -114,7 +114,7 @@ def create_extraction(request,id_extract,qs = None):
         if 'savedid' in request.GET:
             saved_id = int(request.GET['savedid'])
 
-            from filter.utils import get_saved_layer_filter
+            from layer.utils_layer import get_saved_layer_filter
             saved_filter = get_saved_layer_filter(saved_id)
 
             filters.append(saved_filter)
@@ -127,7 +127,7 @@ def create_extraction(request,id_extract,qs = None):
 
         # se ho filtri li applico
         if len(filters) > 0:
-            from filter.utils2 import combine_filters_json_str
+            from filter.utils import combine_filters_json_str
             filter = combine_filters_json_str(filters)
             from filter.utils import get_where
             where = [get_where( EXPORT.app, EXPORT.model.model, filter )]
