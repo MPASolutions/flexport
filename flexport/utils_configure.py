@@ -122,7 +122,7 @@ def print_all_available_elements(MODEL,depth):
     Utilita' per ottenere a monitor l'ouput del modulo di estrazione info
     verso tutti i modelli correlati a quello principale
     '''
-    for array in get_all_available_elements(MODEL,depth):
+    for array in get_all_available_elements(MODEL,depth,exclude_models=[]):
         out = MODEL._meta.model_name
         for (model,field) in array:
             out+= '.' + field

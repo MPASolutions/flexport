@@ -39,7 +39,7 @@ function related_models(inp,defaultvalue,element){
   }
 
 function show_fields(el,defaultval){
-  var fieldlist = el.parent().parent().find('.field select')
+  var fieldlist = el.parent().parent().find('.field select');
   var model_follow = $("#"+el.attr('id')+" :selected").val();
   if (model_follow!='' && model_follow!=undefined){ // questo controllo probabilmente non serve
     $.ajax({

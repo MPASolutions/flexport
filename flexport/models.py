@@ -297,7 +297,7 @@ class StyleExport(models.Model):
       return self.name
     
     @property
-    def css(self):
+    def css_render(self):
       return {
           'font_charset': self.charset,
           'font_color':   dict(COLOURS_DECOD)[self.colour],
