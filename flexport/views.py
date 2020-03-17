@@ -45,7 +45,7 @@ def js_related_models(request,id_extract):
     in ricorrenza fino alla profondità impostata
     '''
     EXPORT = get_object_or_404(Export,id=id_extract)
-    MODEL  = apps.get_model(EXPORT.app, EXPORT.model.model)
+    MODEL  = apps.get_model(EXPORT.app_label, EXPORT.model.model)
     if MODEL:
         JSON_DATA = []
         for models_array in get_related_models_recursive(MODEL,EXPORT.depth,EXPORT.exclude_models.all()):
@@ -76,7 +76,7 @@ def js_attributes(request,id_extract,follow):
     raggiungere mediante la ricorrenza e profondità impostata
     '''
     EXPORT = get_object_or_404(Export,id=id_extract)
-    MODEL  = apps.get_model(EXPORT.app, EXPORT.model.model)
+    MODEL  = apps.get_model(EXPORT.app_label, EXPORT.model.model)
     if MODEL:
         LAST_MODEL = MODEL
         for field in follow.split('.'):
@@ -107,7 +107,7 @@ def create_extraction(request,id_extract,qs = None):
     filename  = EXPORT.get_filename()
     if not qs:
         # filtro qs
-        BASE_MODEL = apps.get_model(EXPORT.app, EXPORT.model.model)
+        BASE_MODEL = apps.get_model(EXPORT.app_label, EXPORT.model.model)
         qs = BASE_MODEL.objects.all()
         filters = []
         # guardo se ho filtri in sessione
@@ -130,7 +130,7 @@ def create_extraction(request,id_extract,qs = None):
             from filter.utils import combine_filters_json_str
             filter = combine_filters_json_str(filters)
             from filter.utils import get_where
-            where = [get_where( EXPORT.app, EXPORT.model.model, filter )]
+            where = [get_where( EXPORT.app_label, EXPORT.model.model, filter )]
             qs = qs.extra(where=where)
 
     EXPORT.extractor(filepath=filepath,qs=qs)
