@@ -324,7 +324,7 @@ def _extractor(export, filepath=None, qs=None, show=False):
     '''
     Funzione per esportazione configurabile di attributi di istenze dei modelli
     '''
-    base_model = get_model(export.app, export.model.model)
+    base_model = get_model(export.app_label, export.model.model)
     if not qs:
         qs = base_model.objects.all()[:300]
     if filepath is None:
