@@ -72,15 +72,15 @@ function show_fields(el,defaultval){
   }
   
 function show_models(){
-  var app   = $("#id_app :selected").val();
+  var app_label   = $("#id_app_label :selected").val();
   var model = $("#id_model :selected").val();
-  if (app!=''){
+  if (app_label!=''){
     $.ajax({
       type: "GET",
       url: "{% url 'flexport_js_models' %}",
       global: false,
       cache: false,
-      data: ({app:app}),
+      data: ({app:app_label}),
       dataType: "json",
       success: function(msg){
         list_tipi = msg;
@@ -104,7 +104,7 @@ function show_models(){
 
   $( document ).ready(function(){
     show_models();
-    $("#id_app").change(function(){show_models();});
+    $("#id_app_label").change(function(){show_models();});
     $("input[name^='fieldexport_set-'][name$='-model']").each(function() {
       {% if object_id %}
       // estraggo valore

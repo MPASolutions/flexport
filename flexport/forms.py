@@ -12,8 +12,8 @@ class ExportForm(forms.ModelForm):
     class Meta:
         model = Export
         # fields = '__all__'
-        widgets = {'app': forms.Select()}
-        fields = ['action_name', 'active', 'app', 'depth', 'description', 'exclude_models', 'file_name', 'file_type',
+        widgets = {'app_label': forms.Select()}
+        fields = ['action_name', 'active', 'app_label', 'depth', 'description', 'exclude_models', 'file_name', 'file_type',
                   'groups', 'model', 'style_column', 'style_field', 'style_model', 'template']
 
     def clean(self):
@@ -26,7 +26,7 @@ class ExportForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["app"].widget.choices = [(i, i) for i in ContentType.objects.all().values_list('app_label',
+        self.fields["app_label"].widget.choices = [(i, i) for i in ContentType.objects.all().values_list('app_label',
                                                                                                    flat=True).order_by().distinct()]
 
 

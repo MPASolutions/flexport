@@ -133,7 +133,7 @@ class ExportAdmin(admin.ModelAdmin):
         }),
         (_('Related tables'), {
             'fields': (
-                ('app'),
+                ('app_label'),
                 ('model'),
                 ('depth'),
                 ('exclude_models'),

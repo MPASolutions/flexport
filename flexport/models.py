@@ -63,7 +63,7 @@ class Export(models.Model):
     file_name      = models.CharField(_('File name'),max_length=50,help_text=_("It's possibile set model info. Example:")+'"{{NOME}}_{% now "Y-m-d_H-i" %}"')
     file_type      = models.CharField(_('File type'),max_length=10,choices=EXPORT_TYPES,default='xlsx')
     template       = models.ForeignKey('ExportTemplate',verbose_name=_('Template'),blank=True,null=True,help_text=_('To set only if you want to export in PDF or HTML'), on_delete=models.CASCADE)
-    app            = models.CharField(_('Reference application'),max_length=100,choices=[])
+    app_label      = models.CharField(_('Reference application'),max_length=100,choices=[])
     model          = models.ForeignKey(ContentType,verbose_name=_('Reference model'),help_text = _("Main model for data export"), on_delete=models.CASCADE)
     depth          = models.IntegerField(_('Search depth between models'),choices=[(i,i) for i in range(1,11)],default=3)
     active         = models.BooleanField('Active',default=True,blank=True)
