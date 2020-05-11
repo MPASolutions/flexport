@@ -127,7 +127,7 @@ def create_extraction(request,id_extract,qs = None):
 
         # se ho filtri li applico
         if len(filters) > 0:
-            from filter.utils import combine_filters_json_str
+            from mpautils.utils_filter import combine_filters_json_str
             filter = combine_filters_json_str(filters)
             from filter.utils import get_where
             where = [get_where( EXPORT.app_label, EXPORT.model.model, filter )]
