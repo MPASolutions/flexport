@@ -4,8 +4,12 @@
 import mimetypes
 import os
 from django.contrib.auth.decorators import login_required
+from django.contrib.contenttypes.models import ContentType
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
+from flexport.utils_configure import get_related_models_recursive, get_model_elements
+
+from flexport.models import Export
 
 try:
   from filter.utils import get_filter_from_request
@@ -21,8 +25,6 @@ from django.http import Http404
 from django.utils.translation import ugettext as _
 
 # flexport packet
-from flexport.models import *
-from flexport.utils_configure import *
 
 ############################# FUNCTION FOR AJAX REQUESTS #############################
 @login_required
