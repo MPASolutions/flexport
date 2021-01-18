@@ -13,15 +13,13 @@ from flexport.utils_extractor import extractor
 from flexport.fields import ColorLiteField
 from django.utils.translation import ugettext_lazy as _
 
-try:
-  from localsettings import localsettings as settings
-except:
-  from django.conf import settings
+from django.conf import settings
 
-if not hasattr(settings, 'PDF_TEMPLATES_PATH') or not settings.PDF_TEMPLATES_PATH:
-  raise Exception(_('PDF_TEMPLATES_PATH is not set in your settings.py'))
-if not hasattr(settings, 'TEMP_PATH') or not settings.TEMP_PATH:
-  raise Exception(_(' TEMP_PATH is not set in your settings.py'))
+
+try:
+    from mpadjango.db.models import MpaModel as Model
+except ImportError:
+    from django.db.models import Model
 
 
 def autocomplete_search_fields():
@@ -30,7 +28,7 @@ def autocomplete_search_fields():
 ContentType.autocomplete_search_fields = staticmethod(autocomplete_search_fields)
 
 ####################################### EXPORT #######################################
-class ExportTemplate(models.Model):
+class ExportTemplate(Model):
     '''
     Model for manage PDF templates
     '''
@@ -46,7 +44,7 @@ class ExportTemplate(models.Model):
 def get_apps_labels():
   return [(i,i) for i in ContentType.objects.values_list('app_label',flat=True).distinct()]
 
-class Export(models.Model):
+class Export(Model):
     '''
     Main model for export data
     '''
@@ -104,7 +102,7 @@ class Export(models.Model):
      
 #from adminsortable.models import Sortable
 #class SheetExport(Sortable):
-class SheetExport(models.Model):
+class SheetExport(Model):
     '''
     Model for set export sheets
     '''
@@ -120,10 +118,10 @@ class SheetExport(models.Model):
     def __str__(self):
       return self.sheet_name
 
-class FieldExport(models.Model):
+class FieldExport(Model):
     '''
     Fields that are included in sheets with style features
-    NOTE: possibility of recursion / duplication of lines per data 1TM
+    NOTE: possibility of recursion / duplication of lines per data 1TM
     '''
     order        = models.PositiveIntegerField(_('Column order'))
     export       = models.ForeignKey('Export',verbose_name=_('Export'), on_delete=models.CASCADE)
@@ -242,7 +240,7 @@ BORDER     = [(i,i) for i in BORDER_BASE]
 PATTERN    = ('no_fill', 'none', 'solid', 'solid_fill', 'solid_pattern', 'fine_dots', 'alt_bars', 'sparse_dots', 'thick_horz_bands', 'thick_vert_bands', 'thick_backward_diag', 'thick_forward_diag', 'big_spots', 'bricks', 'thin_horz_bands', 'thin_vert_bands', 'thin_backward_diag', 'thin_forward_diag', 'squares', 'diamonds')
 PATTERN    = [(i,i) for i in PATTERN]
 
-class StyleExport(models.Model):
+class StyleExport(Model):
     '''
     Model to manage cells styles
     '''

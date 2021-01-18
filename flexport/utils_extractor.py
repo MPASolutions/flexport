@@ -435,8 +435,8 @@ def extractor(export, filepath=None, qs=None):
     p = Process(target=_extractor, args=(export, filepath, qs))
     p.start()
     p.join()
-    try:
-        from mpaauth.utils_reconnect import MpaReconnect
-        MpaReconnect()
-    except:
-        pass
+    #try:
+    #    from mpaauth.utils_reconnect import MpaReconnect
+    #    MpaReconnect()
+    #except:
+    #    pass
