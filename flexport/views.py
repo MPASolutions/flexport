@@ -11,15 +11,11 @@ from flexport.utils_configure import get_related_models_recursive, get_model_ele
 
 from flexport.models import Export
 
-try:
-  from filter.utils import get_filter_from_request
-except:
-  def get_filter_from_request(request):
-    return None
 
 from django.apps import apps
 def get_model(app,model):
     return apps.get_app_config(app).get_model(model)
+from django_filtersmerger import FilterMerger
 
 from django.http import Http404
 from django.utils.translation import ugettext as _
@@ -111,29 +107,10 @@ def create_extraction(request,id_extract,qs = None):
         # filtro qs
         BASE_MODEL = apps.get_model(EXPORT.app_label, EXPORT.model.model)
         qs = BASE_MODEL.objects.all()
-        filters = []
-        # guardo se ho filtri in sessione
-        if 'savedid' in request.GET:
-            saved_id = int(request.GET['savedid'])
 
-            from layer.utils_layer import get_saved_layer_filter
-            saved_filter = get_saved_layer_filter(saved_id)
-
-            filters.append(saved_filter)
-
-        # listo i filtri
-        # request_filter = request.GET.get('filter',None)
-        request_filter = get_filter_from_request(request)
-        if request_filter:
-            filters.append(request_filter)
-
-        # se ho filtri li applico
-        if len(filters) > 0:
-            from mpautils.utils_filter import combine_filters_json_str
-            filter = combine_filters_json_str(filters)
-            from filter.utils import get_where
-            where = [get_where( EXPORT.app_label, EXPORT.model.model, filter )]
-            qs = qs.extra(where=where)
+    filter_merger = FilterMerger(request=request)
+    qs = filter_merger.get_queryset(qs.model, initial_queryset=qs)
+    #raise Exception(qs)
 
     EXPORT.extractor(filepath=filepath,qs=qs)
 

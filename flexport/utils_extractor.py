@@ -320,7 +320,7 @@ def get_flat_fields(data,
 
 ################################## MAIN FUNCTION ##################################
 
-def _extractor(export, filepath=None, qs=None, show=False):
+def extractor(export, filepath=None, qs=None, show=False):
     '''
     Funzione per esportazione configurabile di attributi di istenze dei modelli
     '''
@@ -330,12 +330,22 @@ def _extractor(export, filepath=None, qs=None, show=False):
     if filepath is None:
         filepath = export.get_filepath()
 
+    ##########################################################
+    if filepath:  # BUG: scrive nel filesystem con lo stesso nome => problema concorrenza
+        if os.path.exists(filepath):
+            try:
+                os.unlink(filepath)
+            except:
+                raise Exception(_('Cannot delete old temporary file: %(filepath)s') % ({'filepath': filepath}))
+
     ############################# EXCEL HEADER #############################
     if export.file_type in ['xlsx', 'xls']:
         if export.file_type == 'xls':
             writer = pd.ExcelWriter(filepath, engine='xlwt', options={'encoding': 'utf-8'})
         else:  # default xlsx
             writer = pd.ExcelWriter(filepath, engine='xlsxwriter')
+        if show: print('created EXCEL',filepath)
+
         workbook = writer.book
         STILI = {}
         from flexport.models import \
@@ -398,19 +408,16 @@ def _extractor(export, filepath=None, qs=None, show=False):
                                                      {'type': 'no_errors', 'format': STILI[model_style_id]})
             #  else:
             dfs.append(df)
-    ##########################################################
-    if filepath:  # BUG: scrive nel filesystem con lo stesso nome => problema concorrenza
-        if os.path.exists(filepath):
-            try:
-                os.unlink(filepath)
-            except:
-                raise Exception(_('Cannot delete old temporary file: %(filepath)s') % ({'filepath': filepath}))
+
+    if show: print('df',df)
     ############################# SAVE FILE #############################
     if len(dfs) == 0:
         raise Http404
 
     if export.file_type in ['xlsx', 'xls']:
+        if show: print('save EXCEL')
         writer.save()
+        if show: print('saved EXCEL')
     elif export.file_type == 'html':  # occhio che qui ci deve essere solo uno sheet
         f = open(filepath, "w")
         # NOTA: qui uso l'ultimo df
@@ -431,12 +438,4 @@ def _extractor(export, filepath=None, qs=None, show=False):
         raise Exception(_('No filetype found for saving'))
 
 
-def extractor(export, filepath=None, qs=None):
-    p = Process(target=_extractor, args=(export, filepath, qs))
-    p.start()
-    p.join()
-    #try:
-    #    from mpaauth.utils_reconnect import MpaReconnect
-    #    MpaReconnect()
-    #except:
-    #    pass
+
