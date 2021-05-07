@@ -72,7 +72,13 @@ def show_mem(message=None):
 ################################## UTIL FUNCTIONS ##################################
 
 import pandas as pd
+import geopandas as gpd
+from shapely import wkt
+from zipfile import ZipFile, ZIP_DEFLATED
+from django.contrib.gis.db.models import GeometryField
+import fiona
 
+fiona.supported_drivers['KML'] = 'rw'
 
 # -------------------------- COSTRUZIONE STRUTTURA ------------------------------------
 
@@ -418,6 +424,43 @@ def extractor(export, filepath=None, qs=None, show=False):
         if show: print('save EXCEL')
         writer.save()
         if show: print('saved EXCEL')
+    elif export.file_type in ['zip', 'kml', 'gml', 'gpx', 'gpkg', 'geojson']:  # occhio che qui ci deve essere solo uno sheet
+        if show: print('save SHP')
+
+        # find first model geomety field configured in flexport columns
+        fgeo = None
+        for f in base_model._meta.fields:
+            if issubclass(type(f), GeometryField):
+                geocol = f.name.replace('_', ' ').capitalize()
+                if geocol in df.columns:
+                    fgeo = f.name
+                    break
+        if fgeo is None:
+            raise Http404
+
+        # build geodaframe from df and geometry field
+        df[geocol] = df[geocol].apply(lambda x: wkt.loads(x.wkt))
+        gdf = gpd.GeoDataFrame(df,
+                               geometry=geocol,
+                               crs={'init': 'epsg:{}'.format(base_model._meta.get_field(fgeo).srid)}
+                               )
+
+        # export to file or zip archive for shapefile (because are multiple files)
+        if export.file_type == 'zip':
+            filepath_woext = os.path.splitext(filepath)[0]
+            # strip extension from filepath, which must be zip because it is used for downlaoding filename
+            gdf.to_file(filepath_woext + '.shp')
+            zip_file = ZipFile(filepath, 'w', ZIP_DEFLATED)
+            for ext in ['cpg', 'dbf', 'prj', 'shp', 'shx']:
+                file = '{}.{}'.format(filepath_woext, ext)
+                if os.path.isfile(file):
+                    zip_file.write(file, os.path.basename(file))
+                    os.remove(file)
+            zip_file.close()
+        else:
+            gdf.to_file(filepath, driver=export.get_file_type_display())
+
+        if show: print('saved SHP')
     elif export.file_type == 'html':  # occhio che qui ci deve essere solo uno sheet
         f = open(filepath, "w")
         # NOTA: qui uso l'ultimo df

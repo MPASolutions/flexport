@@ -60,7 +60,10 @@ class Export(Model):
     #        APPS           = [(app['app_label'],app['app_label']) for app in ContentType.objects.all().values('app_label').order_by().distinct()]
     #    else:
     #        APPS = ((None,None),)
-    EXPORT_TYPES = (('xlsx', 'Excel XLSX'), ('xls', 'Excel XLS'), ('pdf', 'PDF'), ('html', 'HTML'))
+    EXPORT_TYPES = (('xlsx', 'Excel XLSX'), ('xls', 'Excel XLS'), ('pdf', 'PDF'), ('html', 'HTML'),
+                    ('zip', 'Shapefile'), # shapefile should be saved in zip file because are multiple files
+                    # for the following geographic format display name should be the fiona driver name (casesensitive)
+                    ('kml', 'KML'), ('gml', 'GML'), ('gpx', 'GPX'), ('gpkg', 'GPKG'), ('geojson', 'GeoJSON'))
     # fields
     description = models.TextField(_("Export description"), blank=True, null=True)
     action_name = models.CharField(_("Action name"), max_length=50)
