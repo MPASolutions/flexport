@@ -14,6 +14,7 @@ from django.http import Http404
 from django.http import HttpResponse
 from django.template.loader import render_to_string
 from django.utils.translation import ugettext as _
+import pandas as pd
 
 pp = pprint.PrettyPrinter(indent=2)
 
@@ -71,14 +72,6 @@ def show_mem(message=None):
 
 ################################## UTIL FUNCTIONS ##################################
 
-import pandas as pd
-import geopandas as gpd
-from shapely import wkt
-from zipfile import ZipFile, ZIP_DEFLATED
-from django.contrib.gis.db.models import GeometryField
-import fiona
-
-fiona.supported_drivers['KML'] = 'rw'
 
 # -------------------------- COSTRUZIONE STRUTTURA ------------------------------------
 
@@ -425,6 +418,14 @@ def extractor(export, filepath=None, qs=None, show=False):
         writer.save()
         if show: print('saved EXCEL')
     elif export.file_type in ['zip', 'kml', 'gml', 'gpx', 'gpkg', 'geojson']:  # occhio che qui ci deve essere solo uno sheet
+        # IMPORT ONLY FOR THIS TYPE OF EXPORT
+        import geopandas as gpd
+        from shapely import wkt
+        from zipfile import ZipFile, ZIP_DEFLATED
+        from django.contrib.gis.db.models import GeometryField
+        import fiona
+        fiona.supported_drivers['KML'] = 'rw'
+
         if show: print('save SHP')
 
         # find first model geomety field configured in flexport columns
