@@ -8,6 +8,7 @@ from multiprocessing import Process
 import os
 import resource
 import weasyprint
+import datetime
 from django.apps import apps
 from django.db.models import Q
 from django.http import Http404
@@ -430,17 +431,20 @@ def extractor(export, filepath=None, qs=None, show=False):
 
         # find first model geomety field configured in flexport columns
         fgeo = None
+        geo_field = None
         for f in base_model._meta.fields:
             if issubclass(type(f), GeometryField):
                 geocol = f.name.replace('_', ' ').capitalize()
                 if geocol in df.columns:
                     fgeo = f.name
+                    geo_field = f
                     break
         if fgeo is None:
             raise Http404
 
         # build geodaframe from df and geometry field
-        df[geocol] = df[geocol].apply(lambda x: wkt.loads(x.wkt))
+        df[geocol] = df[geocol].apply(lambda x: wkt.loads(x.wkt) if x is not None else wkt.loads(geo_field.geom_type + ' EMPTY'))
+
         gdf = gpd.GeoDataFrame(df,
                                geometry=geocol,
                                crs={'init': 'epsg:{}'.format(base_model._meta.get_field(fgeo).srid)}
@@ -448,6 +452,17 @@ def extractor(export, filepath=None, qs=None, show=False):
 
         # export to file or zip archive for shapefile (because are multiple files)
         if export.file_type == 'zip':
+            # lo lasciamo in sospeso
+            # modifica della colonna time e le altre cosi in qualche modo va l'export in shp
+            # for col in df.columns:
+            #     if isinstance(df[col][0], datetime.datetime):
+            #         gdf[col] = gdf[col].apply(lambda x: x.strftime('%Y-%m-%d %H:%M:%S') if x is not None else None)
+            #     elif isinstance(df[col][0], datetime.time):
+            #         gdf[col] = gdf[col].apply(lambda x: x.strftime('%H:%M:%S') if x is not None else None)
+            #     elif isinstance(df[col][0], datetime.date):
+            #         gdf[col] = gdf[col].apply(lambda x: x.strftime('%Y-%m-%d') if x is not None else None)
+
+            # raise Exception(gdf.columns, gdf.dtypes, gdf.infer_objects().dtypes, gdf['Orario'].)
             filepath_woext = os.path.splitext(filepath)[0]
             # strip extension from filepath, which must be zip because it is used for downlaoding filename
             gdf.to_file(filepath_woext + '.shp')
