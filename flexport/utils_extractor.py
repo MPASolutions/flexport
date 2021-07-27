@@ -192,7 +192,7 @@ def get_fields(instance, structure):
             try:
                 header = structure['model']._meta.get_field(field['name']).verbose_name.capitalize()
             except:
-                header = field['header']
+                header = field['header'] or field['name']
         FIELDS.append({field['name']: {'value': _value,
                                        'order': field['order'],
                                        'header': header,
