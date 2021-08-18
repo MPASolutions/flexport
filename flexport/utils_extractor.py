@@ -434,7 +434,7 @@ def extractor(export, filepath=None, qs=None, show=False):
         geo_field = None
         for f in base_model._meta.fields:
             if issubclass(type(f), GeometryField):
-                geocol = f.name.replace('_', ' ').capitalize()
+                geocol = f.verbose_name.capitalize()
                 if geocol in df.columns:
                     fgeo = f.name
                     geo_field = f
