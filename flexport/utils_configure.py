@@ -61,7 +61,7 @@ def get_model_elements(MODEL,verbose=False):
           fields     = [ field.name for field in MODEL._meta.get_fields() if 'get_internal_type' in dir(field) and field.get_internal_type() not in ['ForeignKey','OneToOneField','ManyToManyfield'] and not hasattr(field,'upload_to')] # NB escludo i link
         # NB: le proprietà sono molto particolari e conviene usare un try catch -> anche se non è il massimo
         properties = []
-        for prop in vars(MODEL):
+        for prop in dir(MODEL):
           if prop not in [i.name for i in MODEL._meta.get_fields()]:
             if type(getattr(MODEL,prop)) == property:
               properties.append(prop)
