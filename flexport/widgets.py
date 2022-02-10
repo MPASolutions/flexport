@@ -8,6 +8,8 @@ class ColorPickerLiteWidget(Select):
 
     @property
     def media(self):
+        _media = super().media
+
         return forms.Media(js=["flexport/colorpicker_lite/colorpicker.js"])
         return forms.Media(css=["flexport/colorpicker_lite/colorpicker.css"])
     

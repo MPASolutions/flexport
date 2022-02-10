@@ -20,9 +20,9 @@ def export_actions_for_model(model, request):
         action.short_description = EXP.action_name
         return action
 
-    for EXP in Export.objects.filter(model=model_ct, active=True):
-        if EXP.is_enabled(request):
-            actions.append(action_builder(EXP))
+    for _EXP in Export.objects.filter(model=model_ct, active=True):
+        if _EXP.is_enabled(request):
+            actions.append(action_builder(_EXP))
 
     return actions
 
