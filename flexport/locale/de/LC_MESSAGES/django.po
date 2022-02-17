@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2021-07-20 12:30+0200\n"
+"POT-Creation-Date: 2022-02-17 08:57+0100\n"
 "PO-Revision-Date: 2021-02-15 13:08+0050\n"
 "Last-Translator: b'  <>'\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,339 +18,338 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Translated-Using: django-rosetta 0.9.5\n"
 
-#: flexport/admin.py:53 flexport/admin.py:125
+#: admin.py:53 admin.py:125
 msgid "Details"
 msgstr "Details"
 
-#: flexport/admin.py:58
+#: admin.py:58
 msgid "Font"
 msgstr "Schriftart"
 
-#: flexport/admin.py:72
+#: admin.py:72
 msgid "Align"
 msgstr "Ausrichten"
 
-#: flexport/admin.py:83
+#: admin.py:83
 msgid "Borders"
 msgstr "Grenzen"
 
-#: flexport/admin.py:93 flexport/models.py:347
+#: admin.py:93 models.py:347
 msgid "Pattern"
 msgstr "Muster"
 
-#: flexport/admin.py:134
+#: admin.py:134
 msgid "Related tables"
 msgstr "Bezugstabellen"
 
-#: flexport/admin.py:142
+#: admin.py:142
 msgid "Enabling"
 msgstr "Aktivieren"
 
-#: flexport/admin.py:148
+#: admin.py:148
 msgid "Default styles"
 msgstr "Standard Stilart"
 
-#: flexport/admin.py:159 flexport/admin.py:162 flexport/models.py:143
-#: flexport/models.py:163
+#: admin.py:159 admin.py:162 models.py:143 models.py:163
 msgid "Export"
 msgstr "Export"
 
-#: flexport/apps.py:14
+#: apps.py:14
 msgid "PDF_TEMPLATES_PATH is not set in your settings.py"
 msgstr "PDF_TEMPLATES_PATH nicht eingestellt in settings.py"
 
-#: flexport/apps.py:16
+#: apps.py:16
 msgid " TEMP_PATH is not set in your settings.py"
 msgstr "TEMP_PATH nicht in settings.py eingestellt"
 
-#: flexport/forms.py:24
+#: forms.py:24
 msgid ""
 "You must set the template when you choose one of HTML or PDF export types"
 msgstr ""
 "Sie müssen die Vorlage eingeben, wenn Sie HTML oder PDF Export-typen "
 "auswählen"
 
-#: flexport/forms.py:41
+#: forms.py:41
 msgid "Some characters are invalids. Ex.[]:\\?/* "
 msgstr "Einige Schriftzeichen sind nicht gültig. z.B. []:\\?/*"
 
-#: flexport/models.py:37
+#: models.py:37
 msgid "Template description"
 msgstr "Vorlage Beschreibung"
 
-#: flexport/models.py:38
+#: models.py:38
 msgid "Name"
 msgstr "Name"
 
-#: flexport/models.py:42
+#: models.py:42
 msgid "Export template"
 msgstr "Export Vorlage"
 
-#: flexport/models.py:43
+#: models.py:43
 msgid "Esport templates"
 msgstr "Esport Vorlage"
 
-#: flexport/models.py:68
+#: models.py:68
 msgid "Export description"
 msgstr "Export Beschreibung"
 
-#: flexport/models.py:69
+#: models.py:69
 msgid "Action name"
 msgstr "Aktionsname"
 
-#: flexport/models.py:70
+#: models.py:70
 msgid "File name"
 msgstr "Dateiname"
 
-#: flexport/models.py:71
+#: models.py:71
 msgid "It's possibile set model info. Example:"
 msgstr "Unmöglich Modellinfo einzustellen. ZumBeispiel:"
 
-#: flexport/models.py:73
+#: models.py:73
 msgid "File type"
 msgstr "Dateiformat"
 
-#: flexport/models.py:74
+#: models.py:74
 msgid "Template"
 msgstr "Vorlage"
 
-#: flexport/models.py:75
+#: models.py:75
 msgid "To set only if you want to export in PDF or HTML"
 msgstr "Einstellen nur wenn Sie PDF oder HTML exportieren möchten"
 
-#: flexport/models.py:77
+#: models.py:77
 msgid "Reference application"
 msgstr "Referenzapplikation"
 
-#: flexport/models.py:78
+#: models.py:78
 msgid "Reference model"
 msgstr "Referenzmodell"
 
-#: flexport/models.py:79
+#: models.py:79
 msgid "Main model for data export"
 msgstr "Hauptmodell für den Datenexport"
 
-#: flexport/models.py:80
+#: models.py:80
 msgid "Search depth between models"
 msgstr "Suchtiefe zwischen Modellen"
 
-#: flexport/models.py:82
+#: models.py:82
 msgid "Enabled groups for this export"
 msgstr "Befähigte Gruppen für diesen Export"
 
-#: flexport/models.py:83
+#: models.py:83
 msgid "Exclude models"
 msgstr "Modelle ausschließen"
 
-#: flexport/models.py:86 flexport/models.py:168
+#: models.py:86 models.py:168
 msgid "Model header style"
 msgstr "Kopfzeilenformat ändern"
 
-#: flexport/models.py:88 flexport/models.py:92 flexport/models.py:96
+#: models.py:88 models.py:92 models.py:96
 msgid "Main style, you can overload it in each cell"
 msgstr "Hauptstil, Sie können es in jeder Zelle überladen"
 
-#: flexport/models.py:90 flexport/models.py:170
+#: models.py:90 models.py:170
 msgid "Field header style"
 msgstr "Feld-Kopfzeilenformat "
 
-#: flexport/models.py:94 flexport/models.py:172
+#: models.py:94 models.py:172
 msgid "Column header style"
 msgstr "Spaltenüberschrift Stil"
 
-#: flexport/models.py:101
+#: models.py:101
 msgid "Export model"
 msgstr "Modell exportieren"
 
-#: flexport/models.py:102
+#: models.py:102
 msgid "Export models"
 msgstr "Modelle exportieren"
 
-#: flexport/models.py:142
+#: models.py:142
 msgid "Sheet order"
 msgstr ""
 
-#: flexport/models.py:144
+#: models.py:144
 msgid "Sheet name"
 msgstr ""
 
-#: flexport/models.py:149
+#: models.py:149
 msgid "Export sheet"
 msgstr ""
 
-#: flexport/models.py:150
+#: models.py:150
 msgid "Export sheets"
 msgstr ""
 
-#: flexport/models.py:162
+#: models.py:162
 msgid "Column order"
 msgstr ""
 
-#: flexport/models.py:164
+#: models.py:164
 msgid "Sheet"
 msgstr ""
 
-#: flexport/models.py:165
+#: models.py:165
 msgid "Model"
 msgstr ""
 
-#: flexport/models.py:166
+#: models.py:166
 msgid "Field"
 msgstr ""
 
-#: flexport/models.py:167
+#: models.py:167
 msgid "Field header"
 msgstr ""
 
-#: flexport/models.py:177
+#: models.py:177
 msgid "Export field"
 msgstr ""
 
-#: flexport/models.py:178
+#: models.py:178
 msgid "Export fields"
 msgstr ""
 
-#: flexport/models.py:305
+#: models.py:305
 msgid "Style title"
 msgstr ""
 
-#: flexport/models.py:309
+#: models.py:309
 msgid "Font weight"
 msgstr ""
 
-#: flexport/models.py:310
+#: models.py:310
 msgid "Chars group"
 msgstr ""
 
-#: flexport/models.py:311
+#: models.py:311
 msgid "Colour"
 msgstr ""
 
-#: flexport/models.py:312
+#: models.py:312
 msgid "Font name"
 msgstr ""
 
-#: flexport/models.py:314
+#: models.py:314
 msgid "Italics"
 msgstr ""
 
-#: flexport/models.py:315
+#: models.py:315
 msgid "Profile"
 msgstr ""
 
-#: flexport/models.py:316
+#: models.py:316
 msgid "Shadow"
 msgstr ""
 
-#: flexport/models.py:318
+#: models.py:318
 msgid "Underline"
 msgstr ""
 
-#: flexport/models.py:321
+#: models.py:321
 msgid "Direction"
 msgstr ""
 
-#: flexport/models.py:323
+#: models.py:323
 msgid "Horizontal align"
 msgstr ""
 
-#: flexport/models.py:324
+#: models.py:324
 msgid "Indent"
 msgstr ""
 
-#: flexport/models.py:325
+#: models.py:325
 msgid "Rotation"
 msgstr ""
 
-#: flexport/models.py:326
+#: models.py:326
 msgid "Shrink and fit"
 msgstr ""
 
-#: flexport/models.py:327
+#: models.py:327
 msgid "Vertical align"
 msgstr ""
 
-#: flexport/models.py:328
+#: models.py:328
 msgid "Wrap"
 msgstr ""
 
-#: flexport/models.py:331
+#: models.py:331
 msgid "Left"
 msgstr ""
 
-#: flexport/models.py:332
+#: models.py:332
 msgid "Right"
 msgstr ""
 
-#: flexport/models.py:333
+#: models.py:333
 msgid "Top"
 msgstr ""
 
-#: flexport/models.py:334
+#: models.py:334
 msgid "Bottom"
 msgstr ""
 
-#: flexport/models.py:335
+#: models.py:335
 msgid "Diagonal"
 msgstr ""
 
-#: flexport/models.py:336
+#: models.py:336
 msgid "Left colour"
 msgstr ""
 
-#: flexport/models.py:337
+#: models.py:337
 msgid "Right colour"
 msgstr ""
 
-#: flexport/models.py:338
+#: models.py:338
 msgid "Top colour"
 msgstr ""
 
-#: flexport/models.py:339
+#: models.py:339
 msgid "Bottom colour"
 msgstr ""
 
-#: flexport/models.py:340
+#: models.py:340
 msgid "Diagonal colour"
 msgstr ""
 
-#: flexport/models.py:341
+#: models.py:341
 msgid "Enable diagonal 1"
 msgstr ""
 
-#: flexport/models.py:342
+#: models.py:342
 msgid "Enable diagonal 2"
 msgstr ""
 
-#: flexport/models.py:345
+#: models.py:345
 msgid "Background colour"
 msgstr ""
 
-#: flexport/models.py:346
+#: models.py:346
 msgid "Foreground colour"
 msgstr ""
 
-#: flexport/models.py:351
+#: models.py:351
 msgid "Export cell style"
 msgstr ""
 
-#: flexport/models.py:352
+#: models.py:352
 msgid "Export cell styles"
 msgstr ""
 
-#: flexport/utils_extractor.py:338
+#: utils_extractor.py:339
 #, python-format
 msgid "Cannot delete old temporary file: %(filepath)s"
 msgstr ""
 
-#: flexport/utils_extractor.py:482
+#: utils_extractor.py:497
 msgid "No filetype found for saving"
 msgstr ""
 
-#: flexport/views.py:68 flexport/views.py:97
+#: views.py:68 views.py:97
 msgid "Model not found"
 msgstr ""
 
-#: flexport/views.py:85
+#: views.py:85
 msgid "Attribute not found"
 msgstr ""
