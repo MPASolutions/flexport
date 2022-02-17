@@ -126,7 +126,7 @@ def build_django_paths_fields(base_model_origin, paths):
     return OUT
 
 
-def build_django_paths_models(base_model_origin, paths):
+def build_django_paths_models(base_model_origin, paths, show=False):
     OUT = []
     for path in paths:
         base_model = base_model_origin
@@ -135,7 +135,7 @@ def build_django_paths_models(base_model_origin, paths):
             __full_path = ''
             __path_internal = []
             for _path in __path:
-                print(base_model, _path)
+                if show: print(base_model, _path)
                 if _path != '':
                     field = base_model._meta.get_field(_path)
                     base_model = field.related_model
@@ -236,6 +236,7 @@ def appendi_destra(fields_groups, new_fields):  # almeno [[]] , [[]]
 
 
 def add_field(OUT, _field):
+    print('----',_field)
     key, field = [i for i in _field.items()][0]  # verificare oerchè era iteritems
     val = field['value']
 
@@ -283,12 +284,20 @@ def add_field(OUT, _field):
 
 
     elif (type(val) == type({})) or (type(field['header']) == type([])):  # *** prima era or
+        print('')
+        print('TROVATO', field['header'])
+        print('')
 
-        if field['header'] in ['', '', None]:
+        if field['header'] in ['', None]:
             keys = list(val.keys())
         else:
-            keys = field['header']
+            if field['header'] is not None and type(field['header'])==type([]):
+                keys = field['header']
+            else: # se hanno messo un testo lo bypasso
+                keys = list(val.keys())
+
         for key in keys:
+            print('key',key)
             OUT = appendi_destra(OUT, [[{
                 'value': val.get(key, None) if val is not None else None,
                 'order': field['order'],
@@ -370,13 +379,15 @@ def extractor(export, filepath=None, qs=None, show=False):
         ROWS_OUT = []
         # ELABORO IL QUERYSET
         if len(list(qs)) > 0:
-            models_paths = build_django_paths_models(base_model, paths)
+            models_paths = build_django_paths_models(base_model, paths, show)
             if show: print(models_paths)
             for j, instance in enumerate(qs.prefetch_related(*models_paths).only()):
                 if show: print(3)
                 # CREAZIONE DATI
                 data = build_nested_data(instance, structure)
+                if show: print('##1##',data)
                 data_flat = get_flat_fields(data)
+                if show: print('##2##',data)
                 for a in data_flat:
                     ROWS_OUT.append([adapt_value(i['value']) for i in a])
                 # CREAZIONE HEADER
