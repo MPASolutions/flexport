@@ -8,14 +8,15 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-02-17 15:02+0100\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"POT-Creation-Date: 2022-04-07 15:43+0200\n"
+"PO-Revision-Date: 2022-03-21 14:19+0050\n"
+"Last-Translator: Traduzioni CBC <>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"X-Translated-Using: django-rosetta 0.9.8\n"
 
 #: admin.py:53 admin.py:125
 msgid "Details"
@@ -35,7 +36,7 @@ msgstr "Limites"
 
 #: admin.py:93 models.py:347
 msgid "Pattern"
-msgstr ""
+msgstr "Modèle"
 
 #: admin.py:134
 msgid "Related tables"
@@ -70,7 +71,7 @@ msgstr ""
 
 #: forms.py:41
 msgid "Some characters are invalids. Ex.[]:\\?/* "
-msgstr "Certains personnages sont invalides. Ex.[]:\\?/* "
+msgstr "Certains symboles sont invalides. Ex.[]:\\?/* "
 
 #: models.py:37
 msgid "Template description"
@@ -82,15 +83,15 @@ msgstr "Nom"
 
 #: models.py:42
 msgid "Export template"
-msgstr "Modèls Esport"
+msgstr "Exporter Modèle"
 
 #: models.py:43
 msgid "Esport templates"
-msgstr "Modèles Esport"
+msgstr "Exporter Modèles"
 
 #: models.py:68
 msgid "Export description"
-msgstr "Description du modèle"
+msgstr "Exporter descriptif"
 
 #: models.py:69
 msgid "Action name"
@@ -98,15 +99,15 @@ msgstr "Nom de l'action"
 
 #: models.py:70
 msgid "File name"
-msgstr "Nom du file"
+msgstr "Nom du fichier"
 
 #: models.py:71
 msgid "It's possibile set model info. Example:"
-msgstr "Il est possibile d'infos modèle ensemble. exemple:"
+msgstr "Il est possible de définir l'info du modèle. exemple:"
 
 #: models.py:73
 msgid "File type"
-msgstr "Type du file"
+msgstr "Type de fichier"
 
 #: models.py:74
 msgid "Template"
@@ -114,7 +115,7 @@ msgstr "Modèle"
 
 #: models.py:75
 msgid "To set only if you want to export in PDF or HTML"
-msgstr "Pour configurer que si vous voulez exporter au format PDF ou HTML"
+msgstr "A configurer si vous voulez exporter au format PDF ou HTML"
 
 #: models.py:77
 msgid "Reference application"
@@ -126,7 +127,7 @@ msgstr "Modèle de référence"
 
 #: models.py:79
 msgid "Main model for data export"
-msgstr "Modèle principal pour l'exportation des données"
+msgstr "Modèle principal pour l'exportation de données"
 
 #: models.py:80
 msgid "Search depth between models"
@@ -134,7 +135,7 @@ msgstr "Recherche approfondie entre les modèles"
 
 #: models.py:82
 msgid "Enabled groups for this export"
-msgstr "Groupes activé pour que cette exportation"
+msgstr "Groupes autorisés pour cette exportation"
 
 #: models.py:83
 msgid "Exclude models"
@@ -146,31 +147,27 @@ msgstr "Style d'en-tête de modèle"
 
 #: models.py:88 models.py:92 models.py:96
 msgid "Main style, you can overload it in each cell"
-msgstr "Style principal, vous pouvez le surcharger dans chaque cell"
+msgstr "Style principal, vous pouvez le charger dans chaque cell"
 
 #: models.py:90 models.py:170
 msgid "Field header style"
-msgstr "Le style d'en-tête de champ"
+msgstr "Style d'en-tête de champ"
 
 #: models.py:94 models.py:172
 msgid "Column header style"
-msgstr "Le style d'en-tête de colonne"
+msgstr "Style d'en-tête de colonne"
 
 #: models.py:101
-#, fuzzy
-#| msgid "Export field"
 msgid "Export model"
-msgstr "Domaine de l'exportation"
+msgstr "Modèle d'exportation"
 
 #: models.py:102
-#, fuzzy
-#| msgid "Export fields"
 msgid "Export models"
-msgstr "Domaines de l'exportation"
+msgstr "Modèles d'exportation"
 
 #: models.py:142
 msgid "Sheet order"
-msgstr "Afin feuille"
+msgstr "Ordre des feuilles"
 
 #: models.py:144
 msgid "Sheet name"
@@ -186,7 +183,7 @@ msgstr "Feuilles d'exportation"
 
 #: models.py:162
 msgid "Column order"
-msgstr "Colonne ordre"
+msgstr "Ordre de colonne"
 
 #: models.py:164
 msgid "Sheet"
@@ -194,23 +191,23 @@ msgstr "Feuille"
 
 #: models.py:165
 msgid "Model"
-msgstr ""
+msgstr "Modèle"
 
 #: models.py:166
 msgid "Field"
-msgstr ""
+msgstr "Champ"
 
 #: models.py:167
 msgid "Field header"
-msgstr "Tête de champ"
+msgstr "En-Tête de champ"
 
 #: models.py:177
 msgid "Export field"
-msgstr "Domaine de l'exportation"
+msgstr "Champ d'exportation"
 
 #: models.py:178
 msgid "Export fields"
-msgstr "Domaines de l'exportation"
+msgstr "Champs d'exportation"
 
 #: models.py:305
 msgid "Style title"
@@ -218,7 +215,7 @@ msgstr "Style de titre"
 
 #: models.py:309
 msgid "Font weight"
-msgstr "Font poids"
+msgstr "Taille de la police"
 
 #: models.py:310
 msgid "Chars group"
@@ -230,7 +227,7 @@ msgstr "Couleur"
 
 #: models.py:312
 msgid "Font name"
-msgstr "Nom de Font"
+msgstr "Nom de la police"
 
 #: models.py:314
 msgid "Italics"
@@ -242,7 +239,7 @@ msgstr "Profil"
 
 #: models.py:316
 msgid "Shadow"
-msgstr "Ombre"
+msgstr "Ombré"
 
 #: models.py:318
 msgid "Underline"
@@ -258,7 +255,7 @@ msgstr "Alignement horizontal"
 
 #: models.py:324
 msgid "Indent"
-msgstr "Tiret"
+msgstr "Retrait"
 
 #: models.py:325
 msgid "Rotation"
@@ -266,7 +263,7 @@ msgstr "Rotation"
 
 #: models.py:326
 msgid "Shrink and fit"
-msgstr "Shrink et s'adapter"
+msgstr "Réduire et ajuster"
 
 #: models.py:327
 msgid "Vertical align"
@@ -274,7 +271,7 @@ msgstr "Alignement vertical"
 
 #: models.py:328
 msgid "Wrap"
-msgstr "Enveloppez"
+msgstr "Envelopper"
 
 #: models.py:331
 msgid "Left"
@@ -290,7 +287,7 @@ msgstr "Haut"
 
 #: models.py:334
 msgid "Bottom"
-msgstr "Fond"
+msgstr "Bas"
 
 #: models.py:335
 msgid "Diagonal"
@@ -302,7 +299,7 @@ msgstr "Couleur de gauche"
 
 #: models.py:337
 msgid "Right colour"
-msgstr "Couleur de bonne"
+msgstr "Couleur de droite"
 
 #: models.py:338
 msgid "Top colour"
@@ -310,7 +307,7 @@ msgstr "Couleur de haut"
 
 #: models.py:339
 msgid "Bottom colour"
-msgstr "Couleur de fond"
+msgstr "Couleur de bas"
 
 #: models.py:340
 msgid "Diagonal colour"
@@ -326,7 +323,7 @@ msgstr "Permet diagonale 2"
 
 #: models.py:345
 msgid "Background colour"
-msgstr "Couleur de fond plan"
+msgstr "Couleur d'arrière-plan"
 
 #: models.py:346
 msgid "Foreground colour"
@@ -334,28 +331,28 @@ msgstr "Couleur de premier plan"
 
 #: models.py:351
 msgid "Export cell style"
-msgstr "Style de cellule"
+msgstr "Exporter Style de cellule"
 
 #: models.py:352
 msgid "Export cell styles"
-msgstr "Styles de cellule"
+msgstr "Exporter Styles de cellule"
 
-#: utils_extractor.py:339
+#: utils_extractor.py:348
 #, python-format
 msgid "Cannot delete old temporary file: %(filepath)s"
-msgstr "Impossible de supprimer le vieux file temporaire: %(filepath)s"
+msgstr "Impossible de supprimer l'ancien fichier temporaire: %(filepath)s"
 
-#: utils_extractor.py:497
+#: utils_extractor.py:508
 msgid "No filetype found for saving"
-msgstr "Aucune filetype trouvé pour économiser"
+msgstr "Aucun type de fichier trouvé pour sauvegarder"
 
 #: views.py:68 views.py:97
 msgid "Model not found"
-msgstr ""
+msgstr "Modèle introuvable"
 
 #: views.py:85
 msgid "Attribute not found"
-msgstr "Modèle introuvable"
+msgstr "Attribut introuvable"
 
 #~ msgid "Exports"
 #~ msgstr "Exportations"

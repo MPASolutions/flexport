@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-02-17 15:02+0100\n"
+"POT-Creation-Date: 2022-04-07 15:43+0200\n"
 "PO-Revision-Date: 2022-03-15 12:25+0050\n"
 "Last-Translator: Traduzioni CBC <>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -157,12 +157,10 @@ msgid "Column header style"
 msgstr "Stile intestazione colonna"
 
 #: models.py:101
-#| msgid "Export field"
 msgid "Export model"
 msgstr "Modello"
 
 #: models.py:102
-#| msgid "Export fields"
 msgid "Export models"
 msgstr "Modelli"
 
@@ -338,12 +336,12 @@ msgstr "Stile cella da esportare"
 msgid "Export cell styles"
 msgstr "Stili celle da esportare"
 
-#: utils_extractor.py:339
+#: utils_extractor.py:348
 #, python-format
 msgid "Cannot delete old temporary file: %(filepath)s"
 msgstr "Impossibile cancellare il file temporaneo: %(filepath)s"
 
-#: utils_extractor.py:497
+#: utils_extractor.py:508
 msgid "No filetype found for saving"
 msgstr "Non è stato trovato il file da salvare"
 
