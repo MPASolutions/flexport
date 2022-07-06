@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-06-04 11:05+0200\n"
+"POT-Creation-Date: 2022-07-06 15:27+0200\n"
 "PO-Revision-Date: 2021-02-15 13:08+0050\n"
 "Last-Translator: b'  <>'\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -34,7 +34,7 @@ msgstr "Ausrichten"
 msgid "Borders"
 msgstr "Grenzen"
 
-#: admin.py:93 models.py:347
+#: admin.py:93
 msgid "Pattern"
 msgstr "Muster"
 
@@ -50,17 +50,9 @@ msgstr "Aktivieren"
 msgid "Default styles"
 msgstr "Standard Stilart"
 
-#: admin.py:159 admin.py:162 models.py:143 models.py:163
+#: admin.py:159 admin.py:162
 msgid "Export"
 msgstr "Export"
-
-#: apps.py:14
-msgid "PDF_TEMPLATES_PATH is not set in your settings.py"
-msgstr "PDF_TEMPLATES_PATH nicht eingestellt in settings.py"
-
-#: apps.py:16
-msgid " TEMP_PATH is not set in your settings.py"
-msgstr "TEMP_PATH nicht in settings.py eingestellt"
 
 #: forms.py:24
 msgid ""
@@ -72,270 +64,6 @@ msgstr ""
 #: forms.py:41
 msgid "Some characters are invalids. Ex.[]:\\?/* "
 msgstr "Einige Schriftzeichen sind nicht gültig. z.B. []:\\?/*"
-
-#: models.py:37
-msgid "Template description"
-msgstr "Vorlage Beschreibung"
-
-#: models.py:38
-msgid "Name"
-msgstr "Name"
-
-#: models.py:42
-msgid "Export template"
-msgstr "Export Vorlage"
-
-#: models.py:43
-msgid "Esport templates"
-msgstr "Esport Vorlage"
-
-#: models.py:68
-msgid "Export description"
-msgstr "Export Beschreibung"
-
-#: models.py:69
-msgid "Action name"
-msgstr "Aktionsname"
-
-#: models.py:70
-msgid "File name"
-msgstr "Dateiname"
-
-#: models.py:71
-msgid "It's possibile set model info. Example:"
-msgstr "Unmöglich Modellinfo einzustellen. ZumBeispiel:"
-
-#: models.py:73
-msgid "File type"
-msgstr "Dateiformat"
-
-#: models.py:74
-msgid "Template"
-msgstr "Vorlage"
-
-#: models.py:75
-msgid "To set only if you want to export in PDF or HTML"
-msgstr "Einstellen nur wenn Sie PDF oder HTML exportieren möchten"
-
-#: models.py:77
-msgid "Reference application"
-msgstr "Referenzapplikation"
-
-#: models.py:78
-msgid "Reference model"
-msgstr "Referenzmodell"
-
-#: models.py:79
-msgid "Main model for data export"
-msgstr "Hauptmodell für den Datenexport"
-
-#: models.py:80
-msgid "Search depth between models"
-msgstr "Suchtiefe zwischen Modellen"
-
-#: models.py:82
-msgid "Enabled groups for this export"
-msgstr "Befähigte Gruppen für diesen Export"
-
-#: models.py:83
-msgid "Exclude models"
-msgstr "Modelle ausschließen"
-
-#: models.py:86 models.py:168
-msgid "Model header style"
-msgstr "Kopfzeilenformat ändern"
-
-#: models.py:88 models.py:92 models.py:96
-msgid "Main style, you can overload it in each cell"
-msgstr "Hauptstil, Sie können es in jeder Zelle überladen"
-
-#: models.py:90 models.py:170
-msgid "Field header style"
-msgstr "Feld-Kopfzeilenformat "
-
-#: models.py:94 models.py:172
-msgid "Column header style"
-msgstr "Spaltenüberschrift Stil"
-
-#: models.py:101
-msgid "Export model"
-msgstr "Modell exportieren"
-
-#: models.py:102
-msgid "Export models"
-msgstr "Modelle exportieren"
-
-#: models.py:142
-msgid "Sheet order"
-msgstr ""
-
-#: models.py:144
-msgid "Sheet name"
-msgstr ""
-
-#: models.py:149
-msgid "Export sheet"
-msgstr ""
-
-#: models.py:150
-msgid "Export sheets"
-msgstr ""
-
-#: models.py:162
-msgid "Column order"
-msgstr ""
-
-#: models.py:164
-msgid "Sheet"
-msgstr ""
-
-#: models.py:165
-msgid "Model"
-msgstr ""
-
-#: models.py:166
-msgid "Field"
-msgstr ""
-
-#: models.py:167
-msgid "Field header"
-msgstr ""
-
-#: models.py:177
-msgid "Export field"
-msgstr ""
-
-#: models.py:178
-msgid "Export fields"
-msgstr ""
-
-#: models.py:305
-msgid "Style title"
-msgstr ""
-
-#: models.py:309
-msgid "Font weight"
-msgstr ""
-
-#: models.py:310
-msgid "Chars group"
-msgstr ""
-
-#: models.py:311
-msgid "Colour"
-msgstr ""
-
-#: models.py:312
-msgid "Font name"
-msgstr ""
-
-#: models.py:314
-msgid "Italics"
-msgstr ""
-
-#: models.py:315
-msgid "Profile"
-msgstr ""
-
-#: models.py:316
-msgid "Shadow"
-msgstr ""
-
-#: models.py:318
-msgid "Underline"
-msgstr ""
-
-#: models.py:321
-msgid "Direction"
-msgstr ""
-
-#: models.py:323
-msgid "Horizontal align"
-msgstr ""
-
-#: models.py:324
-msgid "Indent"
-msgstr ""
-
-#: models.py:325
-msgid "Rotation"
-msgstr ""
-
-#: models.py:326
-msgid "Shrink and fit"
-msgstr ""
-
-#: models.py:327
-msgid "Vertical align"
-msgstr ""
-
-#: models.py:328
-msgid "Wrap"
-msgstr ""
-
-#: models.py:331
-msgid "Left"
-msgstr ""
-
-#: models.py:332
-msgid "Right"
-msgstr ""
-
-#: models.py:333
-msgid "Top"
-msgstr ""
-
-#: models.py:334
-msgid "Bottom"
-msgstr ""
-
-#: models.py:335
-msgid "Diagonal"
-msgstr ""
-
-#: models.py:336
-msgid "Left colour"
-msgstr ""
-
-#: models.py:337
-msgid "Right colour"
-msgstr ""
-
-#: models.py:338
-msgid "Top colour"
-msgstr ""
-
-#: models.py:339
-msgid "Bottom colour"
-msgstr ""
-
-#: models.py:340
-msgid "Diagonal colour"
-msgstr ""
-
-#: models.py:341
-msgid "Enable diagonal 1"
-msgstr ""
-
-#: models.py:342
-msgid "Enable diagonal 2"
-msgstr ""
-
-#: models.py:345
-msgid "Background colour"
-msgstr ""
-
-#: models.py:346
-msgid "Foreground colour"
-msgstr ""
-
-#: models.py:351
-msgid "Export cell style"
-msgstr ""
-
-#: models.py:352
-msgid "Export cell styles"
-msgstr ""
 
 #: utils_extractor.py:348
 #, python-format
@@ -353,3 +81,78 @@ msgstr ""
 #: views.py:85
 msgid "Attribute not found"
 msgstr ""
+
+#~ msgid "PDF_TEMPLATES_PATH is not set in your settings.py"
+#~ msgstr "PDF_TEMPLATES_PATH nicht eingestellt in settings.py"
+
+#~ msgid " TEMP_PATH is not set in your settings.py"
+#~ msgstr "TEMP_PATH nicht in settings.py eingestellt"
+
+#~ msgid "Template description"
+#~ msgstr "Vorlage Beschreibung"
+
+#~ msgid "Name"
+#~ msgstr "Name"
+
+#~ msgid "Export template"
+#~ msgstr "Export Vorlage"
+
+#~ msgid "Esport templates"
+#~ msgstr "Esport Vorlage"
+
+#~ msgid "Export description"
+#~ msgstr "Export Beschreibung"
+
+#~ msgid "Action name"
+#~ msgstr "Aktionsname"
+
+#~ msgid "File name"
+#~ msgstr "Dateiname"
+
+#~ msgid "It's possibile set model info. Example:"
+#~ msgstr "Unmöglich Modellinfo einzustellen. ZumBeispiel:"
+
+#~ msgid "File type"
+#~ msgstr "Dateiformat"
+
+#~ msgid "Template"
+#~ msgstr "Vorlage"
+
+#~ msgid "To set only if you want to export in PDF or HTML"
+#~ msgstr "Einstellen nur wenn Sie PDF oder HTML exportieren möchten"
+
+#~ msgid "Reference application"
+#~ msgstr "Referenzapplikation"
+
+#~ msgid "Reference model"
+#~ msgstr "Referenzmodell"
+
+#~ msgid "Main model for data export"
+#~ msgstr "Hauptmodell für den Datenexport"
+
+#~ msgid "Search depth between models"
+#~ msgstr "Suchtiefe zwischen Modellen"
+
+#~ msgid "Enabled groups for this export"
+#~ msgstr "Befähigte Gruppen für diesen Export"
+
+#~ msgid "Exclude models"
+#~ msgstr "Modelle ausschließen"
+
+#~ msgid "Model header style"
+#~ msgstr "Kopfzeilenformat ändern"
+
+#~ msgid "Main style, you can overload it in each cell"
+#~ msgstr "Hauptstil, Sie können es in jeder Zelle überladen"
+
+#~ msgid "Field header style"
+#~ msgstr "Feld-Kopfzeilenformat "
+
+#~ msgid "Column header style"
+#~ msgstr "Spaltenüberschrift Stil"
+
+#~ msgid "Export model"
+#~ msgstr "Modell exportieren"
+
+#~ msgid "Export models"
+#~ msgstr "Modelle exportieren"

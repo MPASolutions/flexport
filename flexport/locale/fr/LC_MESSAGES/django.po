@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-06-04 11:05+0200\n"
+"POT-Creation-Date: 2022-07-06 15:27+0200\n"
 "PO-Revision-Date: 2022-03-21 14:19+0050\n"
 "Last-Translator: Traduzioni CBC <>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -34,7 +34,7 @@ msgstr "Aligner"
 msgid "Borders"
 msgstr "Limites"
 
-#: admin.py:93 models.py:347
+#: admin.py:93
 msgid "Pattern"
 msgstr "Modèle"
 
@@ -50,17 +50,9 @@ msgstr "Activation"
 msgid "Default styles"
 msgstr "Styles par défaut"
 
-#: admin.py:159 admin.py:162 models.py:143 models.py:163
+#: admin.py:159 admin.py:162
 msgid "Export"
 msgstr "Exporter"
-
-#: apps.py:14
-msgid "PDF_TEMPLATES_PATH is not set in your settings.py"
-msgstr "PDF_TEMPLATES_PATH n'est pas défini dans votre settings.py"
-
-#: apps.py:16
-msgid " TEMP_PATH is not set in your settings.py"
-msgstr "TEMP_PATH n'est pas défini dans votre settings.py"
 
 #: forms.py:24
 msgid ""
@@ -72,270 +64,6 @@ msgstr ""
 #: forms.py:41
 msgid "Some characters are invalids. Ex.[]:\\?/* "
 msgstr "Certains symboles sont invalides. Ex.[]:\\?/* "
-
-#: models.py:37
-msgid "Template description"
-msgstr "Description du modèle"
-
-#: models.py:38
-msgid "Name"
-msgstr "Nom"
-
-#: models.py:42
-msgid "Export template"
-msgstr "Exporter Modèle"
-
-#: models.py:43
-msgid "Esport templates"
-msgstr "Exporter Modèles"
-
-#: models.py:68
-msgid "Export description"
-msgstr "Exporter descriptif"
-
-#: models.py:69
-msgid "Action name"
-msgstr "Nom de l'action"
-
-#: models.py:70
-msgid "File name"
-msgstr "Nom du fichier"
-
-#: models.py:71
-msgid "It's possibile set model info. Example:"
-msgstr "Il est possible de définir l'info du modèle. exemple:"
-
-#: models.py:73
-msgid "File type"
-msgstr "Type de fichier"
-
-#: models.py:74
-msgid "Template"
-msgstr "Modèle"
-
-#: models.py:75
-msgid "To set only if you want to export in PDF or HTML"
-msgstr "A configurer si vous voulez exporter au format PDF ou HTML"
-
-#: models.py:77
-msgid "Reference application"
-msgstr "Application de référence"
-
-#: models.py:78
-msgid "Reference model"
-msgstr "Modèle de référence"
-
-#: models.py:79
-msgid "Main model for data export"
-msgstr "Modèle principal pour l'exportation de données"
-
-#: models.py:80
-msgid "Search depth between models"
-msgstr "Recherche approfondie entre les modèles"
-
-#: models.py:82
-msgid "Enabled groups for this export"
-msgstr "Groupes autorisés pour cette exportation"
-
-#: models.py:83
-msgid "Exclude models"
-msgstr "Exclure les modèles"
-
-#: models.py:86 models.py:168
-msgid "Model header style"
-msgstr "Style d'en-tête de modèle"
-
-#: models.py:88 models.py:92 models.py:96
-msgid "Main style, you can overload it in each cell"
-msgstr "Style principal, vous pouvez le charger dans chaque cell"
-
-#: models.py:90 models.py:170
-msgid "Field header style"
-msgstr "Style d'en-tête de champ"
-
-#: models.py:94 models.py:172
-msgid "Column header style"
-msgstr "Style d'en-tête de colonne"
-
-#: models.py:101
-msgid "Export model"
-msgstr "Modèle d'exportation"
-
-#: models.py:102
-msgid "Export models"
-msgstr "Modèles d'exportation"
-
-#: models.py:142
-msgid "Sheet order"
-msgstr "Ordre des feuilles"
-
-#: models.py:144
-msgid "Sheet name"
-msgstr "Nom de la feuille"
-
-#: models.py:149
-msgid "Export sheet"
-msgstr "Feuille d'exportation"
-
-#: models.py:150
-msgid "Export sheets"
-msgstr "Feuilles d'exportation"
-
-#: models.py:162
-msgid "Column order"
-msgstr "Ordre de colonne"
-
-#: models.py:164
-msgid "Sheet"
-msgstr "Feuille"
-
-#: models.py:165
-msgid "Model"
-msgstr "Modèle"
-
-#: models.py:166
-msgid "Field"
-msgstr "Champ"
-
-#: models.py:167
-msgid "Field header"
-msgstr "En-Tête de champ"
-
-#: models.py:177
-msgid "Export field"
-msgstr "Champ d'exportation"
-
-#: models.py:178
-msgid "Export fields"
-msgstr "Champs d'exportation"
-
-#: models.py:305
-msgid "Style title"
-msgstr "Style de titre"
-
-#: models.py:309
-msgid "Font weight"
-msgstr "Taille de la police"
-
-#: models.py:310
-msgid "Chars group"
-msgstr "Groupe de caractères"
-
-#: models.py:311
-msgid "Colour"
-msgstr "Couleur"
-
-#: models.py:312
-msgid "Font name"
-msgstr "Nom de la police"
-
-#: models.py:314
-msgid "Italics"
-msgstr "Italique"
-
-#: models.py:315
-msgid "Profile"
-msgstr "Profil"
-
-#: models.py:316
-msgid "Shadow"
-msgstr "Ombré"
-
-#: models.py:318
-msgid "Underline"
-msgstr "Souligner"
-
-#: models.py:321
-msgid "Direction"
-msgstr "Direction"
-
-#: models.py:323
-msgid "Horizontal align"
-msgstr "Alignement horizontal"
-
-#: models.py:324
-msgid "Indent"
-msgstr "Retrait"
-
-#: models.py:325
-msgid "Rotation"
-msgstr "Rotation"
-
-#: models.py:326
-msgid "Shrink and fit"
-msgstr "Réduire et ajuster"
-
-#: models.py:327
-msgid "Vertical align"
-msgstr "Alignement vertical"
-
-#: models.py:328
-msgid "Wrap"
-msgstr "Envelopper"
-
-#: models.py:331
-msgid "Left"
-msgstr "Gauche"
-
-#: models.py:332
-msgid "Right"
-msgstr "Droit"
-
-#: models.py:333
-msgid "Top"
-msgstr "Haut"
-
-#: models.py:334
-msgid "Bottom"
-msgstr "Bas"
-
-#: models.py:335
-msgid "Diagonal"
-msgstr "Diagonale"
-
-#: models.py:336
-msgid "Left colour"
-msgstr "Couleur de gauche"
-
-#: models.py:337
-msgid "Right colour"
-msgstr "Couleur de droite"
-
-#: models.py:338
-msgid "Top colour"
-msgstr "Couleur de haut"
-
-#: models.py:339
-msgid "Bottom colour"
-msgstr "Couleur de bas"
-
-#: models.py:340
-msgid "Diagonal colour"
-msgstr "couleur de diagonale"
-
-#: models.py:341
-msgid "Enable diagonal 1"
-msgstr "Permet diagonale 1"
-
-#: models.py:342
-msgid "Enable diagonal 2"
-msgstr "Permet diagonale 2"
-
-#: models.py:345
-msgid "Background colour"
-msgstr "Couleur d'arrière-plan"
-
-#: models.py:346
-msgid "Foreground colour"
-msgstr "Couleur de premier plan"
-
-#: models.py:351
-msgid "Export cell style"
-msgstr "Exporter Style de cellule"
-
-#: models.py:352
-msgid "Export cell styles"
-msgstr "Exporter Styles de cellule"
 
 #: utils_extractor.py:348
 #, python-format
@@ -353,6 +81,210 @@ msgstr "Modèle introuvable"
 #: views.py:85
 msgid "Attribute not found"
 msgstr "Attribut introuvable"
+
+#~ msgid "PDF_TEMPLATES_PATH is not set in your settings.py"
+#~ msgstr "PDF_TEMPLATES_PATH n'est pas défini dans votre settings.py"
+
+#~ msgid " TEMP_PATH is not set in your settings.py"
+#~ msgstr "TEMP_PATH n'est pas défini dans votre settings.py"
+
+#~ msgid "Template description"
+#~ msgstr "Description du modèle"
+
+#~ msgid "Name"
+#~ msgstr "Nom"
+
+#~ msgid "Export template"
+#~ msgstr "Exporter Modèle"
+
+#~ msgid "Esport templates"
+#~ msgstr "Exporter Modèles"
+
+#~ msgid "Export description"
+#~ msgstr "Exporter descriptif"
+
+#~ msgid "Action name"
+#~ msgstr "Nom de l'action"
+
+#~ msgid "File name"
+#~ msgstr "Nom du fichier"
+
+#~ msgid "It's possibile set model info. Example:"
+#~ msgstr "Il est possible de définir l'info du modèle. exemple:"
+
+#~ msgid "File type"
+#~ msgstr "Type de fichier"
+
+#~ msgid "Template"
+#~ msgstr "Modèle"
+
+#~ msgid "To set only if you want to export in PDF or HTML"
+#~ msgstr "A configurer si vous voulez exporter au format PDF ou HTML"
+
+#~ msgid "Reference application"
+#~ msgstr "Application de référence"
+
+#~ msgid "Reference model"
+#~ msgstr "Modèle de référence"
+
+#~ msgid "Main model for data export"
+#~ msgstr "Modèle principal pour l'exportation de données"
+
+#~ msgid "Search depth between models"
+#~ msgstr "Recherche approfondie entre les modèles"
+
+#~ msgid "Enabled groups for this export"
+#~ msgstr "Groupes autorisés pour cette exportation"
+
+#~ msgid "Exclude models"
+#~ msgstr "Exclure les modèles"
+
+#~ msgid "Model header style"
+#~ msgstr "Style d'en-tête de modèle"
+
+#~ msgid "Main style, you can overload it in each cell"
+#~ msgstr "Style principal, vous pouvez le charger dans chaque cell"
+
+#~ msgid "Field header style"
+#~ msgstr "Style d'en-tête de champ"
+
+#~ msgid "Column header style"
+#~ msgstr "Style d'en-tête de colonne"
+
+#~ msgid "Export model"
+#~ msgstr "Modèle d'exportation"
+
+#~ msgid "Export models"
+#~ msgstr "Modèles d'exportation"
+
+#~ msgid "Sheet order"
+#~ msgstr "Ordre des feuilles"
+
+#~ msgid "Sheet name"
+#~ msgstr "Nom de la feuille"
+
+#~ msgid "Export sheet"
+#~ msgstr "Feuille d'exportation"
+
+#~ msgid "Export sheets"
+#~ msgstr "Feuilles d'exportation"
+
+#~ msgid "Column order"
+#~ msgstr "Ordre de colonne"
+
+#~ msgid "Sheet"
+#~ msgstr "Feuille"
+
+#~ msgid "Model"
+#~ msgstr "Modèle"
+
+#~ msgid "Field"
+#~ msgstr "Champ"
+
+#~ msgid "Field header"
+#~ msgstr "En-Tête de champ"
+
+#~ msgid "Export field"
+#~ msgstr "Champ d'exportation"
+
+#~ msgid "Export fields"
+#~ msgstr "Champs d'exportation"
+
+#~ msgid "Style title"
+#~ msgstr "Style de titre"
+
+#~ msgid "Font weight"
+#~ msgstr "Taille de la police"
+
+#~ msgid "Chars group"
+#~ msgstr "Groupe de caractères"
+
+#~ msgid "Colour"
+#~ msgstr "Couleur"
+
+#~ msgid "Font name"
+#~ msgstr "Nom de la police"
+
+#~ msgid "Italics"
+#~ msgstr "Italique"
+
+#~ msgid "Profile"
+#~ msgstr "Profil"
+
+#~ msgid "Shadow"
+#~ msgstr "Ombré"
+
+#~ msgid "Underline"
+#~ msgstr "Souligner"
+
+#~ msgid "Direction"
+#~ msgstr "Direction"
+
+#~ msgid "Horizontal align"
+#~ msgstr "Alignement horizontal"
+
+#~ msgid "Indent"
+#~ msgstr "Retrait"
+
+#~ msgid "Rotation"
+#~ msgstr "Rotation"
+
+#~ msgid "Shrink and fit"
+#~ msgstr "Réduire et ajuster"
+
+#~ msgid "Vertical align"
+#~ msgstr "Alignement vertical"
+
+#~ msgid "Wrap"
+#~ msgstr "Envelopper"
+
+#~ msgid "Left"
+#~ msgstr "Gauche"
+
+#~ msgid "Right"
+#~ msgstr "Droit"
+
+#~ msgid "Top"
+#~ msgstr "Haut"
+
+#~ msgid "Bottom"
+#~ msgstr "Bas"
+
+#~ msgid "Diagonal"
+#~ msgstr "Diagonale"
+
+#~ msgid "Left colour"
+#~ msgstr "Couleur de gauche"
+
+#~ msgid "Right colour"
+#~ msgstr "Couleur de droite"
+
+#~ msgid "Top colour"
+#~ msgstr "Couleur de haut"
+
+#~ msgid "Bottom colour"
+#~ msgstr "Couleur de bas"
+
+#~ msgid "Diagonal colour"
+#~ msgstr "couleur de diagonale"
+
+#~ msgid "Enable diagonal 1"
+#~ msgstr "Permet diagonale 1"
+
+#~ msgid "Enable diagonal 2"
+#~ msgstr "Permet diagonale 2"
+
+#~ msgid "Background colour"
+#~ msgstr "Couleur d'arrière-plan"
+
+#~ msgid "Foreground colour"
+#~ msgstr "Couleur de premier plan"
+
+#~ msgid "Export cell style"
+#~ msgstr "Exporter Style de cellule"
+
+#~ msgid "Export cell styles"
+#~ msgstr "Exporter Styles de cellule"
 
 #~ msgid "Exports"
 #~ msgstr "Exportations"

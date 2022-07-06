@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-06-04 11:05+0200\n"
+"POT-Creation-Date: 2022-07-06 15:27+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -33,7 +33,7 @@ msgstr ""
 msgid "Borders"
 msgstr ""
 
-#: admin.py:93 models.py:347
+#: admin.py:93
 msgid "Pattern"
 msgstr ""
 
@@ -49,16 +49,8 @@ msgstr ""
 msgid "Default styles"
 msgstr ""
 
-#: admin.py:159 admin.py:162 models.py:143 models.py:163
+#: admin.py:159 admin.py:162
 msgid "Export"
-msgstr ""
-
-#: apps.py:14
-msgid "PDF_TEMPLATES_PATH is not set in your settings.py"
-msgstr ""
-
-#: apps.py:16
-msgid " TEMP_PATH is not set in your settings.py"
 msgstr ""
 
 #: forms.py:24
@@ -68,270 +60,6 @@ msgstr ""
 
 #: forms.py:41
 msgid "Some characters are invalids. Ex.[]:\\?/* "
-msgstr ""
-
-#: models.py:37
-msgid "Template description"
-msgstr ""
-
-#: models.py:38
-msgid "Name"
-msgstr ""
-
-#: models.py:42
-msgid "Export template"
-msgstr ""
-
-#: models.py:43
-msgid "Esport templates"
-msgstr ""
-
-#: models.py:68
-msgid "Export description"
-msgstr ""
-
-#: models.py:69
-msgid "Action name"
-msgstr ""
-
-#: models.py:70
-msgid "File name"
-msgstr ""
-
-#: models.py:71
-msgid "It's possibile set model info. Example:"
-msgstr ""
-
-#: models.py:73
-msgid "File type"
-msgstr ""
-
-#: models.py:74
-msgid "Template"
-msgstr ""
-
-#: models.py:75
-msgid "To set only if you want to export in PDF or HTML"
-msgstr ""
-
-#: models.py:77
-msgid "Reference application"
-msgstr ""
-
-#: models.py:78
-msgid "Reference model"
-msgstr ""
-
-#: models.py:79
-msgid "Main model for data export"
-msgstr ""
-
-#: models.py:80
-msgid "Search depth between models"
-msgstr ""
-
-#: models.py:82
-msgid "Enabled groups for this export"
-msgstr ""
-
-#: models.py:83
-msgid "Exclude models"
-msgstr ""
-
-#: models.py:86 models.py:168
-msgid "Model header style"
-msgstr ""
-
-#: models.py:88 models.py:92 models.py:96
-msgid "Main style, you can overload it in each cell"
-msgstr ""
-
-#: models.py:90 models.py:170
-msgid "Field header style"
-msgstr ""
-
-#: models.py:94 models.py:172
-msgid "Column header style"
-msgstr ""
-
-#: models.py:101
-msgid "Export model"
-msgstr ""
-
-#: models.py:102
-msgid "Export models"
-msgstr ""
-
-#: models.py:142
-msgid "Sheet order"
-msgstr ""
-
-#: models.py:144
-msgid "Sheet name"
-msgstr ""
-
-#: models.py:149
-msgid "Export sheet"
-msgstr ""
-
-#: models.py:150
-msgid "Export sheets"
-msgstr ""
-
-#: models.py:162
-msgid "Column order"
-msgstr ""
-
-#: models.py:164
-msgid "Sheet"
-msgstr ""
-
-#: models.py:165
-msgid "Model"
-msgstr ""
-
-#: models.py:166
-msgid "Field"
-msgstr ""
-
-#: models.py:167
-msgid "Field header"
-msgstr ""
-
-#: models.py:177
-msgid "Export field"
-msgstr ""
-
-#: models.py:178
-msgid "Export fields"
-msgstr ""
-
-#: models.py:305
-msgid "Style title"
-msgstr ""
-
-#: models.py:309
-msgid "Font weight"
-msgstr ""
-
-#: models.py:310
-msgid "Chars group"
-msgstr ""
-
-#: models.py:311
-msgid "Colour"
-msgstr ""
-
-#: models.py:312
-msgid "Font name"
-msgstr ""
-
-#: models.py:314
-msgid "Italics"
-msgstr ""
-
-#: models.py:315
-msgid "Profile"
-msgstr ""
-
-#: models.py:316
-msgid "Shadow"
-msgstr ""
-
-#: models.py:318
-msgid "Underline"
-msgstr ""
-
-#: models.py:321
-msgid "Direction"
-msgstr ""
-
-#: models.py:323
-msgid "Horizontal align"
-msgstr ""
-
-#: models.py:324
-msgid "Indent"
-msgstr ""
-
-#: models.py:325
-msgid "Rotation"
-msgstr ""
-
-#: models.py:326
-msgid "Shrink and fit"
-msgstr ""
-
-#: models.py:327
-msgid "Vertical align"
-msgstr ""
-
-#: models.py:328
-msgid "Wrap"
-msgstr ""
-
-#: models.py:331
-msgid "Left"
-msgstr ""
-
-#: models.py:332
-msgid "Right"
-msgstr ""
-
-#: models.py:333
-msgid "Top"
-msgstr ""
-
-#: models.py:334
-msgid "Bottom"
-msgstr ""
-
-#: models.py:335
-msgid "Diagonal"
-msgstr ""
-
-#: models.py:336
-msgid "Left colour"
-msgstr ""
-
-#: models.py:337
-msgid "Right colour"
-msgstr ""
-
-#: models.py:338
-msgid "Top colour"
-msgstr ""
-
-#: models.py:339
-msgid "Bottom colour"
-msgstr ""
-
-#: models.py:340
-msgid "Diagonal colour"
-msgstr ""
-
-#: models.py:341
-msgid "Enable diagonal 1"
-msgstr ""
-
-#: models.py:342
-msgid "Enable diagonal 2"
-msgstr ""
-
-#: models.py:345
-msgid "Background colour"
-msgstr ""
-
-#: models.py:346
-msgid "Foreground colour"
-msgstr ""
-
-#: models.py:351
-msgid "Export cell style"
-msgstr ""
-
-#: models.py:352
-msgid "Export cell styles"
 msgstr ""
 
 #: utils_extractor.py:348
