@@ -11,7 +11,7 @@ from django.template import Context, Template
 # flexport packet
 from flexport.utils_extractor import extractor
 from flexport.fields import ColorLiteField
-from django.utils.translation import ugettext_lazy as __
+from django.utils.translation import gettext_lazy as _
 from django.utils.text import format_lazy
 
 from django.conf import settings
@@ -34,13 +34,13 @@ class ExportTemplate(Model):
     '''
     Model for manage PDF templates
     '''
-    template = models.FileField(__("Template description"), upload_to=settings.PDF_TEMPLATES_PATH)
-    name = models.CharField(__("Name"), max_length=50)
+    template = models.FileField(_("Template description"), upload_to=settings.PDF_TEMPLATES_PATH)
+    name = models.CharField(_("Name"), max_length=50)
 
     class Meta:
         db_table = 'flexport_templates'
-        verbose_name = __('Export template')
-        verbose_name_plural = __('Esport templates')
+        verbose_name = _('Export template')
+        verbose_name_plural = _('Esport templates')
 
     def __str__(self):
         return self.name
@@ -65,41 +65,41 @@ class Export(Model):
                     # for the following geographic format display name should be the fiona driver name (casesensitive)
                     ('kml', 'KML'), ('gml', 'GML'), ('gpx', 'GPX'), ('gpkg', 'GPKG'), ('geojson', 'GeoJSON'))
     # fields
-    description = models.TextField(__("Export description"), blank=True, null=True)
-    action_name = models.CharField(__("Action name"), max_length=50)
-    file_name = models.CharField(__('File name'), max_length=50, help_text=
-    format_lazy(__("It's possibile set model info. Example:"), '"{ { NOME } }_ { % now "Y-m-d_H-i" % }"')
+    description = models.TextField(_("Export description"), blank=True, null=True)
+    action_name = models.CharField(_("Action name"), max_length=50)
+    file_name = models.CharField(_('File name'), max_length=50, help_text=
+    format_lazy(_("It's possibile set model info. Example:"), '"{ { NOME } }_ { % now "Y-m-d_H-i" % }"')
                                  )
-    file_type = models.CharField(__('File type'), max_length=10, choices=EXPORT_TYPES, default='xlsx')
-    template = models.ForeignKey('ExportTemplate', verbose_name=__('Template'), blank=True, null=True,
-                                 help_text=__('To set only if you want to export in PDF or HTML'),
+    file_type = models.CharField(_('File type'), max_length=10, choices=EXPORT_TYPES, default='xlsx')
+    template = models.ForeignKey('ExportTemplate', verbose_name=_('Template'), blank=True, null=True,
+                                 help_text=_('To set only if you want to export in PDF or HTML'),
                                  on_delete=models.CASCADE)
-    app_label = models.CharField(__('Reference application'), max_length=100)
-    model = models.ForeignKey(ContentType, verbose_name=__('Reference model'),
-                              help_text=__("Main model for data export"), on_delete=models.CASCADE)
-    depth = models.IntegerField(__('Search depth between models'), choices=[(i, i) for i in range(1, 11)], default=3)
+    app_label = models.CharField(_('Reference application'), max_length=100)
+    model = models.ForeignKey(ContentType, verbose_name=_('Reference model'),
+                              help_text=_("Main model for data export"), on_delete=models.CASCADE)
+    depth = models.IntegerField(_('Search depth between models'), choices=[(i, i) for i in range(1, 11)], default=3)
     active = models.BooleanField('Active', default=True, blank=True)
-    groups = models.ManyToManyField(Group, verbose_name=__("Enabled groups for this export"), blank=True)
-    exclude_models = models.ManyToManyField(ContentType, verbose_name=__('Exclude models'), blank=True,
+    groups = models.ManyToManyField(Group, verbose_name=_("Enabled groups for this export"), blank=True)
+    exclude_models = models.ManyToManyField(ContentType, verbose_name=_('Exclude models'), blank=True,
                                             related_name='exclude_models')
 
-    style_model = models.ForeignKey('StyleExport', verbose_name=__('Model header style'), blank=True, null=True,
+    style_model = models.ForeignKey('StyleExport', verbose_name=_('Model header style'), blank=True, null=True,
                                     related_name='style_model_main',
-                                    help_text=__("Main style, you can overload it in each cell"),
+                                    help_text=_("Main style, you can overload it in each cell"),
                                     on_delete=models.CASCADE)
-    style_field = models.ForeignKey('StyleExport', verbose_name=__('Field header style'), blank=True, null=True,
+    style_field = models.ForeignKey('StyleExport', verbose_name=_('Field header style'), blank=True, null=True,
                                     related_name='style_field_main',
-                                    help_text=__("Main style, you can overload it in each cell"),
+                                    help_text=_("Main style, you can overload it in each cell"),
                                     on_delete=models.CASCADE)
-    style_column = models.ForeignKey('StyleExport', verbose_name=__('Column header style'), blank=True, null=True,
+    style_column = models.ForeignKey('StyleExport', verbose_name=_('Column header style'), blank=True, null=True,
                                      related_name='style_column_main',
-                                     help_text=__("Main style, you can overload it in each cell"),
+                                     help_text=_("Main style, you can overload it in each cell"),
                                      on_delete=models.CASCADE)
 
     class Meta:
         db_table = 'flexport_exports'
-        verbose_name = __('Export model')
-        verbose_name_plural = __('Export models')
+        verbose_name = _('Export model')
+        verbose_name_plural = _('Export models')
 
     def __str__(self):
         return self.action_name
@@ -139,15 +139,15 @@ class SheetExport(Model):
     '''
     Model for set export sheets
     '''
-    order = models.IntegerField(__('Sheet order'))
-    export = models.ForeignKey('Export', verbose_name=__('Export'), on_delete=models.CASCADE)
-    sheet_name = models.CharField(max_length=30, verbose_name=__('Sheet name'))
+    order = models.IntegerField(_('Sheet order'))
+    export = models.ForeignKey('Export', verbose_name=_('Export'), on_delete=models.CASCADE)
+    sheet_name = models.CharField(max_length=30, verbose_name=_('Sheet name'))
 
     #    class Meta(Sortable.Meta):
     class Meta:
         db_table = 'flexport_sheets'
-        verbose_name = __('Export sheet')
-        verbose_name_plural = __('Export sheets')
+        verbose_name = _('Export sheet')
+        verbose_name_plural = _('Export sheets')
         # ordering            = ['order']
 
     def __str__(self):
@@ -159,23 +159,23 @@ class FieldExport(Model):
     Fields that are included in sheets with style features
     NOTE: possibility of recursion / duplication of lines per data 1TM
     '''
-    order = models.PositiveIntegerField(__('Column order'))
-    export = models.ForeignKey('Export', verbose_name=__('Export'), on_delete=models.CASCADE)
-    sheet = models.ForeignKey('SheetExport', verbose_name=__('Sheet'), on_delete=models.CASCADE)
-    model = models.CharField(__('Model'), max_length=2000)
-    field = models.CharField(__("Field"), max_length=2000, blank=True, null=True)
-    field_header = models.CharField(__("Field header"), max_length=255, blank=True, null=True)
-    style_model = models.ForeignKey('StyleExport', verbose_name=__('Model header style'), blank=True, null=True,
+    order = models.PositiveIntegerField(_('Column order'))
+    export = models.ForeignKey('Export', verbose_name=_('Export'), on_delete=models.CASCADE)
+    sheet = models.ForeignKey('SheetExport', verbose_name=_('Sheet'), on_delete=models.CASCADE)
+    model = models.CharField(_('Model'), max_length=2000)
+    field = models.CharField(_("Field"), max_length=2000, blank=True, null=True)
+    field_header = models.CharField(_("Field header"), max_length=255, blank=True, null=True)
+    style_model = models.ForeignKey('StyleExport', verbose_name=_('Model header style'), blank=True, null=True,
                                     related_name='style_model', on_delete=models.CASCADE)
-    style_field = models.ForeignKey('StyleExport', verbose_name=__('Field header style'), blank=True, null=True,
+    style_field = models.ForeignKey('StyleExport', verbose_name=_('Field header style'), blank=True, null=True,
                                     related_name='style_field', on_delete=models.CASCADE)
-    style_column = models.ForeignKey('StyleExport', verbose_name=__('Column header style'), blank=True, null=True,
+    style_column = models.ForeignKey('StyleExport', verbose_name=_('Column header style'), blank=True, null=True,
                                      related_name='style_column', on_delete=models.CASCADE)
 
     class Meta:
         db_table = 'flexport_fields'
-        verbose_name = __('Export field')
-        verbose_name_plural = __('Export fields')
+        verbose_name = _('Export field')
+        verbose_name_plural = _('Export fields')
         ordering = ['sheet', 'order']
 
     def __str__(self):
@@ -302,54 +302,54 @@ class StyleExport(Model):
     '''
     Model to manage cells styles
     '''
-    name = models.CharField(__("Style title"), max_length=255)
+    name = models.CharField(_("Style title"), max_length=255)
     css = models.TextField(verbose_name="CSS")
 
     # FONT
-    bold = models.BooleanField(__('Font weight'), blank=True, default=False)
-    charset = models.CharField(__('Chars group'), max_length=50, choices=CHARSET, default='sys_default')
-    colour = ColorLiteField(__('Colour'), max_length=50, choices=COLOURS, default='000000')
-    font_family = models.CharField(__('Font name'), max_length=50, choices=FONT_FAMILIES, default='Arial')
+    bold = models.BooleanField(_('Font weight'), blank=True, default=False)
+    charset = models.CharField(_('Chars group'), max_length=50, choices=CHARSET, default='sys_default')
+    colour = ColorLiteField(_('Colour'), max_length=50, choices=COLOURS, default='000000')
+    font_family = models.CharField(_('Font name'), max_length=50, choices=FONT_FAMILIES, default='Arial')
     # height      = models.IntegerField(_('Font height'),choices=[(i,str(i)) for i in range(20,801,20)],help_text=_('Expressed as multiples of 20 (200 = 10pt)'), default = 200)
-    italic = models.BooleanField(__('Italics'), blank=True, default=False)
-    outline = models.BooleanField(__('Profile'), blank=True, default=False)
-    shadow = models.BooleanField(__('Shadow'), blank=True, default=False)
+    italic = models.BooleanField(_('Italics'), blank=True, default=False)
+    outline = models.BooleanField(_('Profile'), blank=True, default=False)
+    shadow = models.BooleanField(_('Shadow'), blank=True, default=False)
     # struck_out  = models.BooleanField(_('Struck out'),blank=True,default=False)
-    underline = models.CharField(__('Underline'), max_length=50, choices=UNDERLINE, default='none')
+    underline = models.CharField(_('Underline'), max_length=50, choices=UNDERLINE, default='none')
 
     # ALIGNMENT
-    direction = models.CharField(__('Direction'), max_length=50,
+    direction = models.CharField(_('Direction'), max_length=50,
                                  choices=(('general', 'general'), ('lr', 'lr'), ('rl', 'rl')), default='general')
-    horizontal = models.CharField(__('Horizontal align'), max_length=50, choices=HORIZONTAL, default='general')
-    indent = models.IntegerField(__('Indent'), choices=[(i, str(i)) for i in range(0, 16)], default=0)
-    rotation = models.IntegerField(__('Rotation'), choices=[(i, str(i)) for i in range(-90, 91)], default=0)
-    shrink_to_fit = models.BooleanField(__('Shrink and fit'), blank=True, default=False)
-    vertical = models.CharField(__('Vertical align'), max_length=50, choices=VERTICAL, default='bottom')
-    wrap = models.BooleanField(__('Wrap'), blank=True, default=False)
+    horizontal = models.CharField(_('Horizontal align'), max_length=50, choices=HORIZONTAL, default='general')
+    indent = models.IntegerField(_('Indent'), choices=[(i, str(i)) for i in range(0, 16)], default=0)
+    rotation = models.IntegerField(_('Rotation'), choices=[(i, str(i)) for i in range(-90, 91)], default=0)
+    shrink_to_fit = models.BooleanField(_('Shrink and fit'), blank=True, default=False)
+    vertical = models.CharField(_('Vertical align'), max_length=50, choices=VERTICAL, default='bottom')
+    wrap = models.BooleanField(_('Wrap'), blank=True, default=False)
 
     # BORDERS
-    left = models.CharField(__('Left'), max_length=50, choices=BORDER, default='none')
-    right = models.CharField(__('Right'), max_length=50, choices=BORDER, default='none')
-    top = models.CharField(__('Top'), max_length=50, choices=BORDER, default='none')
-    bottom = models.CharField(__('Bottom'), max_length=50, choices=BORDER, default='none')
-    diag = models.CharField(__('Diagonal'), max_length=50, choices=BORDER, default='none')
-    left_colour = ColorLiteField(__('Left colour'), max_length=50, choices=COLOURS, default='000000')
-    right_colour = ColorLiteField(__('Right colour'), max_length=50, choices=COLOURS, default='000000')
-    top_colour = ColorLiteField(__('Top colour'), max_length=50, choices=COLOURS, default='000000')
-    bottom_colour = ColorLiteField(__('Bottom colour'), max_length=50, choices=COLOURS, default='000000')
-    diag_colour = ColorLiteField(__('Diagonal colour'), max_length=50, choices=COLOURS, default='000000')
-    need_diag_1 = models.BooleanField(__('Enable diagonal 1'), blank=True, default=False)
-    need_diag_2 = models.BooleanField(__('Enable diagonal 2'), blank=True, default=False)
+    left = models.CharField(_('Left'), max_length=50, choices=BORDER, default='none')
+    right = models.CharField(_('Right'), max_length=50, choices=BORDER, default='none')
+    top = models.CharField(_('Top'), max_length=50, choices=BORDER, default='none')
+    bottom = models.CharField(_('Bottom'), max_length=50, choices=BORDER, default='none')
+    diag = models.CharField(_('Diagonal'), max_length=50, choices=BORDER, default='none')
+    left_colour = ColorLiteField(_('Left colour'), max_length=50, choices=COLOURS, default='000000')
+    right_colour = ColorLiteField(_('Right colour'), max_length=50, choices=COLOURS, default='000000')
+    top_colour = ColorLiteField(_('Top colour'), max_length=50, choices=COLOURS, default='000000')
+    bottom_colour = ColorLiteField(_('Bottom colour'), max_length=50, choices=COLOURS, default='000000')
+    diag_colour = ColorLiteField(_('Diagonal colour'), max_length=50, choices=COLOURS, default='000000')
+    need_diag_1 = models.BooleanField(_('Enable diagonal 1'), blank=True, default=False)
+    need_diag_2 = models.BooleanField(_('Enable diagonal 2'), blank=True, default=False)
 
     # PATTERN
-    back_colour = ColorLiteField(__('Background colour'), max_length=50, choices=COLOURS, default='ffffff')
-    fore_colour = ColorLiteField(__('Foreground colour'), max_length=50, choices=COLOURS, default='ffffff')
-    pattern = models.CharField(__('Pattern'), max_length=50, choices=PATTERN, default='none')
+    back_colour = ColorLiteField(_('Background colour'), max_length=50, choices=COLOURS, default='ffffff')
+    fore_colour = ColorLiteField(_('Foreground colour'), max_length=50, choices=COLOURS, default='ffffff')
+    pattern = models.CharField(_('Pattern'), max_length=50, choices=PATTERN, default='none')
 
     class Meta:
         db_table = 'flexport_styles'
-        verbose_name = __('Export cell style')
-        verbose_name_plural = __('Export cell styles')
+        verbose_name = _('Export cell style')
+        verbose_name_plural = _('Export cell styles')
 
     def __str__(self):
         return self.name

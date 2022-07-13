@@ -18,7 +18,7 @@ def get_model(app,model):
 from django_filtersmerger import FilterMerger
 
 from django.http import Http404
-from django.utils.translation import ugettext as _
+from django.utils.translation import gettext as _
 
 # flexport packet
 

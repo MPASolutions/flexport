@@ -2,7 +2,7 @@
 
 from django.apps import AppConfig
 from django.conf import settings
-from django.utils.translation import ugettext_lazy as __
+from django.utils.translation import gettext_lazy as _
 
 
 class FlexportConfig(AppConfig):
@@ -11,6 +11,6 @@ class FlexportConfig(AppConfig):
     def ready(self):
         # CHECK configurazione settings
         if not hasattr(settings, 'PDF_TEMPLATES_PATH') or not settings.PDF_TEMPLATES_PATH:
-            raise Exception(__('PDF_TEMPLATES_PATH is not set in your settings.py'))
+            raise Exception(_('PDF_TEMPLATES_PATH is not set in your settings.py'))
         if not hasattr(settings, 'TEMP_PATH') or not settings.TEMP_PATH:
-            raise Exception(__(' TEMP_PATH is not set in your settings.py'))
+            raise Exception(_(' TEMP_PATH is not set in your settings.py'))

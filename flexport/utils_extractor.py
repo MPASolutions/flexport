@@ -14,7 +14,7 @@ from django.db.models import Q
 from django.http import Http404
 from django.http import HttpResponse
 from django.template.loader import render_to_string
-from django.utils.translation import ugettext as _
+from django.utils.translation import gettext as _
 import pandas as pd
 
 pp = pprint.PrettyPrinter(indent=2)
