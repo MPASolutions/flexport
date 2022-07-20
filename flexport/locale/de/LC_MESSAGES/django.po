@@ -8,15 +8,15 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-07-13 14:41+0200\n"
-"PO-Revision-Date: 2021-02-15 13:08+0050\n"
-"Last-Translator: b'  <>'\n"
+"POT-Creation-Date: 2022-07-20 06:09+0200\n"
+"PO-Revision-Date: 2022-07-14 07:01+0050\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>          \n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Translated-Using: django-rosetta 0.9.5\n"
+"X-Translated-Using: django-rosetta 0.9.8\n"
 
 #: admin.py:53 admin.py:125
 msgid "Details"
@@ -170,28 +170,20 @@ msgid "Sheet order"
 msgstr ""
 
 #: models.py:144
-#, fuzzy
-#| msgid "File name"
 msgid "Sheet name"
-msgstr "Dateiname"
+msgstr "Blattname"
 
 #: models.py:149
-#, fuzzy
-#| msgid "Export template"
 msgid "Export sheet"
-msgstr "Export Vorlage"
+msgstr "Blatt exportieren"
 
 #: models.py:150
-#, fuzzy
-#| msgid "Export models"
 msgid "Export sheets"
-msgstr "Modelle exportieren"
+msgstr "Blätter exportieren"
 
 #: models.py:162
-#, fuzzy
-#| msgid "Column header style"
 msgid "Column order"
-msgstr "Spaltenüberschrift Stil"
+msgstr "Spaltenreihenfolge"
 
 #: models.py:164
 msgid "Sheet"
@@ -206,22 +198,16 @@ msgid "Field"
 msgstr ""
 
 #: models.py:167
-#, fuzzy
-#| msgid "Field header style"
 msgid "Field header"
-msgstr "Feld-Kopfzeilenformat "
+msgstr "Feldüberschrift"
 
 #: models.py:177
-#, fuzzy
-#| msgid "Export model"
 msgid "Export field"
-msgstr "Modell exportieren"
+msgstr "Feld exportieren"
 
 #: models.py:178
-#, fuzzy
-#| msgid "Export models"
 msgid "Export fields"
-msgstr "Modelle exportieren"
+msgstr "Felder exportieren"
 
 #: models.py:305
 msgid "Style title"
@@ -240,10 +226,8 @@ msgid "Colour"
 msgstr ""
 
 #: models.py:312
-#, fuzzy
-#| msgid "Action name"
 msgid "Font name"
-msgstr "Aktionsname"
+msgstr "Schriftartenname"
 
 #: models.py:314
 msgid "Italics"
@@ -346,16 +330,12 @@ msgid "Foreground colour"
 msgstr ""
 
 #: models.py:351
-#, fuzzy
-#| msgid "Export template"
 msgid "Export cell style"
-msgstr "Export Vorlage"
+msgstr "Export cell style"
 
 #: models.py:352
-#, fuzzy
-#| msgid "Export template"
 msgid "Export cell styles"
-msgstr "Export Vorlage"
+msgstr "Zellenstile exportieren"
 
 #: utils_extractor.py:348
 #, python-format
