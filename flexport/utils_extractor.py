@@ -461,19 +461,16 @@ def extractor(export, filepath=None, qs=None, show=False):
                                crs={'init': 'epsg:{}'.format(base_model._meta.get_field(fgeo).srid)}
                                )
 
+        # cast datetime, date, time otherwise shapefile error: Invalid field type <class 'datetime.date'>
+        # only datetime are datetime64, date and time are allways object
+        for dtcol in gdf.infer_objects().select_dtypes(include=['datetime64']).columns:
+            gdf[dtcol] = gdf[dtcol].dt.strftime('%Y-%m-%d %H:%M:%S')
+        # so convert all other object cols (minly string, date, time or all None) to str
+        objectcols = gdf.select_dtypes(include='object').columns
+        gdf[objectcols] = gdf[objectcols].astype(str).replace({'None': None})  # or .fillna('').astype(str)
+
         # export to file or zip archive for shapefile (because are multiple files)
         if export.file_type == 'zip':
-            # lo lasciamo in sospeso
-            # modifica della colonna time e le altre cosi in qualche modo va l'export in shp
-            # for col in df.columns:
-            #     if isinstance(df[col][0], datetime.datetime):
-            #         gdf[col] = gdf[col].apply(lambda x: x.strftime('%Y-%m-%d %H:%M:%S') if x is not None else None)
-            #     elif isinstance(df[col][0], datetime.time):
-            #         gdf[col] = gdf[col].apply(lambda x: x.strftime('%H:%M:%S') if x is not None else None)
-            #     elif isinstance(df[col][0], datetime.date):
-            #         gdf[col] = gdf[col].apply(lambda x: x.strftime('%Y-%m-%d') if x is not None else None)
-
-            # raise Exception(gdf.columns, gdf.dtypes, gdf.infer_objects().dtypes, gdf['Orario'].)
             filepath_woext = os.path.splitext(filepath)[0]
             # strip extension from filepath, which must be zip because it is used for downlaoding filename
             gdf.to_file(filepath_woext + '.shp')
