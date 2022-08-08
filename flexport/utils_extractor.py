@@ -418,6 +418,8 @@ def extractor(export, filepath=None, qs=None, show=False):
                         worksheet.conditional_format(0, j, 0, j,
                                                      {'type': 'no_errors', 'format': STILI[model_style_id]})
             #  else:
+            if len(df.columns) != len(set(df.columns)):
+                raise Exception(f'ERRORE: colonne del flexport {export.pk} mal configurate, i verbose name dei campi sono duplcati')
             dfs.append(df)
 
     if show: print('df',df)
