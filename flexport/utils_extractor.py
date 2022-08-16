@@ -236,7 +236,6 @@ def appendi_destra(fields_groups, new_fields):  # almeno [[]] , [[]]
 
 
 def add_field(OUT, _field):
-    print('----',_field)
     key, field = [i for i in _field.items()][0]  # verificare oerchè era iteritems
     val = field['value']
 
@@ -284,10 +283,6 @@ def add_field(OUT, _field):
 
 
     elif (type(val) == type({})) or (type(field['header']) == type([])):  # *** prima era or
-        print('')
-        print('TROVATO', field['header'])
-        print('')
-
         if field['header'] in ['', None]:
             keys = list(val.keys())
         else:
@@ -297,7 +292,6 @@ def add_field(OUT, _field):
                 keys = list(val.keys())
 
         for key in keys:
-            print('key',key)
             OUT = appendi_destra(OUT, [[{
                 'value': val.get(key, None) if val is not None else None,
                 'order': field['order'],
