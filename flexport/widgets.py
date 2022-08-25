@@ -10,8 +10,8 @@ class ColorPickerLiteWidget(Select):
     def media(self):
         _media = super().media
 
-        return forms.Media(js=["flexport/colorpicker_lite/colorpicker.js"])
-        return forms.Media(css=["flexport/colorpicker_lite/colorpicker.css"])
+        return forms.Media(js=["flexport/colorpicker_lite/colorpicker.js"],
+                           css=["flexport/colorpicker_lite/colorpicker.css"])
     
     def __init__(self, language=None, attrs=None):
         self.language = language or settings.LANGUAGE_CODE[:2]
