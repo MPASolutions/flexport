@@ -6,7 +6,7 @@ from decimal import Decimal
 from multiprocessing import Process
 
 import os
-import resource
+
 import weasyprint
 import datetime
 from django.apps import apps
@@ -64,11 +64,12 @@ def rgetattr(instance=None, field=''):
             return None
 
 
-def show_mem(message=None):
-    mem = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    if message:
-        print(sys.stderr, '%s: %s (kb)' % (message, mem))
-    return mem
+#def show_mem(message=None):
+#    import resource
+#    mem = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+#    if message:
+#        print(sys.stderr, '%s: %s (kb)' % (message, mem))
+#    return mem
 
 
 ################################## UTIL FUNCTIONS ##################################
