@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-08-25 14:41+0200\n"
+"POT-Creation-Date: 2022-09-20 10:21+0200\n"
 "PO-Revision-Date: 2022-07-14 07:01+0050\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>          \n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -337,12 +337,12 @@ msgstr "Export cell style"
 msgid "Export cell styles"
 msgstr "Zellenstile exportieren"
 
-#: utils_extractor.py:342
+#: utils_extractor.py:343
 #, python-format
 msgid "Cannot delete old temporary file: %(filepath)s"
 msgstr ""
 
-#: utils_extractor.py:501
+#: utils_extractor.py:502
 msgid "No filetype found for saving"
 msgstr ""
 
