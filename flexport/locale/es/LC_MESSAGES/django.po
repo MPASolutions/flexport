@@ -56,12 +56,12 @@ msgid "Export"
 msgstr "Exportar"
 
 #: apps.py:14
-msgid "PDF_TEMPLATES_PATH is not set in your settings.py"
-msgstr "PDF_TEMPLATES_PATH no está configurado en su configuración.py"
+msgid "FLEXPORT_PDF_TEMPLATES_PATH is not set in your settings.py"
+msgstr "FLEXPORT_PDF_TEMPLATES_PATH no está configurado en su configuración.py"
 
 #: apps.py:16
-msgid " TEMP_PATH is not set in your settings.py"
-msgstr "TEMP_PATH no está configurado en su configuración.py"
+msgid " FLEXPORT_TEMP_PATH is not set in your settings.py"
+msgstr "FLEXPORT_TEMP_PATH no está configurado en su configuración.py"
 
 #: forms.py:24
 msgid ""

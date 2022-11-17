@@ -3,6 +3,7 @@ import re
 import sys
 
 from setuptools import find_packages
+from pip._internal.req import parse_requirements
 
 try:
     from setuptools import setup
@@ -27,11 +28,7 @@ setup(
     url='',  # GitHub url
     author='MPA Solutions',
     author_email='info@mpasol.it',
-    install_requires=[
-        'Django>=1.11',
-        'pandas',
-        'WeasyPrint',
-    ],
+    install_requires=parse_requirements('requirements.txt', session=False),
     classifiers=[
         'Environment :: Web Environment',
         'Framework :: Django',

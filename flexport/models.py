@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+
 
 # standard library
 try:
@@ -34,7 +34,7 @@ class ExportTemplate(Model):
     '''
     Model for manage PDF templates
     '''
-    template = models.FileField(_("Template description"), upload_to=settings.PDF_TEMPLATES_PATH)
+    template = models.FileField(_("Template description"), upload_to=settings.FLEXPORT_PDF_TEMPLATES_PATH)
     name = models.CharField(_("Name"), max_length=50)
 
     class Meta:
@@ -113,7 +113,7 @@ class Export(Model):
         return t.render(c) + '.' + self.file_type
 
     def get_filepath(self):
-        return settings.TEMP_PATH + self.get_filename()
+        return settings.FLEXPORT_TEMP_PATH + self.get_filename()
 
     def is_enabled(self, request):
         if self.active and request:  # ONLY BY REQUEST

@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+
 
 # standard library
 import mimetypes

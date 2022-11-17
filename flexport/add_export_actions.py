@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+
 
 # django core import
 from django.contrib import admin

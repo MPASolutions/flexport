@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+
 
 # standard library
 from django.contrib.contenttypes.models import ContentType
