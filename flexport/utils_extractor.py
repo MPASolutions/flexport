@@ -1,21 +1,16 @@
-
-
-import pprint
-import sys
-from decimal import Decimal
-from multiprocessing import Process
-
+import functools
 import os
+import pprint
+from decimal import Decimal
 
+import pandas as pd
 import weasyprint
-import datetime
 from django.apps import apps
 from django.db.models import Q
 from django.http import Http404
 from django.http import HttpResponse
 from django.template.loader import render_to_string
 from django.utils.translation import gettext as _
-import pandas as pd
 
 pp = pprint.PrettyPrinter(indent=2)
 
@@ -64,7 +59,7 @@ def rgetattr(instance=None, field=''):
             return None
 
 
-#def show_mem(message=None):
+# def show_mem(message=None):
 #    import resource
 #    mem = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
 #    if message:
@@ -194,6 +189,8 @@ def get_fields(instance, structure):
                 header = structure['model']._meta.get_field(field['name']).verbose_name.capitalize()
             except:
                 header = field['header'] or field['name']
+        if type(_value) == functools.partial:
+            _value = _value()
         FIELDS.append({field['name']: {'value': _value,
                                        'order': field['order'],
                                        'header': header,
@@ -237,8 +234,10 @@ def appendi_destra(fields_groups, new_fields):  # almeno [[]] , [[]]
 
 
 def add_field(OUT, _field):
-    key, field = [i for i in _field.items()][0]  # verificare oerchè era iteritems
+    key, field = [i for i in _field.items()][0]
     val = field['value']
+    if type(val) == functools.partial:
+        val = val()
 
     if (type(field['header']) != type([])) and (type(val) not in [type({}), type([])]):
         OUT = appendi_destra(OUT, [[field]])
@@ -261,7 +260,7 @@ def add_field(OUT, _field):
                 }])
             OUT = appendi_destra(OUT, _OUTPUT)
 
-        if len(val) > 0 and type(val[0]) == type({}):  # QUESTA E' L'ULTIMA COSA DA SISTEMARE....
+        if len(val) > 0 and type(val[0]) == type({}):
             for j, _val in enumerate(val):
                 __OUTPUT = []
                 if field['header'] is None:
@@ -282,14 +281,13 @@ def add_field(OUT, _field):
             OUT = appendi_destra(OUT, _OUTPUT)
 
 
-
     elif (type(val) == type({})) or (type(field['header']) == type([])):  # *** prima era or
         if field['header'] in ['', None]:
             keys = list(val.keys())
         else:
-            if field['header'] is not None and type(field['header'])==type([]):
+            if field['header'] is not None and type(field['header']) == type([]):
                 keys = field['header']
-            else: # se hanno messo un testo lo bypasso
+            else:  # se hanno messo un testo lo bypasso
                 keys = list(val.keys())
 
         for key in keys:
@@ -348,7 +346,7 @@ def extractor(export, filepath=None, qs=None, show=False):
             writer = pd.ExcelWriter(filepath, engine='xlwt', options={'encoding': 'utf-8'})
         else:  # default xlsx
             writer = pd.ExcelWriter(filepath, engine='xlsxwriter')
-        if show: print('created EXCEL',filepath)
+        if show: print('created EXCEL', filepath)
 
         workbook = writer.book
         STILI = {}
@@ -380,9 +378,9 @@ def extractor(export, filepath=None, qs=None, show=False):
                 if show: print(3)
                 # CREAZIONE DATI
                 data = build_nested_data(instance, structure)
-                if show: print('##1##',data)
+                if show: print('##1##', data)
                 data_flat = get_flat_fields(data)
-                if show: print('##2##',data)
+                if show: print('##2##', data)
                 for a in data_flat:
                     ROWS_OUT.append([adapt_value(i['value']) for i in a])
                 # CREAZIONE HEADER
@@ -414,10 +412,11 @@ def extractor(export, filepath=None, qs=None, show=False):
                                                      {'type': 'no_errors', 'format': STILI[model_style_id]})
             #  else:
             if len(df.columns) != len(set(df.columns)):
-                raise Exception(f'ERRORE: colonne del flexport {export.pk} mal configurate, i verbose name dei campi sono duplcati')
+                raise Exception(
+                    f'ERRORE: colonne del flexport {export.pk} mal configurate, i verbose name dei campi sono duplcati')
             dfs.append(df)
 
-    if show: print('df',df)
+    if show: print('df', df)
     ############################# SAVE FILE #############################
     if len(dfs) == 0:
         raise Http404
@@ -426,7 +425,8 @@ def extractor(export, filepath=None, qs=None, show=False):
         if show: print('save EXCEL')
         writer.save()
         if show: print('saved EXCEL')
-    elif export.file_type in ['zip', 'kml', 'gml', 'gpx', 'gpkg', 'geojson']:  # occhio che qui ci deve essere solo uno sheet
+    elif export.file_type in ['zip', 'kml', 'gml', 'gpx', 'gpkg',
+                              'geojson']:  # occhio che qui ci deve essere solo uno sheet
         # IMPORT ONLY FOR THIS TYPE OF EXPORT
         import geopandas as gpd
         from shapely import wkt
@@ -451,7 +451,8 @@ def extractor(export, filepath=None, qs=None, show=False):
             raise Http404
 
         # build geodaframe from df and geometry field
-        df[geocol] = df[geocol].apply(lambda x: wkt.loads(x.wkt) if x is not None else wkt.loads(geo_field.geom_type + ' EMPTY'))
+        df[geocol] = df[geocol].apply(
+            lambda x: wkt.loads(x.wkt) if x is not None else wkt.loads(geo_field.geom_type + ' EMPTY'))
 
         gdf = gpd.GeoDataFrame(df,
                                geometry=geocol,
@@ -500,6 +501,3 @@ def extractor(export, filepath=None, qs=None, show=False):
         return html_to_pdf(html, filename=filepath, download=True)
     else:
         raise Exception(_('No filetype found for saving'))
-
-
-
