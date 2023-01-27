@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-11-02 17:35+0100\n"
+"POT-Creation-Date: 2023-01-27 08:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -68,7 +68,7 @@ msgid ""
 msgstr ""
 
 #: forms.py:41
-msgid "Some characters are invalids. Ex.[]:\\?/* "
+msgid "Some characters are invalids. Ex.[]:\\?/*"
 msgstr ""
 
 #: models.py:37
@@ -335,12 +335,12 @@ msgstr ""
 msgid "Export cell styles"
 msgstr ""
 
-#: utils_extractor.py:343
+#: utils_extractor.py:341
 #, python-format
 msgid "Cannot delete old temporary file: %(filepath)s"
 msgstr ""
 
-#: utils_extractor.py:502
+#: utils_extractor.py:503
 msgid "No filetype found for saving"
 msgstr ""
 
