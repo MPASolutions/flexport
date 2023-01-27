@@ -8,9 +8,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-11-02 17:35+0100\n"
-"PO-Revision-Date: 2022-03-15 12:25+0050\n"
-"Last-Translator: Traduzioni CBC <>\n"
+"POT-Creation-Date: 2023-01-27 09:20+0100\n"
+"PO-Revision-Date: 2023-01-27 09:14+0100\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>          \n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
@@ -69,7 +69,7 @@ msgstr ""
 "Devi impostare il template se scegli HTML o PDF come tipo di esportazione"
 
 #: forms.py:41
-msgid "Some characters are invalids. Ex.[]:\\?/* "
+msgid "Some characters are invalids. Ex.[]:\\?/*"
 msgstr "Alcuni caratteri non sono validi. Ex.[]:\\?/* "
 
 #: models.py:37
@@ -336,12 +336,12 @@ msgstr "Stile cella da esportare"
 msgid "Export cell styles"
 msgstr "Stili celle da esportare"
 
-#: utils_extractor.py:343
+#: utils_extractor.py:341
 #, python-format
 msgid "Cannot delete old temporary file: %(filepath)s"
 msgstr "Impossibile cancellare il file temporaneo: %(filepath)s"
 
-#: utils_extractor.py:502
+#: utils_extractor.py:503
 msgid "No filetype found for saving"
 msgstr "Non è stato trovato il file da salvare"
 
