@@ -1,5 +1,6 @@
 from django.contrib.contenttypes.models import ContentType
 from copy import copy
+import types
 
 try:
     from django.contrib.gis.db import models
