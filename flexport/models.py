@@ -1,5 +1,3 @@
-
-
 # standard library
 try:
     from django.contrib.gis.db import models
@@ -115,14 +113,22 @@ class Export(Model):
     def get_filepath(self):
         return settings.FLEXPORT_TEMP_PATH + self.get_filename()
 
-    def is_enabled(self, request):
-        if self.active and request:  # ONLY BY REQUEST
+    def is_enabled(self, request=None):
+        if self.active is False:
+            return False
+        if not self.groups.exists():
+            return True
+        if request is not None:
             if hasattr(request, 'user'):
-                if request.user:
-                    if request.user.is_superuser or len(
-                        frozenset(request.user.groups.all()).intersection(self.groups.all())) > 0:
+                if request.user is not None:
+                    if request.user.is_superuser:
                         return True
-        return True
+                    intersection = request.user.groups.all() & self.groups.all()
+                    if intersection.exists():
+                        return True
+            return False
+        else:
+            return True
 
     @property
     def sheets_tot(self):
