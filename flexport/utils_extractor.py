@@ -343,7 +343,7 @@ def extractor(export, filepath=None, qs=None, show=False):
     ############################# EXCEL HEADER #############################
     if export.file_type in ['xlsx', 'xls']:
         if export.file_type == 'xls':
-            writer = pd.ExcelWriter(filepath, engine='xlwt', options={'encoding': 'utf-8'})
+            writer = pd.ExcelWriter(filepath, engine='xlwt') # , options={'encoding': 'utf-8'}
         else:  # default xlsx
             writer = pd.ExcelWriter(filepath, engine='xlsxwriter')
         if show: print('created EXCEL', filepath)
@@ -413,7 +413,7 @@ def extractor(export, filepath=None, qs=None, show=False):
             #  else:
             if len(df.columns) != len(set(df.columns)):
                 raise Exception(
-                    f'ERRORE: colonne del flexport {export.pk} mal configurate, i verbose name dei campi sono duplcati')
+                    f'ERRORE: colonne del flexport {export.pk} mal configurate, i verbose name dei campi sono duplicati')
             dfs.append(df)
 
     if show: print('df', df)
