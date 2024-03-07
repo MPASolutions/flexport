@@ -10,6 +10,7 @@ from django.db.models import Q
 from django.http import Http404
 from django.http import HttpResponse
 from django.template.loader import render_to_string
+from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 
 pp = pprint.PrettyPrinter(indent=2)
@@ -186,7 +187,7 @@ def get_fields(instance, structure):
             header = field['header']
         else:
             try:
-                header = structure['model']._meta.get_field(field['name']).verbose_name.capitalize()
+                header = capfirst(structure['model']._meta.get_field(field['name']).verbose_name.strip())
             except:
                 header = field['header'] or field['name']
         if type(_value) == functools.partial:
@@ -248,8 +249,9 @@ def add_field(OUT, _field):
 
         if len(val) > 0 and type(val[0]) != type({}):
             for j, _val in enumerate(val):
-                header = field['header'] if (field['header'] not in ['', '', None]) else key.replace('_',
-                                                                                                     ' ').capitalize()
+                header = capfirst(
+                    field['header'] if (field['header'] not in ['', '', None]) else key.replace('_', ' ').strip()
+                )
                 _OUTPUT.append([{
                     'value': _val,
                     'order': field['order'],
@@ -272,7 +274,7 @@ def add_field(OUT, _field):
                         {
                             'value': _val.get(key, None),
                             'order': field['order'],
-                            'header': key.replace('_', ' ').capitalize(),
+                            'header': capfirst(key.replace('_', ' ').strip()),
                             'style_column_id': field['style_column_id'],
                             'style_field_id': field['style_field_id'],
                             'style_model_id': field['style_model_id'],
@@ -294,7 +296,7 @@ def add_field(OUT, _field):
             OUT = appendi_destra(OUT, [[{
                 'value': val.get(key, None) if val is not None else None,
                 'order': field['order'],
-                'header': key.replace('_', ' ').capitalize(),
+                'header': capfirst(key.replace('_', ' ').strip()),
                 'style_column_id': field['style_column_id'],
                 'style_field_id': field['style_field_id'],
                 'style_model_id': field['style_model_id'],
@@ -442,7 +444,7 @@ def extractor(export, filepath=None, qs=None, show=False):
         geo_field = None
         for f in base_model._meta.fields:
             if issubclass(type(f), GeometryField):
-                geocol = f.verbose_name.capitalize()
+                geocol = capfirst(f.verbose_name.strip())
                 if geocol in df.columns:
                     fgeo = f.name
                     geo_field = f
