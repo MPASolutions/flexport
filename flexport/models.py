@@ -66,7 +66,7 @@ class Export(Model):
     description = models.TextField(_("Export description"), blank=True, null=True)
     action_name = models.CharField(_("Action name"), max_length=50)
     file_name = models.CharField(_('File name'), max_length=50, help_text=
-    format_lazy(_("It's possibile set model info. Example:"), '"{ { NOME } }_ { % now "Y-m-d_H-i" % }"')
+    format_lazy('{} {}', _("It's possibile set model info. Example:"), '"{ { NOME } }_ { % now "Y-m-d_H-i" % }"')
                                  )
     file_type = models.CharField(_('File type'), max_length=10, choices=EXPORT_TYPES, default='xlsx')
     template = models.ForeignKey('ExportTemplate', verbose_name=_('Template'), blank=True, null=True,
