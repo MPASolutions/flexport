@@ -75,8 +75,8 @@ def get_model_elements(MODEL, verbose=False):
         properties = []
         for prop in dir(MODEL):
             if prop not in [i.name for i in MODEL._meta.get_fields()]:
-                if type(getattr(MODEL, prop)) == property or (type(getattr(MODEL, prop)) == types.FunctionType and \
-                                                              prop.startswith('get_') and \
+                if type(getattr(MODEL, prop)) == property or (type(getattr(MODEL, prop)) == types.FunctionType and
+                                                              prop.startswith('get_') and
                                                               prop.endswith('_display')):
                     properties.append(prop)
         # virtual fields
