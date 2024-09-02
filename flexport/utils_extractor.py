@@ -382,7 +382,7 @@ def extractor(export, filepath=None, qs=None, show=False):
                 data = build_nested_data(instance, structure)
                 if show: print('##1##', data)
                 data_flat = get_flat_fields(data)
-                if show: print('##2##', data)
+                if show: print('##2##', data_flat)
                 for a in data_flat:
                     ROWS_OUT.append([adapt_value(i['value']) for i in a])
                 # CREAZIONE HEADER
