@@ -3,12 +3,21 @@ import re
 import sys
 
 from setuptools import find_packages
-from pip._internal.req import parse_requirements
 
 try:
     from setuptools import setup
 except ImportError:
     from distutils.core import setup
+
+
+def parse_requirements(filename):
+    with open(filename, "r") as file:
+        requirements = [
+            line.split(" #")[0].strip()
+            for line in file
+            if line.strip() and not line.strip().startswith("#")
+        ]
+    return requirements
 
 
 readme = open('README.rst').read()
@@ -28,7 +37,7 @@ setup(
     url='',  # GitHub url
     author='MPA Solutions',
     author_email='info@mpasol.it',
-    install_requires=[i.requirement for i in parse_requirements('requirements.txt', session=False)],
+    install_requires=parse_requirements('requirements.txt'),
     classifiers=[
         'Environment :: Web Environment',
         'Framework :: Django',
