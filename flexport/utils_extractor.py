@@ -425,7 +425,10 @@ def extractor(export, filepath=None, qs=None, show=False):
 
     if export.file_type in ['xlsx', 'xls']:
         if show: print('save EXCEL')
-        writer.save()
+        if hasattr(writer,'save'):
+            writer.save()
+        else:
+            writer.close()
         if show: print('saved EXCEL')
     elif export.file_type in ['zip', 'kml', 'gml', 'gpx', 'gpkg',
                               'geojson']:  # occhio che qui ci deve essere solo uno sheet
