@@ -1,11 +1,8 @@
-
-
-# django core import
-from django.contrib import admin
-from django.contrib.contenttypes.models import ContentType
 from functools import wraps
 
-# custom import
+from django.contrib import admin
+from django.contrib.contenttypes.models import ContentType
+
 from flexport.models import Export
 from flexport.views import create_extraction
 
@@ -15,8 +12,10 @@ def export_actions_for_model(model, request):
     actions = []
 
     def action_builder(EXP):
-        action = lambda modeladmin, request, qs: create_extraction(request, EXP.id, qs)
-        action.__name__ = 'EXP_action_%s' % EXP.id  # verificare se è corretto
+        def action(modeladmin, request, qs):
+            return create_extraction(request, EXP.id, qs)
+
+        action.__name__ = "EXP_action_%s" % EXP.id  # verificare se è corretto
         action.short_description = EXP.action_name
         return action
 
@@ -39,8 +38,6 @@ def patch_admin_site_actions():
         wrapped._already_wrapped = True
         return wrapped
 
-    # admin.autodiscover() #make sure that all admin models are registered
-
     for m, a in admin.site._registry.items():
-        if not getattr(a.get_actions, '_already_wrapped', False):  # do not wrap the same function twice
+        if not getattr(a.get_actions, "_already_wrapped", False):  # do not wrap the same function twice
             a.get_actions = wrapper(m, a.get_actions)
