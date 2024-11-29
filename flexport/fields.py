@@ -5,12 +5,13 @@ try:
 except ImportError:
     ColorPickerLiteWidget = None
 
+
 class ColorLiteField(models.CharField):
     def __init__(self, *args, **kwargs):
-        kwargs['max_length'] = 10
+        kwargs["max_length"] = 10
         super().__init__(*args, **kwargs)
 
     def formfield(self, **kwargs):
         if ColorPickerLiteWidget:
-           kwargs['widget'] = ColorPickerLiteWidget
+            kwargs["widget"] = ColorPickerLiteWidget
         return super().formfield(**kwargs)
