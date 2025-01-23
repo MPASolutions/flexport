@@ -478,8 +478,6 @@ def extractor(export, filepath=None, qs=None, show=False):
         from django.contrib.gis.db.models import GeometryField
         from shapely import wkt
 
-        fiona.supported_drivers["KML"] = "rw"
-
         if show:
             print("save SHP")
 
@@ -525,6 +523,16 @@ def extractor(export, filepath=None, qs=None, show=False):
                     zip_file.write(file, os.path.basename(file))
                     os.remove(file)
             zip_file.close()
+        elif export.file_type == "kml":
+            fiona.supported_drivers["KML"] = "rw"
+            gdf.to_file(filepath, driver=export.get_file_type_display(), engine='fiona')
+            # https://geopandas.org/en/latest/docs/user_guide/fiona_to_pyogrio.html
+            # https://geopandas.org/en/stable/docs/changelog.html
+            # io_engine: Starting from GeoPandas version 1.0, the global default has changed from Fiona to Pyogrio.
+            # pyogrio engine mischia le colonne del dataframe con gli attirbuti nativi del KML name e description
+            # fiona engine (vecchio default) sembra esportarle correttamente (vedi issue sotto con fix)
+            # Field names mixed up writing via "KML" driver: https://github.com/Toblerity/Fiona/issues/916
+            # Fix schema mapping if driver includes default fields: https://github.com/Toblerity/Fiona/pull/918
         else:
             gdf.to_file(filepath, driver=export.get_file_type_display())
 
