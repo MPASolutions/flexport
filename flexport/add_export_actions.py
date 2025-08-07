@@ -15,7 +15,7 @@ def export_actions_for_model(model, request):
         def action(modeladmin, request, qs):
             return create_extraction(request, EXP.id, qs)
 
-        action.__name__ = "EXP_action_%s" % EXP.id  # verificare se è corretto
+        action.__name__ = "EXP_action_%s" % EXP.id  # check if is correctly set
         action.short_description = EXP.action_name
         return action
 

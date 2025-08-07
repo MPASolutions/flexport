@@ -1,4 +1,5 @@
-# from django.utils.translation import gettext as _
-# from django.conf import settings
-# if not hasattr(settings, 'FLEXPORT_MEDIA_PREFIX') or not settings.FLEXPORT_MEDIA_PREFIX:
-#  raise Exception(_('FLEXPORT_MEDIA_PREFIX is not set in your settings.py'))
+from django_dal.params import ContextParam, ContextParams, cxpr  # noqa: F401
+
+__version__ = "25.8.0"
+
+default_app_config = "flexport.apps.FlexportConfig"

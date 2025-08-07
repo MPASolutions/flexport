@@ -10,7 +10,8 @@ from django.utils.translation import gettext as _
 from flexport.forms import ExportForm, InvoiceOrderInlineFormset, SheetExportForm
 from flexport.models import Export, ExportTemplate, FieldExport, SheetExport, StyleExport
 
-admin.site.register(ContentType)
+if not admin.site.is_registered(ContentType):
+    admin.site.register(ContentType)
 
 
 class SheetExportInline(SortableTabularInline):
@@ -28,7 +29,6 @@ class FieldExportInline(admin.TabularInline):
 
     def get_formset(self, request, obj=None, **kwargs):
         formset = admin.TabularInline.get_formset(self, request, obj=None, **kwargs)
-        # context = RequestContext(request)
         obj_id = int(re.sub(r"\D", "", request.META["PATH_INFO"]) or 0)
         choices = [("", "---------")]
         for sheet in SheetExport.objects.filter(export=obj_id).order_by("order"):
@@ -179,7 +179,6 @@ class ExportAdmin(admin.ModelAdmin):
         ),
     )
 
-    # link nella change_list per testare l'export di tutti i dati del modello impostato
     def _export_all(self, obj):
         return mark_safe(
             ('<a href="%s/extract/%d/">' + _("Export") + "</a>")

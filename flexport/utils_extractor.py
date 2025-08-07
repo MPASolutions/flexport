@@ -1,22 +1,17 @@
 import functools
+import io
 import os
-import pprint
 from decimal import Decimal
 
 import pandas as pd
 import weasyprint
-from django.apps import apps
 from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.template.loader import render_to_string
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 
-pp = pprint.PrettyPrinter(indent=2)
-
-
-def get_model(app, model):
-    return apps.get_app_config(app).get_model(model)
+# ################################# BASE PDF FUNCTIONS ##################################
 
 
 def html_to_pdf(html, filename=None, download=True):
@@ -35,7 +30,9 @@ def create_pdf(request, template, context):
     return html_to_pdf(html)
 
 
-# ################################# UTILS FUNCTIONS ##################################
+# ################################# BASE UTILS FUNCTIONS ##################################
+
+
 def adapt_value(value):
     if type(value) is not Decimal:
         return value
@@ -45,7 +42,7 @@ def adapt_value(value):
 
 def rgetattr(instance=None, field=""):
     """
-    Custom robust getattr because Istance can be None
+    Custom robust getattr because Instance can be None
     """
     if instance is None or field == "":
         return None
@@ -62,24 +59,21 @@ def rgetattr(instance=None, field=""):
 # ################################# UTIL FUNCTIONS ##################################
 
 
-# -------------------------- COSTRUZIONE STRUTTURA ------------------------------------
-
-
 def build_nested_structure(base_model_origin, paths):
     """
-    Serve per realizzare un dizionario di sintesi con tutti i path impostati nell'esportazione
+    It is used to create a summary dictionary with all the paths set in the export
     """
-    OUT = {"fields": [], "children": {}}
+    output = {"fields": [], "children": {}}
     for path in paths:
         base_model = base_model_origin
-        current_level = OUT  # carico quello iniziale e appendo tutti i percorsi
+        current_level = output  # I load the initial one and append all the paths
         __path = path["model"].split(".")
         for j, part in enumerate(__path):
             if part != "None":
                 base_model = base_model._meta.get_field(part).related_model
             if part not in current_level["children"]:
                 current_level["children"][part] = {"fields": [], "children": {}, "model": base_model}
-            if len(__path) == j + 1:  # se sono in fondo al path
+            if len(__path) == j + 1:  # if at the end of the path
                 if path["field"] not in [None, "", ""]:
                     fields_name = [path["field"]]
                 else:
@@ -101,24 +95,10 @@ def build_nested_structure(base_model_origin, paths):
                         }
                     )
             current_level = current_level["children"][part]
-    return OUT
+    return output
 
 
-def build_django_paths_fields(base_model_origin, paths):
-    OUT = []
-    for path in paths:
-        # base_model = base_model_origin
-        __path = path["model"].replace("None.", "").replace("None", "").split(".")
-        if __path != [""]:
-            __full_path = "__".join(__path)
-            if path["field"] not in [None, "", "None"]:
-                __full_path = __full_path + "__" + path["field"]
-            if __full_path != "" and __full_path not in OUT:
-                OUT.append(__full_path)
-    return OUT
-
-
-def build_django_paths_models(base_model_origin, paths, show=False):
+def build_django_paths_models(base_model_origin, paths, debug=False):
     OUT = []
     for path in paths:
         base_model = base_model_origin
@@ -127,7 +107,7 @@ def build_django_paths_models(base_model_origin, paths, show=False):
             __full_path = ""
             __path_internal = []
             for _path in __path:
-                if show:
+                if debug:
                     print(base_model, _path)
                 if _path != "":
                     field = base_model._meta.get_field(_path)
@@ -142,12 +122,9 @@ def build_django_paths_models(base_model_origin, paths, show=False):
     return OUT
 
 
-# -------------------------- ESTRAZIONE DATI TREE ------------------------------------
-
-
 def _get_instances(instance, part):
     """
-    Funzione di utilità per l'estrazione delle istanze del path
+    Utility function for extracting path instances
     """
     if instance is None:
         return []
@@ -160,17 +137,17 @@ def _get_instances(instance, part):
         attr = getattr(instance, part)
     try:  # seguo FK INVERSE
         _instances = attr.all()
-    except Exception:  # seguo FK DIRETTE
+    except Exception:  # follow direct FK
         try:
             _instances = [attr]
-        except Exception:  # esempio per ONETOONE non avvalorate
+        except Exception:  # example for ONETOONE there is None
             _instances = []
 
     return _instances
 
 
 def get_fields(instance, structure):
-    FIELDS = []
+    _fields = []
     for field in structure["fields"]:
         if instance is None:
             _value = None
@@ -185,7 +162,7 @@ def get_fields(instance, structure):
                 header = field["header"] or field["name"]
         if type(_value) is functools.partial:
             _value = _value()
-        FIELDS.append(
+        _fields.append(
             {
                 field["name"]: {
                     "value": _value,
@@ -197,57 +174,51 @@ def get_fields(instance, structure):
                 }
             }
         )
-    return FIELDS
+    return _fields
 
 
 def build_nested_data(instance, structure):  # structure = {'children':DICT, 'fields': []}
     children = {}
-    # m0 = show_mem()
     for key, value in structure["children"].items():
-        _instances = _get_instances(instance, key)  # sono tutte le istanze data dalla singola chiave del children
+        _instances = _get_instances(instance, key)  # are all instances given by the single children key
         children[key] = []
         for _instance in _instances:
             children[key].append(build_nested_data(_instance, value))
-        if len(children[key]) == 0:  # creo la struttura con none come valore dell'elemento
+        if len(children[key]) == 0:  # create the structure with name as element value
             children[key].append(build_nested_data(None, value))
-    # m1 = show_mem()
-    # if m1-m0:
     return {"children": children, "fields": get_fields(instance, structure)}
 
 
-# -------------------------- RICSOTRUZIONE DATI FLAT ----------------------------------
-
-
-def appendi_destra(fields_groups, new_fields):  # almeno [[]] , [[]]
+def add_right(fields_groups, new_fields):  # at least [[]] , [[]]
     if len(new_fields) == 0:
         return fields_groups
     if len(fields_groups) == 0:
         return new_fields
-    OUT = []
+    _out = []
     for fields_group in fields_groups:
         for new_field in new_fields:
-            OUT.append(fields_group + new_field)
-    return OUT
+            _out.append(fields_group + new_field)
+    return _out
 
 
-def add_field(OUT, _field):
+def add_field(output, _field):
     key, field = [i for i in _field.items()][0]
     val = field["value"]
     if type(val) is functools.partial:
         val = val()
 
     if (type(field["header"]) is not type([])) and (type(val) not in [type({}), type([])]):
-        OUT = appendi_destra(OUT, [[field]])
+        output = add_right(output, [[field]])
 
     elif type(val) is type([]):
-        _OUTPUT = []
+        _output = []
 
         if len(val) > 0 and type(val[0]) is not type({}):
             for j, _val in enumerate(val):
                 header = capfirst(
                     field["header"] if (field["header"] not in ["", "", None]) else key.replace("_", " ").strip()
                 )
-                _OUTPUT.append(
+                _output.append(
                     [
                         {
                             "value": _val,
@@ -259,17 +230,17 @@ def add_field(OUT, _field):
                         }
                     ]
                 )
-            OUT = appendi_destra(OUT, _OUTPUT)
+            output = add_right(output, _output)
 
         if len(val) > 0 and type(val[0]) is type({}):
             for j, _val in enumerate(val):
-                __OUTPUT = []
+                _output = []
                 if field["header"] is None:
                     keys = [key in val.keys()]
                 else:
                     keys = field["header"]
                 for key in keys:
-                    __OUTPUT.append(
+                    _output.append(
                         {
                             "value": _val.get(key, None),
                             "order": field["order"],
@@ -279,8 +250,8 @@ def add_field(OUT, _field):
                             "style_model_id": field["style_model_id"],
                         }
                     )
-                _OUTPUT.append(__OUTPUT)
-            OUT = appendi_destra(OUT, _OUTPUT)
+                _output.append(_output)
+            output = add_right(output, _output)
 
     elif (type(val) is type({})) or (type(field["header"]) is type([])):  # *** prima era or
         if field["header"] in ["", None]:
@@ -292,8 +263,8 @@ def add_field(OUT, _field):
                 keys = list(val.keys())
 
         for key in keys:
-            OUT = appendi_destra(
-                OUT,
+            output = add_right(
+                output,
                 [
                     [
                         {
@@ -308,76 +279,77 @@ def add_field(OUT, _field):
                 ],
             )
 
-    return OUT
+    return output
 
 
-def get_flat_fields(
-    data, OUT=None
-):  # NOTA: ritorna [[A,B,C]] oppure [[A,B,C1],[A,B,C2]] nel caso in cui uno o piu campi ritona piu valori
-    # NOTA: questo attraversa in modo opportuno tutta la struttura creata contente i dati... ora deve farli flat
-    # NOTA : attenzione -> qui devo anche duplicare le righe e appendere dentro dati (solo su quel percorso)
-    if OUT is None:
-        OUT = []
+def get_flat_fields(data, output=None):
+    # INFO: Returns [[A,B,C]] or [[A,B,C1],[A,B,C2]] if one or more fields returns multiple values.
+    # INFO: This properly traverses the entire structure created containing the data... now it must be flattened.
+    # INFO: Be careful -> here I also have to duplicate the rows and append data inside (only on that path).
+    if output is None:
+        output = []
     for field in data["fields"]:
-        OUT = add_field(OUT, field)  # questo lavora con campi dict, list, list(dict), ecc.
+        output = add_field(output, field)  # this works with dict, list, list(dict) fields, etc.
     for key, child in data[
         "children"
-    ].items():  # ogni children ha una chiave -> se ho [] faccio spazio, altrimenti duplico le righe se > 1
-        _OUT = []
+    ].items():  # each children has a key -> if I have [] I make space, otherwise I duplicate the rows if > 1
+        _output = []
         for _c in child:
-            _OUT += get_flat_fields(_c)
-        OUT = appendi_destra(OUT, _OUT)
-    return OUT
+            _output += get_flat_fields(_c)
+        output = add_right(output, _output)
+    return output
 
 
 # ################################# MAIN FUNCTION ##################################
 
 
-def extractor(export, filepath=None, qs=None, show=False):
+def extractor(export, filepath: str | io.BytesIO = None, qs=None, debug=False):
     """
-    Funzione per esportazione configurabile di attributi di istenze dei modelli
+    Configurable export function for model instance attributes/properties to various file formats
     """
-    base_model = get_model(export.app_label, export.model.model)
-    if not qs:
+    base_model = export.model.model_class()
+    if not qs:  # without qs, limit to 300 instances
         qs = base_model.objects.all()[:300]
-    if filepath is None:
-        filepath = export.get_filepath()
 
     # #########################################################
-    if filepath:  # BUG: scrive nel filesystem con lo stesso nome => problema concorrenza
+    if type(filepath) is str:  # writes to filesystem with the same name => concurrency
+        _path = str(filepath)
         if os.path.exists(filepath):
             try:
                 os.unlink(filepath)
             except Exception:
                 raise Exception(_("Cannot delete old temporary file: %(filepath)s") % ({"filepath": filepath}))
+    else:
+        _path = filepath
 
     # ############################ EXCEL HEADER #############################
     if export.file_type in ["xlsx", "xls"]:
         if export.file_type == "xls":
-            writer = pd.ExcelWriter(filepath, engine="xlwt")  # , options={'encoding': 'utf-8'}
+            # xlwt: Library to create spreadsheet files compatible with MS Excel 97/2000/XP/2003 XLS files,
+            # on ONLY any platform, with Python 2.6, 2.7, 3.3+
+            writer = pd.ExcelWriter(_path, engine="xlwt")  # xlwt is not compatible with Python 3.8+
         else:  # default xlsx
-            writer = pd.ExcelWriter(filepath, engine="xlsxwriter")
-        if show:
+            # XlsxWriter is a Python module for writing files in the Excel 2007+ XLSX file format.
+            writer = pd.ExcelWriter(_path, engine="xlsxwriter")
+        if debug:
             print("created EXCEL", filepath)
 
         workbook = writer.book
         STILI = {}
-        # se lo metto in cima al file da problemi perchè urls risolve prima questo url
-        # a causa di action dinamiche prima dei models
+        # If I put it at the top of the file, it causes problems because urls resolves this url first.
+        # Because of dynamic actions before models.
         from flexport.models import StyleExport
 
-        # AGGIUNGO STILI SCELTI
+        # add selected styles to the workbook
         for style in (
             StyleExport.objects.filter(
                 Q(
-                    id__in=[  # rgetattr(export.style_field,'id'),
+                    id__in=[
                         rgetattr(export.style_model, "id"),
                         rgetattr(export.style_column, "id"),
                     ]
                 )
-                |
-                #   Q(id__in=export.fieldexport_set.values_list('style_field__id'))|
-                Q(id__in=export.fieldexport_set.values_list("style_model__id"))
+                | Q(id__in=export.fieldexport_set.values_list("style_model__id"))
                 | Q(id__in=export.fieldexport_set.values_list("style_column__id"))
             )
             .distinct()
@@ -385,51 +357,51 @@ def extractor(export, filepath=None, qs=None, show=False):
         ):
             STILI[style.id] = workbook.add_format(style.css)
     # #########################################################
-    # ELABORO OGNI SHEET
+    # process each sheet
     dfs = []
     for sheet in export.sheetexport_set.all():
-        # CREAZIONE STRUTTURA DICT DELLA CONFIGURAZIONE
+        # create dict structure of the configuration
         paths = sheet.fieldexport_set.values(
             "model", "field", "order", "field_header", "style_column_id", "style_field_id", "style_model_id"
         ).distinct()
         structure = build_nested_structure(base_model, paths)["children"]["None"]
         ROWS_OUT = []
-        # ELABORO IL QUERYSET
+        # elaborate queryset
         if len(list(qs)) > 0:
-            models_paths = build_django_paths_models(base_model, paths, show)
-            if show:
+            models_paths = build_django_paths_models(base_model, paths, debug)
+            if debug:
                 print(models_paths)
             for j, instance in enumerate(qs.prefetch_related(*models_paths).only()):
-                if show:
+                if debug:
                     print(3)
-                # CREAZIONE DATI
+                # data creation
                 data = build_nested_data(instance, structure)
-                if show:
+                if debug:
                     print("##1##", data)
                 data_flat = get_flat_fields(data)
-                if show:
+                if debug:
                     print("##2##", data_flat)
                 for a in data_flat:
                     ROWS_OUT.append([adapt_value(i["value"]) for i in a])
-                # CREAZIONE HEADER
+                # header creation
                 if j == 0:
                     num_colonne = len(data_flat)
-                    # num_righe = len(data_flat[0])
                     _header_columns = [i["header"] for i in data_flat[0]]
                     _header_order = [i["header"] for i in sorted(data_flat[0], key=lambda k: k["order"])]
-            # CARICO I DATI NELLO SHEET
+            # load the data into sheet
             df = pd.DataFrame(ROWS_OUT)
             df.columns = _header_columns
-            # RIORDINO LE COLONNE
+            # column reordering
             df = df[_header_order]
+
             # ############################ EXCEL EXPORT #############################
+
             if export.file_type in ["xlsx", "xls"]:
-                # ESPORTO I DATI
+                # data export
                 df.to_excel(writer, sheet_name=sheet.sheet_name, index=False)
-                # APPLICO GLI STILI DELLO SHEET
+                # apply sheet styles
                 worksheet = writer.sheets[sheet.sheet_name]
                 for j, col in enumerate(data_flat[0]):
-                    # print(j)
                     column_style_id = col["style_column_id"] or rgetattr(export.style_model, "id")
                     if column_style_id is not None and column_style_id > 0:
                         worksheet.conditional_format(
@@ -440,28 +412,31 @@ def extractor(export, filepath=None, qs=None, show=False):
                         worksheet.conditional_format(
                             0, j, 0, j, {"type": "no_errors", "format": STILI[model_style_id]}
                         )
-            #  else:
             if len(df.columns) != len(set(df.columns)):
-                raise Exception(
-                    f"ERRORE: colonne del flexport {export.pk} mal configurate,i verbose name dei campi sono duplicati"
-                )
+                raise Exception(f"ERROR: Misconfigured flexport columns in {export.pk}: duplicate verbose field names")
             dfs.append(df)
 
-    if show:
+    if debug:
         print("df", df)
+
     # ############################ SAVE FILE #############################
     if len(dfs) == 0:
         raise Http404
 
+    if filepath is None:
+        _path.seek(0)
+        return _path
+
     if export.file_type in ["xlsx", "xls"]:
-        if show:
+        if debug:
             print("save EXCEL")
         if hasattr(writer, "save"):
             writer.save()
         else:
             writer.close()
-        if show:
+        if debug:
             print("saved EXCEL")
+
     elif export.file_type in [
         "zip",
         "kml",
@@ -469,7 +444,7 @@ def extractor(export, filepath=None, qs=None, show=False):
         "gpx",
         "gpkg",
         "geojson",
-    ]:  # occhio che qui ci deve essere solo uno sheet
+    ]:  # there should be only one sheet here
         # IMPORT ONLY FOR THIS TYPE OF EXPORT
         from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -478,10 +453,10 @@ def extractor(export, filepath=None, qs=None, show=False):
         from django.contrib.gis.db.models import GeometryField
         from shapely import wkt
 
-        if show:
+        if debug:
             print("save SHP")
 
-        # find first model geomety field configured in flexport columns
+        # find first model geometry field configured in flexport columns
         fgeo = None
         geo_field = None
         for f in base_model._meta.fields:
@@ -504,7 +479,7 @@ def extractor(export, filepath=None, qs=None, show=False):
         )
 
         # cast datetime, date, time otherwise shapefile error: Invalid field type <class 'datetime.date'>
-        # only datetime are datetime64, date and time are allways object
+        # only datetime are datetime64, date and time are always object
         for dtcol in gdf.infer_objects().select_dtypes(include=["datetime64"]).columns:
             gdf[dtcol] = gdf[dtcol].dt.strftime("%Y-%m-%d %H:%M:%S")
         # so convert all other object cols (minly string, date, time or all None) to str
@@ -514,7 +489,7 @@ def extractor(export, filepath=None, qs=None, show=False):
         # export to file or zip archive for shapefile (because are multiple files)
         if export.file_type == "zip":
             filepath_woext = os.path.splitext(filepath)[0]
-            # strip extension from filepath, which must be zip because it is used for downlaoding filename
+            # strip extension from filepath, which must be zip because it is used for downloading filename
             gdf.to_file(filepath_woext + ".shp")
             zip_file = ZipFile(filepath, "w", ZIP_DEFLATED)
             for ext in ["cpg", "dbf", "prj", "shp", "shx"]:
@@ -525,36 +500,39 @@ def extractor(export, filepath=None, qs=None, show=False):
             zip_file.close()
         elif export.file_type == "kml":
             fiona.supported_drivers["KML"] = "rw"
-            gdf.to_file(filepath, driver=export.get_file_type_display(), engine='fiona')
+            gdf.to_file(filepath, driver=export.get_file_type_display(), engine="fiona")
             # https://geopandas.org/en/latest/docs/user_guide/fiona_to_pyogrio.html
             # https://geopandas.org/en/stable/docs/changelog.html
             # io_engine: Starting from GeoPandas version 1.0, the global default has changed from Fiona to Pyogrio.
-            # pyogrio engine mischia le colonne del dataframe con gli attirbuti nativi del KML name e description
-            # fiona engine (vecchio default) sembra esportarle correttamente (vedi issue sotto con fix)
+            # pyogrio engine mixes dataframe columns with native KML attributes (name and description)
+            # fiona engine (old default) seems to export them correctly (see issue below with fix)
             # Field names mixed up writing via "KML" driver: https://github.com/Toblerity/Fiona/issues/916
             # Fix schema mapping if driver includes default fields: https://github.com/Toblerity/Fiona/pull/918
         else:
             gdf.to_file(filepath, driver=export.get_file_type_display())
 
-        if show:
+        if debug:
             print("saved SHP")
-    elif export.file_type == "html":  # occhio che qui ci deve essere solo uno sheet
+
+    elif export.file_type == "html":
+        # there should be only one sheet here
         f = open(filepath, "w")
-        # NOTA: qui uso l'ultimo df
+        # INFO: using last df
         html = render_to_string(
             os.path.basename(export.template.template.name),
             {
-                "COLUMNS_HEADER": df.columns,  # NOTA: lavorare sul porting dell'html
+                "COLUMNS_HEADER": df.columns,
                 "ROWS_RESTORED": df,
             },
         )
         f.write(html)
         f.close()
-    elif export.file_type == "pdf":  # occhio che qui ci deve essere solo uno sheet
+
+    elif export.file_type == "pdf":  # there should be only one sheet here
         html = render_to_string(
             os.path.basename(export.template.template.name),
             {
-                "COLUMNS_HEADER": df.columns,  # NOTA: lavorare sul porting dell'html
+                "COLUMNS_HEADER": df.columns,
                 "ROWS_RESTORED": df,
             },
         )
