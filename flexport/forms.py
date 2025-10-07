@@ -9,7 +9,6 @@ from flexport.models import Export, SheetExport
 class ExportForm(forms.ModelForm):
     class Meta:
         model = Export
-        # fields = '__all__'
         widgets = {"app_label": forms.Select()}
         fields = [
             "action_name",
@@ -64,7 +63,7 @@ class InvoiceOrderInlineFormset(forms.models.BaseInlineFormSet):
                 if form.cleaned_data:
                     count += 1
             except AttributeError:
-                # annoyingly, if a subform is invalid Django explicity raises
+                # annoyingly, if a subform is invalid, Django explicit raises
                 # an AttributeError for cleaned_data
                 pass
         if count < 1:

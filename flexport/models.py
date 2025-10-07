@@ -55,20 +55,13 @@ class Export(Model):
     Main model for export data
     """
 
-    # settings
-    # da errore se content type non esiste, per esempio manage.py syncdb iniziale
-    #    if not hasattr(settings, 'MANAGEMENT_UTILITY') or not settings.MANAGEMENT_UTILITY:
-    #        APPS           = [(app['app_label'],app['app_label']) for app in
-    #        ContentType.objects.all().values('app_label').order_by().distinct()]
-    #    else:
-    #        APPS = ((None,None),)
     EXPORT_TYPES = (
         ("xlsx", "Excel XLSX"),
         ("xls", "Excel XLS"),
         ("pdf", "PDF"),
         ("html", "HTML"),
         ("zip", "Shapefile"),  # shapefile should be saved in zip file because are multiple files
-        # for the following geographic format display name should be the fiona driver name (casesensitive)
+        # for the following geographic format display name should be the fiona driver name (case sensitive)
         ("kml", "KML"),
         ("gml", "GML"),
         ("gpx", "GPX"),
@@ -152,9 +145,6 @@ class Export(Model):
         c = Context({"self": self})
         return t.render(c) + "." + self.file_type
 
-    def get_filepath(self):
-        return settings.FLEXPORT_TEMP_PATH + self.get_filename()
-
     def is_enabled(self, request=None):
         if self.active is False:
             return False
@@ -181,8 +171,6 @@ class Export(Model):
         return self.fieldexport_set.count()
 
 
-# from adminsortable.models import Sortable
-# class SheetExport(Sortable):
 class SheetExport(Model):
     """
     Model for set export sheets
@@ -192,12 +180,10 @@ class SheetExport(Model):
     export = models.ForeignKey("Export", verbose_name=_("Export"), on_delete=models.CASCADE)
     sheet_name = models.CharField(max_length=30, verbose_name=_("Sheet name"))
 
-    #    class Meta(Sortable.Meta):
     class Meta:
         db_table = "flexport_sheets"
         verbose_name = _("Export sheet")
         verbose_name_plural = _("Export sheets")
-        # ordering            = ['order']
 
     def __str__(self):
         return self.sheet_name
@@ -443,7 +429,7 @@ PATTERN = [(i, i) for i in PATTERN]
 
 class StyleExport(Model):
     """
-    Model to manage cells styles
+    Model to manage cell styles
     """
 
     name = models.CharField(_("Style title"), max_length=255)
@@ -523,5 +509,4 @@ class StyleExport(Model):
             "bottom_color": dict(COLOURS_DECOD)[self.bottom_colour],
             "bg_color": dict(COLOURS_DECOD)[self.back_colour],
             "fg_color": dict(COLOURS_DECOD)[self.fore_colour],
-            # 'parrern': None,
         }

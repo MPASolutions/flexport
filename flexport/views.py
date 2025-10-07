@@ -1,5 +1,5 @@
+import io
 import mimetypes
-import os
 
 from django.apps import apps
 from django.contrib.auth.decorators import login_required
@@ -11,11 +11,6 @@ from django_filtersmerger import FilterMerger
 
 from flexport.models import Export
 from flexport.utils_configure import get_model_elements, get_related_models_recursive
-
-
-def get_model(app, model):
-    return apps.get_app_config(app).get_model(model)
-
 
 # ############################ FUNCTION FOR AJAX REQUESTS #############################
 
@@ -37,11 +32,11 @@ def js_models(request):
 @login_required
 def js_related_models(request, id_extract):
     """
-    Esportazione JSON per avere la lista di modelli agganciati al modello base
-    in ricorrenza fino alla profondità impostata
+    JSON export to get the list of models linked to the base model
+    recursively up to the set depth
     """
     EXPORT = get_object_or_404(Export, id=id_extract)
-    MODEL = apps.get_model(EXPORT.app_label, EXPORT.model.model)
+    MODEL = EXPORT.model.model_class()
     if MODEL:
         JSON_DATA = []
         for models_array in get_related_models_recursive(MODEL, EXPORT.depth, EXPORT.exclude_models.all()):
@@ -53,8 +48,8 @@ def js_related_models(request, id_extract):
                 value += "%s" % field
                 if text != "":
                     text = text + " -> "
-                # mostro il link a quale campo è associato
-                try:  # per le traduzioni
+                    # I show the link to which field it is associated
+                try:  # for translated models
                     text += "%s (%s)" % (model._meta.verbose_name.title(), field)
                 except Exception:
                     text += "%s (%s)" % (model._meta.verbose_name, field)
@@ -69,15 +64,15 @@ def js_related_models(request, id_extract):
 @login_required
 def js_attributes(request, id_extract, follow):
     """
-    Esportazione JSON della lista dei campi per l'ultimo modello che si intende
-    raggiungere mediante la ricorrenza e profondità impostata
+    JSON export of the list of fields for the last model you want to reach
+    using the recurrence and depth you set
     """
     EXPORT = get_object_or_404(Export, id=id_extract)
     MODEL = apps.get_model(EXPORT.app_label, EXPORT.model.model)
     if MODEL:
         LAST_MODEL = MODEL
         for field in follow.split("."):
-            if field != "None":  # None serve per restare sullo stesso modello di partenza
+            if field != "None":  # None is used to stay on the same starting model
                 try:
                     _field = LAST_MODEL._meta.get_field(field)
                 except Exception:
@@ -98,26 +93,25 @@ def js_attributes(request, id_extract, follow):
 
 @login_required
 def create_extraction(request, id_extract, qs=None):
-    EXPORT = get_object_or_404(Export, id=id_extract)
-    if not EXPORT.is_enabled(request):
+    export = get_object_or_404(Export, id=id_extract)
+    if not export.is_enabled(request):
         raise Http404
-    filepath = EXPORT.get_filepath()
-    filename = EXPORT.get_filename()
+    filename = export.get_filename()
     if not qs:
-        # filtro qs
-        BASE_MODEL = apps.get_model(EXPORT.app_label, EXPORT.model.model)
-        qs = BASE_MODEL.objects.all()
-
+        qs = export.model.model_class().objects.all()
+    # apply filtermerger if is present for this queryset
     filter_merger = FilterMerger(request=request)
     qs = filter_merger.get_queryset(qs.model, initial_queryset=qs)
 
-    EXPORT.extractor(filepath=filepath, qs=qs)
+    buffer = io.BytesIO()
+    export.extractor(filepath=buffer, qs=qs)
+    buffer.seek(0)
+    buffer_bytes = buffer.getvalue()
+    buffer.seek(0)
 
-    f = open(filepath, "rb")
-    readcode = f.read()
-    f.close()
-    response = HttpResponse(content_type=mimetypes.guess_type(filepath)[0] or "application/octet-stream")
+    response = HttpResponse(
+        buffer, content_type=mimetypes.guess_type(export.file_type)[0] or "application/octet-stream"
+    )
     response["Content-Disposition"] = "attachment; filename=%s" % filename
-    response["Content-Length"] = os.path.getsize(filepath)
-    response.write(readcode)
+    response["Content-Length"] = len(buffer_bytes)
     return response

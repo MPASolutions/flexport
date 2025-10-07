@@ -15,7 +15,6 @@ class ColorPickerLiteWidget(Select):
 
     def __init__(self, language=None, attrs=None):
         self.language = language or settings.LANGUAGE_CODE[:2]
-        # TODO - make optional, mi servivano 8
         self.count = 8  # num of columns
         super().__init__(attrs=attrs)
 
