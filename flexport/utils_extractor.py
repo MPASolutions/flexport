@@ -1,6 +1,7 @@
 import functools
 import io
 import os
+import tempfile
 from decimal import Decimal
 
 import pandas as pd
@@ -303,9 +304,10 @@ def get_flat_fields(data, output=None):
 # ################################# MAIN FUNCTION ##################################
 
 
-def extractor(export, filepath: str | io.BytesIO = None, qs=None, debug=False):
+def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_filename=None, debug=False):
     """
     Configurable export function for model instance attributes/properties to various file formats
+
     """
     base_model = export.model.model_class()
     if not qs:  # without qs, limit to 300 instances
@@ -446,7 +448,6 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, debug=False):
         "geojson",
     ]:  # there should be only one sheet here
         # IMPORT ONLY FOR THIS TYPE OF EXPORT
-        from zipfile import ZIP_DEFLATED, ZipFile
 
         import fiona
         import geopandas as gpd
@@ -488,16 +489,14 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, debug=False):
 
         # export to file or zip archive for shapefile (because are multiple files)
         if export.file_type == "zip":
-            filepath_woext = os.path.splitext(filepath)[0]
-            # strip extension from filepath, which must be zip because it is used for downloading filename
-            gdf.to_file(filepath_woext + ".shp")
-            zip_file = ZipFile(filepath, "w", ZIP_DEFLATED)
-            for ext in ["cpg", "dbf", "prj", "shp", "shx"]:
-                file = "{}.{}".format(filepath_woext, ext)
-                if os.path.isfile(file):
-                    zip_file.write(file, os.path.basename(file))
-                    os.remove(file)
-            zip_file.close()
+            with tempfile.TemporaryDirectory() as tmpdirname:
+                tmpfile = os.path.join(tmpdirname, f"{internal_zip_filename or 'export'}.shz")
+                gdf.to_file(tmpfile, driver="ESRI Shapefile")
+                if type(filepath) is str:
+                    with open(filepath, "wb") as f:
+                        f.write(open(tmpfile, "rb").read())
+                else:
+                    filepath.write(open(tmpfile, "rb").read())
         elif export.file_type == "kml":
             fiona.supported_drivers["KML"] = "rw"
             gdf.to_file(filepath, driver=export.get_file_type_display(), engine="fiona")

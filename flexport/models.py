@@ -137,8 +137,8 @@ class Export(Model):
     def __str__(self):
         return self.action_name
 
-    def extractor(self, filepath=None, qs=None, show=False):
-        return extractor(self, filepath, qs, show)
+    def extractor(self, filepath=None, qs=None, internal_zip_filename=None, debug=False):
+        return extractor(self, filepath=filepath, qs=qs, internal_zip_filename=internal_zip_filename, debug=debug)
 
     def get_filename(self):
         t = Template(self.file_name)

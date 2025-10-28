@@ -104,7 +104,7 @@ def create_extraction(request, id_extract, qs=None):
     qs = filter_merger.get_queryset(qs.model, initial_queryset=qs)
 
     buffer = io.BytesIO()
-    export.extractor(filepath=buffer, qs=qs)
+    export.extractor(filepath=buffer, qs=qs, internal_zip_filename=filename)
     buffer.seek(0)
     buffer_bytes = buffer.getvalue()
     buffer.seek(0)
