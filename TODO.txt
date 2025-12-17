@@ -1,1 +1,0 @@
-# NOTA MOLTO IMPORTANTE!!! : l'output deve essere un array e non queryset se vuoi vedere i dati nel flexport
