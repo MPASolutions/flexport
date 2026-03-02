@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-02-05 10:42+0100\n"
+"POT-Creation-Date: 2026-02-04 11:40+0100\n"
 "PO-Revision-Date: 2022-07-14 07:01+0050\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>          \n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -34,7 +34,7 @@ msgstr "Ausrichten"
 msgid "Borders"
 msgstr "Grenzen"
 
-#: admin.py:101 models.py:490
+#: admin.py:101 models.py:476
 msgid "Pattern"
 msgstr "Muster"
 
@@ -50,26 +50,22 @@ msgstr "Aktivieren"
 msgid "Default styles"
 msgstr "Standard Stilart"
 
-#: admin.py:185 admin.py:189 models.py:192 models.py:213
+#: admin.py:184 admin.py:188 models.py:180 models.py:199
 msgid "Export"
 msgstr "Export"
 
-#: apps.py:12
+#: apps.py:11
 msgid "FLEXPORT_PDF_TEMPLATES_PATH is not set in your settings.py"
 msgstr "FLEXPORT_PDF_TEMPLATES_PATH nicht eingestellt in settings.py"
 
-#: apps.py:14
-msgid " FLEXPORT_TEMP_PATH is not set in your settings.py"
-msgstr "FLEXPORT_TEMP_PATH nicht in settings.py eingestellt"
-
-#: forms.py:36
+#: forms.py:35
 msgid ""
 "You must set the template when you choose one of HTML or PDF export types"
 msgstr ""
 "Sie müssen die Vorlage eingeben, wenn Sie HTML oder PDF Export-typen "
 "auswählen"
 
-#: forms.py:54
+#: forms.py:53
 #, fuzzy
 #| msgid "Some characters are invalids. Ex.[]:\\?/* "
 msgid "Some characters are invalids. Ex.[]:\\?/*"
@@ -91,267 +87,270 @@ msgstr "Export Vorlage"
 msgid "Esport templates"
 msgstr "Esport Vorlage"
 
-#: models.py:79
+#: models.py:72
 msgid "Export description"
 msgstr "Export Beschreibung"
 
-#: models.py:80
+#: models.py:73
 msgid "Action name"
 msgstr "Aktionsname"
 
-#: models.py:82
+#: models.py:75
 msgid "File name"
 msgstr "Dateiname"
 
-#: models.py:85
+#: models.py:78
 msgid "It's possibile set model info. Example:"
 msgstr "Unmöglich Modellinfo einzustellen. ZumBeispiel:"
 
-#: models.py:88
+#: models.py:81
 msgid "File type"
 msgstr "Dateiformat"
 
-#: models.py:91
+#: models.py:84
 msgid "Template"
 msgstr "Vorlage"
 
-#: models.py:94
+#: models.py:87
 msgid "To set only if you want to export in PDF or HTML"
 msgstr "Einstellen nur wenn Sie PDF oder HTML exportieren möchten"
 
-#: models.py:97
+#: models.py:90
 msgid "Reference application"
 msgstr "Referenzapplikation"
 
-#: models.py:100
+#: models.py:93
 msgid "Reference model"
 msgstr "Referenzmodell"
 
-#: models.py:101
+#: models.py:94
 msgid "Main model for data export"
 msgstr "Hauptmodell für den Datenexport"
 
-#: models.py:104
+#: models.py:97
 msgid "Search depth between models"
 msgstr "Suchtiefe zwischen Modellen"
 
-#: models.py:106
+#: models.py:99
 msgid "Enabled groups for this export"
 msgstr "Befähigte Gruppen für diesen Export"
 
-#: models.py:108
+#: models.py:101
 msgid "Exclude models"
 msgstr "Modelle ausschließen"
 
-#: models.py:113 models.py:220
+#: models.py:106 models.py:206
 msgid "Model header style"
 msgstr "Kopfzeilenformat ändern"
 
-#: models.py:117 models.py:126 models.py:135
+#: models.py:110 models.py:119 models.py:128
 msgid "Main style, you can overload it in each cell"
 msgstr "Hauptstil, Sie können es in jeder Zelle überladen"
 
-#: models.py:122 models.py:228
+#: models.py:115 models.py:214
 msgid "Field header style"
 msgstr "Feld-Kopfzeilenformat "
 
-#: models.py:131 models.py:236
+#: models.py:124 models.py:222
 msgid "Column header style"
 msgstr "Spaltenüberschrift Stil"
 
-#: models.py:141
+#: models.py:134
 msgid "Export model"
 msgstr "Modell exportieren"
 
-#: models.py:142
+#: models.py:135
 msgid "Export models"
 msgstr "Modelle exportieren"
 
-#: models.py:191
+#: models.py:179
 msgid "Sheet order"
 msgstr ""
 
-#: models.py:193
+#: models.py:181
 msgid "Sheet name"
 msgstr "Blattname"
 
-#: models.py:198
+#: models.py:185
 msgid "Export sheet"
 msgstr "Blatt exportieren"
 
-#: models.py:199
+#: models.py:186
 msgid "Export sheets"
 msgstr "Blätter exportieren"
 
-#: models.py:212
+#: models.py:198
 msgid "Column order"
 msgstr "Spaltenreihenfolge"
 
-#: models.py:214
+#: models.py:200
 msgid "Sheet"
 msgstr ""
 
-#: models.py:215
+#: models.py:201
 msgid "Model"
 msgstr ""
 
-#: models.py:216
+#: models.py:202
 msgid "Field"
 msgstr ""
 
-#: models.py:217
+#: models.py:203
 msgid "Field header"
 msgstr "Feldüberschrift"
 
-#: models.py:245
+#: models.py:231
 msgid "Export field"
 msgstr "Feld exportieren"
 
-#: models.py:246
+#: models.py:232
 msgid "Export fields"
 msgstr "Felder exportieren"
 
-#: models.py:449
+#: models.py:435
 msgid "Style title"
 msgstr ""
 
-#: models.py:453
+#: models.py:439
 msgid "Font weight"
 msgstr ""
 
-#: models.py:454
+#: models.py:440
 msgid "Chars group"
 msgstr ""
 
-#: models.py:455
+#: models.py:441
 msgid "Colour"
 msgstr ""
 
-#: models.py:456
+#: models.py:442
 msgid "Font name"
 msgstr "Schriftartenname"
 
-#: models.py:457
+#: models.py:443
 msgid "Italics"
 msgstr ""
 
-#: models.py:458
+#: models.py:444
 msgid "Profile"
 msgstr ""
 
-#: models.py:459
+#: models.py:445
 msgid "Shadow"
 msgstr ""
 
-#: models.py:460
+#: models.py:446
 msgid "Underline"
 msgstr ""
 
-#: models.py:464
+#: models.py:450
 msgid "Direction"
 msgstr ""
 
-#: models.py:466
+#: models.py:452
 msgid "Horizontal align"
 msgstr ""
 
-#: models.py:467
+#: models.py:453
 msgid "Indent"
 msgstr ""
 
-#: models.py:468
+#: models.py:454
 msgid "Rotation"
 msgstr ""
 
-#: models.py:469
+#: models.py:455
 msgid "Shrink and fit"
 msgstr ""
 
-#: models.py:470
+#: models.py:456
 msgid "Vertical align"
 msgstr ""
 
-#: models.py:471
+#: models.py:457
 msgid "Wrap"
 msgstr ""
 
-#: models.py:474
+#: models.py:460
 msgid "Left"
 msgstr ""
 
-#: models.py:475
+#: models.py:461
 msgid "Right"
 msgstr ""
 
-#: models.py:476
+#: models.py:462
 msgid "Top"
 msgstr ""
 
-#: models.py:477
+#: models.py:463
 msgid "Bottom"
 msgstr ""
 
-#: models.py:478
+#: models.py:464
 msgid "Diagonal"
 msgstr ""
 
-#: models.py:479
+#: models.py:465
 msgid "Left colour"
 msgstr ""
 
-#: models.py:480
+#: models.py:466
 msgid "Right colour"
 msgstr ""
 
-#: models.py:481
+#: models.py:467
 msgid "Top colour"
 msgstr ""
 
-#: models.py:482
+#: models.py:468
 msgid "Bottom colour"
 msgstr ""
 
-#: models.py:483
+#: models.py:469
 msgid "Diagonal colour"
 msgstr ""
 
-#: models.py:484
+#: models.py:470
 msgid "Enable diagonal 1"
 msgstr ""
 
-#: models.py:485
+#: models.py:471
 msgid "Enable diagonal 2"
 msgstr ""
 
-#: models.py:488
+#: models.py:474
 msgid "Background colour"
 msgstr ""
 
-#: models.py:489
+#: models.py:475
 msgid "Foreground colour"
 msgstr ""
 
-#: models.py:494
+#: models.py:480
 msgid "Export cell style"
 msgstr "Export cell style"
 
-#: models.py:495
+#: models.py:481
 msgid "Export cell styles"
 msgstr "Zellenstile exportieren"
 
-#: utils_extractor.py:352
+#: utils_extractor.py:323
 #, python-format
 msgid "Cannot delete old temporary file: %(filepath)s"
 msgstr ""
 
-#: utils_extractor.py:564
+#: utils_extractor.py:541
 msgid "No filetype found for saving"
 msgstr ""
 
-#: views.py:66 views.py:96
+#: views.py:61 views.py:91
 msgid "Model not found"
 msgstr ""
 
-#: views.py:84
+#: views.py:79
 msgid "Attribute not found"
 msgstr ""
+
+#~ msgid " FLEXPORT_TEMP_PATH is not set in your settings.py"
+#~ msgstr "FLEXPORT_TEMP_PATH nicht in settings.py eingestellt"
