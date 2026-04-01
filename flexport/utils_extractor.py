@@ -234,14 +234,15 @@ def add_field(output, _field):
             output = add_right(output, _output)
 
         if len(val) > 0 and type(val[0]) is type({}):
+            _rows = []
             for j, _val in enumerate(val):
-                _output = []
+                _row = []
                 if field["header"] is None:
-                    keys = [key in val.keys()]
+                    keys = list(_val.keys())
                 else:
                     keys = field["header"]
                 for key in keys:
-                    _output.append(
+                    _row.append(
                         {
                             "value": _val.get(key, None),
                             "order": field["order"],
@@ -251,8 +252,8 @@ def add_field(output, _field):
                             "style_model_id": field["style_model_id"],
                         }
                     )
-                _output.append(_output)
-            output = add_right(output, _output)
+                _rows.append(_row)
+            output = add_right(output, _rows)
 
     elif (type(val) is type({})) or (type(field["header"]) is type([])):  # *** prima era or
         if field["header"] in ["", None]:
