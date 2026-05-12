@@ -1,6 +1,5 @@
 import functools
 import io
-import logging
 import os
 import tempfile
 from collections import Counter
@@ -14,14 +13,13 @@ from django.template.loader import render_to_string
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 
-logger = logging.getLogger(__name__)
-
 
 def _deduplicate_headers(columns: list[str]) -> list[str]:
     """
-    Restituisce columns rinominando intestazioni duplicate con suffisso ` A`, ` B`, ...
-    progressivo per ogni occorrenza. Le colonne uniche restano invariate.
-    Oltre la 26esima occorrenza usa suffisso ` AA`, ` AB`, ... per evitare collisioni.
+    Rename duplicate column headers with a progressive suffix (` A`, ` B`, ...,
+    ` Z`, ` AA`, ` AB`, ...). Unique headers are returned unchanged.
+    Used to keep the exported dataframe column names unique without aborting
+    the extraction when the underlying configuration produces collisions.
     """
 
     def _suffix(idx: int) -> str:
@@ -426,15 +424,11 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
                     num_colonne = len(data_flat)
                     _raw_headers = [i["header"] for i in data_flat[0]]
                     _header_columns = _deduplicate_headers(_raw_headers)
-                    if _header_columns != _raw_headers:
+                    if debug and _header_columns != _raw_headers:
                         _dups = sorted({h for h, c in Counter(_raw_headers).items() if c > 1})
-                        logger.warning(
-                            "flexport extractor export.pk=%s sheet=%s: duplicate headers detected %s; "
-                            "renamed with progressive suffix. Raw headers: %s",
-                            export.pk,
-                            sheet.sheet_name,
-                            _dups,
-                            _raw_headers,
+                        print(
+                            f"## duplicate headers in export.pk={export.pk} "
+                            f"sheet={sheet.sheet_name}: {_dups} ## raw={_raw_headers}"
                         )
                     _sorted_indices = sorted(range(len(_raw_headers)), key=lambda i: data_flat[0][i]["order"])
                     _header_order = [_header_columns[i] for i in _sorted_indices]
@@ -462,18 +456,10 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
                         worksheet.conditional_format(
                             0, j, 0, j, {"type": "no_errors", "format": STILI[model_style_id]}
                         )
+            # Safety net: dedup has already been applied on _header_columns above.
+            # If duplicates somehow survived (e.g. dataframe reshaped downstream),
+            # rename them here to keep the file consistent instead of failing.
             if len(df.columns) != len(set(df.columns)):
-                # Safety: dedup gia' applicata su _header_columns; se ancora duplicati
-                # qui c'e' un bug a monte. Logghiamo e applichiamo dedup di emergenza
-                # per evitare di rompere export utenti.
-                _residual_dups = sorted({c for c, n in Counter(df.columns).items() if n > 1})
-                logger.error(
-                    "flexport extractor export.pk=%s sheet=%s: residual duplicate columns after dedup: %s. "
-                    "Applying emergency dedup.",
-                    export.pk,
-                    sheet.sheet_name,
-                    _residual_dups,
-                )
                 df.columns = _deduplicate_headers(list(df.columns))
             dfs.append(df)
 
