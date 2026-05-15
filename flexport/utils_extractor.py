@@ -2,6 +2,7 @@ import functools
 import io
 import os
 import tempfile
+from collections import Counter
 from decimal import Decimal
 
 import pandas as pd
@@ -11,6 +12,38 @@ from django.http import Http404, HttpResponse
 from django.template.loader import render_to_string
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
+
+
+def _deduplicate_headers(columns: list[str]) -> list[str]:
+    """
+    Rename duplicate column headers with a progressive suffix (` A`, ` B`, ...,
+    ` Z`, ` AA`, ` AB`, ...). Unique headers are returned unchanged.
+    Used to keep the exported dataframe column names unique without aborting
+    the extraction when the underlying configuration produces collisions.
+    """
+
+    def _suffix(idx: int) -> str:
+        # 0 -> "A", 25 -> "Z", 26 -> "AA", 27 -> "AB", ...
+        chars = []
+        n = idx
+        while True:
+            chars.append(chr(ord("A") + (n % 26)))
+            n = n // 26 - 1
+            if n < 0:
+                break
+        return "".join(reversed(chars))
+
+    total = Counter(columns)
+    seen: Counter[str] = Counter()
+    new_columns: list[str] = []
+    for col in columns:
+        if total[col] > 1:
+            new_columns.append(f"{col} {_suffix(seen[col])}")
+            seen[col] += 1
+        else:
+            new_columns.append(col)
+    return new_columns
+
 
 # ################################# BASE PDF FUNCTIONS ##################################
 
@@ -389,8 +422,16 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
                 # header creation
                 if j == 0:
                     num_colonne = len(data_flat)
-                    _header_columns = [i["header"] for i in data_flat[0]]
-                    _header_order = [i["header"] for i in sorted(data_flat[0], key=lambda k: k["order"])]
+                    _raw_headers = [i["header"] for i in data_flat[0]]
+                    _header_columns = _deduplicate_headers(_raw_headers)
+                    if debug and _header_columns != _raw_headers:
+                        _dups = sorted({h for h, c in Counter(_raw_headers).items() if c > 1})
+                        print(
+                            f"## duplicate headers in export.pk={export.pk} "
+                            f"sheet={sheet.sheet_name}: {_dups} ## raw={_raw_headers}"
+                        )
+                    _sorted_indices = sorted(range(len(_raw_headers)), key=lambda i: data_flat[0][i]["order"])
+                    _header_order = [_header_columns[i] for i in _sorted_indices]
             # load the data into sheet
             df = pd.DataFrame(ROWS_OUT)
             df.columns = _header_columns
@@ -415,8 +456,11 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
                         worksheet.conditional_format(
                             0, j, 0, j, {"type": "no_errors", "format": STILI[model_style_id]}
                         )
+            # Safety net: dedup has already been applied on _header_columns above.
+            # If duplicates somehow survived (e.g. dataframe reshaped downstream),
+            # rename them here to keep the file consistent instead of failing.
             if len(df.columns) != len(set(df.columns)):
-                raise Exception(f"ERROR: Misconfigured flexport columns in {export.pk}: duplicate verbose field names")
+                df.columns = _deduplicate_headers(list(df.columns))
             dfs.append(df)
 
     if debug:
