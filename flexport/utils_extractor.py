@@ -4,7 +4,6 @@ import os
 import tempfile
 from decimal import Decimal
 
-import pandas as pd
 import weasyprint
 from django.db.models import Q
 from django.http import Http404, HttpResponse
@@ -310,6 +309,8 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
     Configurable export function for model instance attributes/properties to various file formats
 
     """
+    import pandas as pd
+
     base_model = export.model.model_class()
     if not qs:  # without qs, limit to 300 instances
         qs = base_model.objects.all()[:300]
