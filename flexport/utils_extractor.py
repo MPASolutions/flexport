@@ -536,7 +536,9 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
         # export to file or zip archive for shapefile (because are multiple files)
         if export.file_type == "zip":
             with tempfile.TemporaryDirectory() as tmpdirname:
-                tmpfile = os.path.join(tmpdirname, f"{internal_zip_filename or 'export'}.shz")
+                # strip extension (e.g. ".zip") to avoid double extension in internal shapefile names
+                basename = os.path.splitext(internal_zip_filename)[0] if internal_zip_filename else "export"
+                tmpfile = os.path.join(tmpdirname, f"{basename}.shz")
                 gdf.to_file(tmpfile, driver="ESRI Shapefile")
                 if type(filepath) is str:
                     with open(filepath, "wb") as f:
