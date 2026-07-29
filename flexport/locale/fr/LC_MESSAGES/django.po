@@ -8,7 +8,6 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-09 16:19+0200\n"
 "PO-Revision-Date: 2022-03-21 14:19+0050\n"
 "Last-Translator: Traduzioni CBC <>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -340,7 +339,7 @@ msgstr "Exporter Styles de cellule"
 msgid "Cannot delete old temporary file: %(filepath)s"
 msgstr "Impossible de supprimer l'ancien fichier temporaire: %(filepath)s"
 
-#: utils_extractor.py:587
+#: utils_extractor.py:589
 msgid "No filetype found for saving"
 msgstr "Aucun type de fichier trouvé pour sauvegarder"
 
