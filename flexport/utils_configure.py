@@ -36,11 +36,11 @@ def get_related_models_recursive(FirstModel, depth, exclude_models):  # do not c
     pointer = 0
     while pointer < len(array_links):
         # take the latest model reached
-        (LastModel, field) = array_links[pointer][len(array_links[pointer]) - 1]
+        LastModel, field = array_links[pointer][len(array_links[pointer]) - 1]
         # extract all links to other models
         for item in get_related_models(LastModel, exclude_models):
             # if the other models are not in the array I append them creating a new array
-            (item_model, item_field) = item
+            item_model, item_field = item
             if (
                 item_model not in [model for (model, field) in array_links[pointer]]
                 and len(array_links[pointer]) < depth
@@ -65,14 +65,15 @@ def get_model_elements(Model, verbose=False):
                 field.verbose_name
                 for field in Model._meta.get_fields()
                 if "get_internal_type" in dir(field)
-                and field.get_internal_type() not in ["ForeignKey", "OneToOneField", "ManyToManyfield"]
-            ]  # INFO: link excluded
+                and field.get_internal_type() not in ["ForeignKey", "OneToOneField", "ManyToManyField"]
+                and not hasattr(field, "upload_to")
+            ]  # INFO: link and uploaded files excluded
         else:
             fields = [
                 field.name
                 for field in Model._meta.get_fields()
                 if "get_internal_type" in dir(field)
-                and field.get_internal_type() not in ["ForeignKey", "OneToOneField", "ManyToManyfield"]
+                and field.get_internal_type() not in ["ForeignKey", "OneToOneField", "ManyToManyField"]
                 and not hasattr(field, "upload_to")
             ]  # INFO: link excluded
         # INFO: the properties are very particular and it is better to use a try catch -> even if it is not the best
@@ -130,7 +131,7 @@ def get_all_available_elements(Model, depth, exclude_models):
     pointer = 0
     while pointer < len(related):
         app_array_links = copy(related[pointer])
-        (rel_model, rel_field) = app_array_links[len(app_array_links) - 1]  # take the last
+        rel_model, rel_field = app_array_links[len(app_array_links) - 1]  # take the last
         for field in get_model_elements(rel_model):  # look for the related attributes
             app_array_links = copy(related[pointer])
             app_array_links += [(None, field)]

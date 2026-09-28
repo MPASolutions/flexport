@@ -1,0 +1,103 @@
+/* Export configuration screens. Loaded by the field picker and the colour widget. */
+
+.flexport-picker { min-width: 260px; display: flex; align-items: center; gap: 8px; }
+.flexport-picker .select2-container { min-width: 260px; flex: 1; }
+/* beside the picker, never under it: a line of its own pushed the whole row down */
+.flexport-picker-note { flex: 0 0 auto; font-size: 11px; color: #666; white-space: nowrap; }
+.flexport-note-error { color: #a63a2c; font-weight: bold; }
+.flexport-unresolved .select2-selection { border-color: #a63a2c !important; }
+
+.flexport-option-path { color: #555; }
+.flexport-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 5px;
+    border: 1px solid #bbb;
+    border-radius: 8px;
+    font-size: 10px;
+    color: #555;
+}
+.flexport-badge-multi { border-color: #0f6d5c; color: #0f6d5c; }
+
+/* grappelli squeezes the inline cells, select2 needs room to breathe */
+.grp-module.grp-table .flexport-picker .select2-container { max-width: none; }
+.grp-table .grp-tbody .grp-td .flexport-picker { padding: 2px 0; }
+
+/* ############################ Columns table ############################ */
+
+/*
+ * grappelli lays the cells out with ".grp-tabular .grp-table .grp-th,
+ * .grp-tabular .grp-table .grp-td { display: table-cell }". Hiding one takes
+ * the same chain plus the own class, which wins on specificity alone: no
+ * !important, and a later grappelli rule can still be read next to this one.
+ */
+.grp-tabular .grp-table .grp-th.flexport-hidden-column,
+.grp-tabular .grp-table .grp-td.flexport-hidden-column { display: none; }
+
+/* a single sheet is not a choice: the column goes, the value stays */
+.flexport-single-sheet.grp-tabular .grp-table .grp-td.sheet { display: none; }
+
+.flexport-compact .grp-td { position: relative; vertical-align: top; }
+/* the freed width goes to the header, which used to cut its own text */
+.grp-tabular .grp-table .grp-td.field_header { min-width: 320px; }
+.flexport-compact .grp-td.field_header input { width: 100%; }
+
+.flexport-row-detail-handle {
+    width: 26px; height: 22px; margin: 0 6px 0 0; overflow: visible;
+    border: 1px solid #999; border-radius: 3px; background: #f4f4f4;
+    cursor: pointer; padding: 0; line-height: 20px;
+    font-weight: bold; color: #444;
+}
+.flexport-row-detail-handle:hover { border-color: #0f6d5c; color: #0f6d5c; background: #e6f2ef; }
+
+/* the detail opens under its own row, at the width of the table */
+.flexport-row-detail {
+    display: none; padding: 8px 12px 10px 40px;
+    background: #f7f7f7; border-bottom: 1px solid #d4d4d4;
+}
+.flexport-row-detail.flexport-open { display: block; }
+.flexport-row-detail.flexport-open ~ .grp-tr { border-top: 0; }
+.flexport-detail-row { display: flex; align-items: flex-start; gap: 10px; padding: 3px 0; max-width: 900px; }
+.flexport-detail-row.flexport-hidden-column { display: none; }
+
+/* the model of the export, searched in one box */
+.flexport-model-picker { max-width: 480px; }
+.flexport-model-note { margin-top: 4px; font-size: 11px; line-height: 1.4; }
+.flexport-model-note.flexport-note-error { color: #a41515; }
+.flexport-hidden-row { display: none; }
+
+/* the short way of reading the change form. The switch itself is built by
+   advanced_toggle.js and carries its own look, so nothing of it is here */
+.flexport-lite-hidden { display: none; }
+.flexport-detail-label { flex: 0 0 180px; font-size: 12px; color: #555; padding-top: 4px; }
+/* inside the panel the cells are plain blocks again, not table cells */
+.grp-tabular .grp-table .flexport-detail-row .grp-td {
+    display: block; flex: 1; min-width: 0; padding: 0; border: 0; background: none;
+}
+.flexport-detail-row textarea { width: 100%; height: 48px; }
+.flexport-detail-row select { max-width: 100%; }
+
+/* ############################ Colour field ############################ */
+
+.flexport-colour { display: inline-flex; align-items: center; gap: 6px; }
+.flexport-colour input { font-family: monospace; text-transform: uppercase; }
+.flexport-colour-swatch {
+    width: 26px; height: 22px; padding: 0; margin: 0; overflow: visible;
+    cursor: pointer; border: 1px solid #999; border-radius: 3px;
+}
+.flexport-colour-swatch.flexport-colour-unset {
+    background-image: linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%),
+                      linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%);
+    background-size: 8px 8px;
+    background-position: 0 0, 4px 4px;
+}
+.flexport-colour-picker { position: fixed; left: -9999px; top: 0; opacity: 0; }
+
+/* ############################ Style editor ############################ */
+
+.flexport-swatch { display: inline-block; padding: 2px 10px; border: 1px solid #ccc; }
+.flexport-sheet-preview { border-collapse: collapse; background: #fff; color: #111; margin: 6px 0; }
+.flexport-sheet-preview th, .flexport-sheet-preview td {
+    border: 1px solid #c9cec9; padding: 4px 10px; font-size: 12px; font-weight: normal;
+}
+.flexport-sheet-preview td:last-child { text-align: right; font-variant-numeric: tabular-nums; }

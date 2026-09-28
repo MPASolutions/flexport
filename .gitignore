@@ -5,3 +5,8 @@
 .idea/workspace.xml
 .idea/proto.iml
 .idea/misc.xml
+.coverage
+htmlcov/
+graphify-out/
+.pytest_cache/
+__pycache__/

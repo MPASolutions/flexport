@@ -1,0 +1,5 @@
+{% load i18n %}<span class="flexport-colour">
+  <input type="text" name="{{ widget.name }}"{% if widget.value != None %} value="{{ widget.value|stringformat:'s' }}"{% endif %}{% include "django/forms/widgets/attrs.html" %}>
+  <button type="button" class="flexport-colour-swatch" style="background: {{ widget.swatch }}"
+          title="{% translate 'Pick a colour' %}" aria-label="{% translate 'Pick a colour' %}"></button>
+</span>

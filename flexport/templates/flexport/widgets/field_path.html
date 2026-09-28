@@ -1,0 +1,7 @@
+{% load i18n %}<div class="flexport-picker"
+     data-flexport-search-url="{{ widget.search_url }}"
+     data-flexport-resolve-url="{{ widget.resolve_url }}">
+  <input type="hidden" name="{{ widget.name }}"{% if widget.value != None %} value="{{ widget.value|stringformat:'s' }}"{% endif %}{% include "django/forms/widgets/attrs.html" %}>
+  <select class="flexport-picker-select" aria-label="{% translate 'Field' %}"></select>
+  <span class="flexport-picker-note"></span>
+</div>

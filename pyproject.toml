@@ -82,12 +82,15 @@ max-line-length = 119
 exclude = [".git", "__pycache__"]
 # max-complexity = 15
 
-# [tool.pytest.ini_options]
-# DJANGO_SETTINGS_MODULE = "prjcore.settings"
-# python_files = ["test_*.py", "*_test.py", "testing/python/*.py"]
-# filterwarnings = [
-#     "error",
-#     "ignore::DeprecationWarning:",
-#     "ignore::django.utils.deprecation.RemovedInDjango60Warning",
-#     "ignore::cryptography.utils.CryptographyDeprecationWarning",
-# ]
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+pythonpath = ["."]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.coverage.run]
+source = ["flexport"]
+omit = ["*/migrations/*", "*/locale/*"]

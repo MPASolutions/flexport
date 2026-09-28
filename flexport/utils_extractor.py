@@ -1,16 +1,20 @@
+import datetime
 import functools
 import io
 import os
 import tempfile
+import urllib.parse
 from collections import Counter
 from decimal import Decimal
 
 import weasyprint
+from django.conf import settings
 from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.template.loader import render_to_string
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
+from weasyprint import default_url_fetcher
 
 
 def _deduplicate_headers(columns: list[str]) -> list[str]:
@@ -46,10 +50,33 @@ def _deduplicate_headers(columns: list[str]) -> list[str]:
 
 # ################################# BASE PDF FUNCTIONS ##################################
 
+# weasyprint's default fetcher accepts http, https, ftp, file and data with no
+# restriction. A PDF template that puts a domain-controlled value in an <img src>,
+# <link href> or CSS url() would make the server fetch it, reaching internal hosts
+# (SSRF) or the local filesystem (LFI via file://). https and data cover every
+# legitimate use of a template (a remote logo, an inlined image) without either risk.
+DEFAULT_PDF_ALLOWED_PROTOCOLS = frozenset({"https", "data"})
+
+
+def _allowed_url_fetcher(url):
+    """
+    Fetch what a document template asks for, and only over the schemes allowed.
+
+    Written as the plain callable weasyprint has taken as ``url_fetcher`` for
+    years, and not with the URLFetcher class: that class arrived in weasyprint 69
+    and importing it breaks the whole package on 66, which is the version in the
+    environments this ships to.
+    """
+    allowed = frozenset(getattr(settings, "FLEXPORT_PDF_ALLOWED_PROTOCOLS", DEFAULT_PDF_ALLOWED_PROTOCOLS))
+    scheme = urllib.parse.urlparse(url).scheme.lower()
+    if scheme not in allowed:
+        raise ValueError("flexport: the %s scheme is not allowed while building a pdf" % (scheme or "empty"))
+    return default_url_fetcher(url)
+
 
 def html_to_pdf(html, filename=None, download=True):
     response = HttpResponse(content_type="application/pdf")
-    weasyprint.HTML(string=html).write_pdf(response)
+    weasyprint.HTML(string=html, url_fetcher=_allowed_url_fetcher).write_pdf(response)
     if filename is not None:
         if download is True:
             response["Content-Disposition"] = "attachment; filename=%s.pdf" % (filename)
@@ -71,6 +98,70 @@ def adapt_value(value):
         return value
     else:
         return float(value)
+
+
+def _neutralize_formula(value):
+    """
+    Defuse formula/DDE injection in xlsx cells (OWASP CSV/Formula Injection).
+
+    xlsxwriter writes a real OOXML formula, executed by Excel or LibreOffice on
+    open, for a string starting with "=" (gated by its own "strings_to_formulas"
+    option) or with "{=" and ending with "}" (an array formula, written
+    unconditionally, ignoring that option). Prefixing either with an apostrophe
+    keeps the content but forces xlsxwriter to store it as a plain string.
+    """
+    if not isinstance(value, str):
+        return value
+    if value.startswith("=") or (value.startswith("{=") and value.endswith("}")):
+        return "'" + value
+    return value
+
+
+def column_kind(values) -> str:
+    """
+    The kind of a column, read off the first value that says something.
+
+    The kind comes from the data and not from the Django field, so it holds for
+    properties and for the columns a dictionary generates as well. The order of
+    the checks matters: bool is a subclass of int, and datetime one of date.
+    """
+    for value in values:
+        if value is None or value == "":
+            continue
+        if isinstance(value, float) and value != value:  # the empty cells pandas leaves behind
+            continue
+        if isinstance(value, bool):
+            return "boolean"
+        if isinstance(value, datetime.datetime):
+            return "datetime"
+        if isinstance(value, datetime.date):
+            return "date"
+        if isinstance(value, datetime.time):
+            return "time"
+        if isinstance(value, int):
+            return "integer"
+        if isinstance(value, (float, Decimal)):
+            return "decimal"
+        if isinstance(value, str):
+            return "text"
+        return ""
+    return ""
+
+
+def read_attribute(instance, name: str):
+    """
+    The value of one configured attribute, and nothing else.
+
+    ``rgetattr`` walks a dotted chain, which is what the configuration needs for
+    the internal calls but not for a column: a column names one attribute of one
+    model. Left unchecked, a path like ``_meta.app_config.models_module.settings
+    .SECRET_KEY`` reads the secret key of the project and writes it into a cell.
+    Nothing legitimate uses either a dot or a leading underscore here, so both
+    are refused and the column comes out empty.
+    """
+    if not name or "." in name or name.startswith("_"):
+        return None
+    return rgetattr(instance, name)
 
 
 def rgetattr(instance=None, field=""):
@@ -107,14 +198,33 @@ def build_nested_structure(base_model_origin, paths):
             if part not in current_level["children"]:
                 current_level["children"][part] = {"fields": [], "children": {}, "model": base_model}
             if len(__path) == j + 1:  # if at the end of the path
-                if path["field"] not in [None, "", ""]:
+                every_field = path["field"] in [None, ""]
+                if not every_field:
                     fields_name = [path["field"]]
                 else:
-                    fields_name = [_field.attname for _field in base_model._meta.fields]
+                    excluded = {
+                        name.strip() for name in (path.get("all_fields_exclude") or "").split(",") if name.strip()
+                    }
+                    fields_name = [
+                        _field.attname
+                        for _field in base_model._meta.fields
+                        if _field.attname not in excluded and _field.name not in excluded
+                    ]
                 for field_name in fields_name:
                     _obj = base_model()
+                    # <name>_styles is the twin of <name>_keys: it names, per key,
+                    # the style of the column that key produces. Without it the
+                    # whole family shares the style configured on the row, which
+                    # is wrong as soon as the keys hold different kinds of value.
+                    styles_by_key = getattr(_obj, field_name + "_styles", None)
+                    if not isinstance(styles_by_key, dict):
+                        styles_by_key = {}
                     if getattr(_obj, field_name + "_keys", None) is not None:
                         header = getattr(_obj, field_name + "_keys")
+                    elif every_field:
+                        # one header per column, taken from the field itself: a single
+                        # configured header repeated would come out as "NAME A", "NAME B"
+                        header = None
                     else:
                         header = path["field_header"]
                     current_level["children"][part]["fields"].append(
@@ -124,7 +234,7 @@ def build_nested_structure(base_model_origin, paths):
                             "header": header,
                             "style_column_id": path["style_column_id"],
                             "style_field_id": path["style_field_id"],
-                            "style_model_id": path["style_model_id"],
+                            "styles_by_key": styles_by_key,
                         }
                     )
             current_level = current_level["children"][part]
@@ -168,7 +278,7 @@ def _get_instances(instance, part):
         attr = getattr(instance, part)
     else:
         attr = getattr(instance, part)
-    try:  # seguo FK INVERSE
+    try:  # following the reverse foreign keys
         _instances = attr.all()
     except Exception:  # follow direct FK
         try:
@@ -185,7 +295,7 @@ def get_fields(instance, structure):
         if instance is None:
             _value = None
         else:
-            _value = rgetattr(instance, field["name"])
+            _value = read_attribute(instance, field["name"])
         if field["header"] not in ["", None]:
             header = field["header"]
         else:
@@ -203,7 +313,7 @@ def get_fields(instance, structure):
                     "header": header,
                     "style_column_id": field["style_column_id"],
                     "style_field_id": field["style_field_id"],
-                    "style_model_id": field["style_model_id"],
+                    "styles_by_key": field.get("styles_by_key") or {},
                 }
             }
         )
@@ -239,6 +349,7 @@ def add_field(output, _field):
     val = field["value"]
     if type(val) is functools.partial:
         val = val()
+    styles_by_key = field.get("styles_by_key") or {}
 
     if (type(field["header"]) is not type([])) and (type(val) not in [type({}), type([])]):
         output = add_right(output, [[field]])
@@ -259,7 +370,7 @@ def add_field(output, _field):
                             "header": header,
                             "style_column_id": field["style_column_id"],
                             "style_field_id": field["style_field_id"],
-                            "style_model_id": field["style_model_id"],
+                            "style_column_name": None,
                         }
                     ]
                 )
@@ -281,19 +392,19 @@ def add_field(output, _field):
                             "header": capfirst(key.replace("_", " ").strip()),
                             "style_column_id": field["style_column_id"],
                             "style_field_id": field["style_field_id"],
-                            "style_model_id": field["style_model_id"],
+                            "style_column_name": styles_by_key.get(key),
                         }
                     )
                 _rows.append(_row)
             output = add_right(output, _rows)
 
-    elif (type(val) is type({})) or (type(field["header"]) is type([])):  # *** prima era or
+    elif (type(val) is type({})) or (type(field["header"]) is type([])):  # it used to be an or here
         if field["header"] in ["", None]:
             keys = list(val.keys())
         else:
             if field["header"] is not None and type(field["header"]) is type([]):
                 keys = field["header"]
-            else:  # se hanno messo un testo lo bypasso
+            else:  # a text written in there is left alone
                 keys = list(val.keys())
 
         for key in keys:
@@ -307,7 +418,7 @@ def add_field(output, _field):
                             "header": capfirst(key.replace("_", " ").strip()),
                             "style_column_id": field["style_column_id"],
                             "style_field_id": field["style_field_id"],
-                            "style_model_id": field["style_model_id"],
+                            "style_column_name": styles_by_key.get(key),
                         }
                     ]
                 ],
@@ -334,6 +445,105 @@ def get_flat_fields(data, output=None):
     return output
 
 
+def _load_named_styles(workbook, names, formats: dict, widths: dict, properties: dict, debug: bool = False) -> dict:
+    """
+    Add the styles a model named through <name>_styles to the workbook.
+
+    Which styles those are is only known after the records have been read, so
+    they cannot join the ones loaded up front. A name nobody knows is skipped in
+    silence: a model naming a style this project never installed must not stop
+    the export.
+    """
+    from flexport.models import StyleExport
+
+    wanted = {name for name in names if name}
+    if not wanted:
+        return {}
+
+    by_name = {}
+    for style in StyleExport.objects.filter(name__in=wanted).order_by("id"):
+        by_name[style.name] = style.id
+        if style.id in formats:
+            continue
+        try:
+            formats[style.id] = workbook.add_format(style.to_xlsxwriter(debug=debug))
+            properties[style.id] = style.to_xlsxwriter(debug=debug)
+        except Exception as error:  # a broken style must not sink the whole export
+            if debug:
+                print("flexport: style %s ignored (%s)" % (style.pk, error))
+            formats[style.id] = workbook.add_format({})
+            properties[style.id] = {}
+        widths[style.id] = style.column_width
+
+    if debug:
+        missing = sorted(wanted - set(by_name))
+        if missing:
+            print("flexport: styles named but not installed: %s" % ", ".join(missing))
+    return by_name
+
+
+def _load_default_styles(workbook, formats: dict, widths: dict, properties: dict, debug: bool = False) -> dict:
+    """
+    Add the styles that stand for a kind of column, and say which is which.
+
+    They are the last step of the cascade, so they are wanted whatever the
+    export configures. There are at most as many as there are kinds.
+    """
+    from flexport.models import StyleExport
+
+    chosen = {}
+    for style in StyleExport.objects.exclude(default_for="").order_by("id"):
+        chosen[style.default_for] = style.id
+        if style.id in formats:
+            continue
+        try:
+            formats[style.id] = workbook.add_format(style.to_xlsxwriter(debug=debug))
+            properties[style.id] = style.to_xlsxwriter(debug=debug)
+        except Exception as error:  # a broken style must not sink the whole export
+            if debug:
+                print("flexport: style %s ignored (%s)" % (style.pk, error))
+            formats[style.id] = workbook.add_format({})
+            properties[style.id] = {}
+        widths[style.id] = style.column_width
+    if debug and chosen:
+        print("flexport: default styles %s" % chosen)
+    return chosen
+
+
+def _restyle_dates(worksheet, column, position: int, workbook, properties: dict, cache: dict) -> None:
+    """
+    Write the date cells of a column again, with the style on them.
+
+    pandas hands every date to the writer with a number format of its own, and a
+    format written on the cell beats the one set_column carries for the column.
+    The cells are therefore written a second time with a format that merges the
+    style and a date number format, so a styled column looks the same whatever
+    it holds.
+
+    The style keeps its own number format when it has one: whoever wrote it was
+    talking about these very cells.
+    """
+
+    values = list(column)
+    if not any(isinstance(value, (datetime.date, datetime.datetime)) for value in values):
+        return
+
+    with_time = any(
+        isinstance(value, datetime.datetime) and (value.hour or value.minute or value.second) for value in values
+    )
+    default_format = "yyyy-mm-dd hh:mm:ss" if with_time else "yyyy-mm-dd"
+    merged = dict(properties)
+    merged.setdefault("num_format", default_format)
+
+    key = (id(properties), default_format)
+    if key not in cache:
+        cache[key] = workbook.add_format(merged)
+
+    for offset, value in enumerate(values, start=1):
+        if isinstance(value, (datetime.date, datetime.datetime)):
+            worksheet.write_datetime(offset, position, value, cache[key])
+
+
 # ################################# MAIN FUNCTION ##################################
 
 
@@ -345,8 +555,11 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
     import pandas as pd
 
     base_model = export.model.model_class()
-    if not qs:  # without qs, limit to 300 instances
-        qs = base_model.objects.all()[:300]
+    if qs is None:  # without a queryset, read a bounded slice of the table
+        limit = getattr(settings, "FLEXPORT_DEFAULT_QUERYSET_LIMIT", 300)
+        qs = base_model.objects.all()[:limit]
+        if debug:
+            print("no queryset given, limited to", limit, "records")
 
     # #########################################################
     if type(filepath) is str:  # writes to filesystem with the same name => concurrency
@@ -362,9 +575,19 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
     # ############################ EXCEL HEADER #############################
     if export.file_type in ["xlsx", "xls"]:
         if export.file_type == "xls":
-            # xlwt: Library to create spreadsheet files compatible with MS Excel 97/2000/XP/2003 XLS files,
-            # on ONLY any platform, with Python 2.6, 2.7, 3.3+
-            writer = pd.ExcelWriter(_path, engine="xlwt")  # xlwt is not compatible with Python 3.8+
+            # pandas dropped the xlwt engine in 2.0, so the legacy Excel 97/2003
+            # format has no writer any more. Say so instead of failing on an
+            # opaque "No Excel writer" deep inside pandas.
+            try:
+                writer = pd.ExcelWriter(_path, engine="xlwt")
+            except ValueError as error:
+                raise Exception(
+                    _(
+                        "The legacy xls format is no longer supported by pandas. "
+                        "Switch this export to xlsx. (%(error)s)"
+                    )
+                    % {"error": error}
+                )
         else:  # default xlsx
             # XlsxWriter is a Python module for writing files in the Excel 2007+ XLSX file format.
             writer = pd.ExcelWriter(_path, engine="xlsxwriter")
@@ -373,6 +596,10 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
 
         workbook = writer.book
         STILI = {}
+        STILE_LARGHEZZE = {}
+        # the raw properties are kept as well: a date cell needs a format built
+        # from the style plus a date number format, which add_format cannot merge
+        STILE_PROPRIETA = {}
         # If I put it at the top of the file, it causes problems because urls resolves this url first.
         # Because of dynamic actions before models.
         from flexport.models import StyleExport
@@ -382,81 +609,162 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
             StyleExport.objects.filter(
                 Q(
                     id__in=[
-                        rgetattr(export.style_model, "id"),
                         rgetattr(export.style_column, "id"),
+                        rgetattr(export.style_field, "id"),
                     ]
                 )
-                | Q(id__in=export.fieldexport_set.values_list("style_model__id"))
                 | Q(id__in=export.fieldexport_set.values_list("style_column__id"))
+                | Q(id__in=export.fieldexport_set.values_list("style_field__id"))
             )
             .distinct()
             .order_by("id")
         ):
-            STILI[style.id] = workbook.add_format(style.css)
+            try:
+                STILI[style.id] = workbook.add_format(style.to_xlsxwriter(debug=debug))
+                STILE_PROPRIETA[style.id] = style.to_xlsxwriter(debug=debug)
+            except Exception as error:  # a broken style must not sink the whole export
+                if debug:
+                    print("flexport: style %s ignored (%s)" % (style.pk, error))
+                STILI[style.id] = workbook.add_format({})
+                STILE_PROPRIETA[style.id] = {}
+            STILE_LARGHEZZE[style.id] = style.column_width
     # #########################################################
     # process each sheet
     dfs = []
-    for sheet in export.sheetexport_set.all():
+    sheets = list(export.sheetexport_set.all().order_by("order"))
+    # A workbook cannot hold two sheets under one name: the writer would drop
+    # the first one and nobody would be told. The names are made distinct the
+    # same way the headers are.
+    sheet_names = dict(zip([sheet.pk for sheet in sheets], _deduplicate_headers([s.sheet_name for s in sheets])))
+    for sheet in sheets:
+        sheet_name = sheet_names.get(sheet.pk, sheet.sheet_name)
         # create dict structure of the configuration
         paths = sheet.fieldexport_set.values(
-            "model", "field", "order", "field_header", "style_column_id", "style_field_id", "style_model_id"
+            "model",
+            "field",
+            "order",
+            "field_header",
+            "all_fields_exclude",
+            "style_column_id",
+            "style_field_id",
         ).distinct()
+        if not paths:
+            # a sheet with no column has nothing to build a structure from, and
+            # asking for one used to end in KeyError: 'None'
+            if debug:
+                print("flexport: sheet %s has no column, skipped" % sheet.sheet_name)
+            continue
         structure = build_nested_structure(base_model, paths)["children"]["None"]
         ROWS_OUT = []
-        # elaborate queryset
-        if len(list(qs)) > 0:
-            models_paths = build_django_paths_models(base_model, paths, debug)
+        # A dict property does not have to carry the same keys on every record,
+        # and a record met later can bring a column the first one never had. The
+        # columns are therefore the union of everything seen, and a row that has
+        # nothing to say about a column leaves its cell empty. Reading the
+        # columns off the first record alone used to end in "Length mismatch".
+        descriptors = {}
+        column_order = []
+        # elaborate queryset: iterate once, a plain list of instances is allowed too
+        models_paths = build_django_paths_models(base_model, paths, debug)
+        if debug:
+            print(models_paths)
+        records = qs.prefetch_related(*models_paths) if hasattr(qs, "prefetch_related") else qs
+        for j, instance in enumerate(records):
+            # data creation
+            data = build_nested_data(instance, structure)
             if debug:
-                print(models_paths)
-            for j, instance in enumerate(qs.prefetch_related(*models_paths).only()):
-                if debug:
-                    print(3)
-                # data creation
-                data = build_nested_data(instance, structure)
-                if debug:
-                    print("##1##", data)
-                data_flat = get_flat_fields(data)
-                if debug:
-                    print("##2##", data_flat)
-                for a in data_flat:
-                    ROWS_OUT.append([adapt_value(i["value"]) for i in a])
-                # header creation
-                if j == 0:
-                    num_colonne = len(data_flat)
-                    _raw_headers = [i["header"] for i in data_flat[0]]
-                    _header_columns = _deduplicate_headers(_raw_headers)
-                    if debug and _header_columns != _raw_headers:
-                        _dups = sorted({h for h, c in Counter(_raw_headers).items() if c > 1})
-                        print(
-                            f"## duplicate headers in export.pk={export.pk} "
-                            f"sheet={sheet.sheet_name}: {_dups} ## raw={_raw_headers}"
-                        )
-                    _sorted_indices = sorted(range(len(_raw_headers)), key=lambda i: data_flat[0][i]["order"])
-                    _header_order = [_header_columns[i] for i in _sorted_indices]
+                print("##1##", data)
+            data_flat = get_flat_fields(data)
+            if debug:
+                print("##2##", data_flat)
+            for flat_row in data_flat:
+                raw_headers = [item["header"] for item in flat_row]
+                names = _deduplicate_headers(raw_headers)
+                if debug and j == 0 and names != raw_headers:
+                    _dups = sorted({h for h, c in Counter(raw_headers).items() if c > 1})
+                    print(
+                        f"## duplicate headers in export.pk={export.pk} "
+                        f"sheet={sheet_name}: {_dups} ## raw={raw_headers}"
+                    )
+                row = {}
+                for name, item in zip(names, flat_row):
+                    if name not in descriptors:
+                        descriptors[name] = item
+                        column_order.append(name)
+                    row[name] = adapt_value(item["value"])
+                ROWS_OUT.append(row)
+
+        if column_order:
             # load the data into sheet
-            df = pd.DataFrame(ROWS_OUT)
-            df.columns = _header_columns
-            # column reordering
+            df = pd.DataFrame(ROWS_OUT, columns=column_order)
+            # column reordering: sorted is stable, so columns sharing an order
+            # keep the sequence they were met in
+            _header_order = sorted(column_order, key=lambda name: descriptors[name]["order"])
             df = df[_header_order]
 
             # ############################ EXCEL EXPORT #############################
 
             if export.file_type in ["xlsx", "xls"]:
-                # data export
-                df.to_excel(writer, sheet_name=sheet.sheet_name, index=False)
+                # data export: a cell coming from the database must not turn into a
+                # formula (see _neutralize_formula); a project that writes formulas
+                # into export fields on purpose can opt back in via settings.
+                if not getattr(settings, "FLEXPORT_XLSX_ALLOW_FORMULAS", False):
+                    df = df.map(_neutralize_formula)
+                df.to_excel(writer, sheet_name=sheet_name, index=False)
+                date_formats = {}
+                # the styles named by the <name>_styles convention are only known
+                # once the records have been read, so they join the workbook here
+                named_styles = _load_named_styles(
+                    workbook,
+                    {item.get("style_column_name") for item in descriptors.values()},
+                    STILI,
+                    STILE_LARGHEZZE,
+                    STILE_PROPRIETA,
+                    debug,
+                )
+                # the last step of the cascade: what a column takes when neither
+                # it nor its export says anything about its style
+                default_styles = _load_default_styles(workbook, STILI, STILE_LARGHEZZE, STILE_PROPRIETA, debug)
                 # apply sheet styles
-                worksheet = writer.sheets[sheet.sheet_name]
-                for j, col in enumerate(data_flat[0]):
-                    column_style_id = col["style_column_id"] or rgetattr(export.style_model, "id")
-                    if column_style_id is not None and column_style_id > 0:
-                        worksheet.conditional_format(
-                            1, j, num_colonne + 1, j, {"type": "no_errors", "format": STILI[column_style_id]}
+                worksheet = writer.sheets[sheet_name]
+                # the descriptors are keyed by final header, so a column keeps its
+                # own style whatever position the reordering gave it
+                for position, header in enumerate(df.columns):
+                    col = descriptors.get(header)
+                    if col is None:
+                        continue
+
+                    header_style_id = (
+                        col["style_field_id"] or rgetattr(export.style_field, "id") or default_styles.get("header")
+                    )
+                    column_style_id = (
+                        named_styles.get(col.get("style_column_name"))
+                        or col["style_column_id"]
+                        or rgetattr(export.style_column, "id")
+                        or default_styles.get(column_kind(df[header]))
+                    )
+
+                    width = STILE_LARGHEZZE.get(column_style_id)
+                    if column_style_id or width:
+                        worksheet.set_column(
+                            position, position, width, STILI.get(column_style_id) if column_style_id else None
                         )
-                    model_style_id = col["style_model_id"] or rgetattr(export.style_model, "id")
-                    if model_style_id is not None and model_style_id > 0:
-                        worksheet.conditional_format(
-                            0, j, 0, j, {"type": "no_errors", "format": STILI[model_style_id]}
+                    if header_style_id and header_style_id in STILI:
+                        # rewriting a cell is allowed and the last write wins
+                        worksheet.write(0, position, header, STILI[header_style_id])
+                    if column_style_id:
+                        _restyle_dates(
+                            worksheet,
+                            df[header],
+                            position,
+                            workbook,
+                            STILE_PROPRIETA.get(column_style_id) or {},
+                            date_formats,
                         )
+
+                if export.freeze_header:
+                    worksheet.freeze_panes(1, 0)
+                if export.autofilter and len(df.columns):
+                    worksheet.autofilter(0, 0, len(ROWS_OUT), len(df.columns) - 1)
             # Safety net: dedup has already been applied on _header_columns above.
             # If duplicates somehow survived (e.g. dataframe reshaped downstream),
             # rename them here to keep the file consistent instead of failing.
@@ -521,9 +829,9 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
             lambda x: wkt.loads(x.wkt) if x is not None else wkt.loads(geo_field.geom_type + " EMPTY")
         )
 
-        gdf = gpd.GeoDataFrame(
-            df, geometry=geocol, crs={"init": "epsg:{}".format(base_model._meta.get_field(fgeo).srid)}
-        )
+        # the "+init=epsg:" form is deprecated since PROJ 6 and fails without a
+        # database context: the authority string is the portable spelling
+        gdf = gpd.GeoDataFrame(df, geometry=geocol, crs="EPSG:{}".format(base_model._meta.get_field(fgeo).srid))
 
         # cast datetime, date, time otherwise shapefile error: Invalid field type <class 'datetime.date'>
         # only datetime are datetime64, date and time are always object
@@ -538,6 +846,9 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
             with tempfile.TemporaryDirectory() as tmpdirname:
                 # strip extension (e.g. ".zip") to avoid double extension in internal shapefile names
                 basename = os.path.splitext(internal_zip_filename)[0] if internal_zip_filename else "export"
+                # keep only the last path segment: a configured name must never write
+                # outside the temporary directory through a "../" traversal
+                basename = os.path.basename(basename) or "export"
                 tmpfile = os.path.join(tmpdirname, f"{basename}.shz")
                 gdf.to_file(tmpfile, driver="ESRI Shapefile")
                 if type(filepath) is str:
@@ -563,8 +874,9 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
 
     elif export.file_type == "html":
         # there should be only one sheet here
-        f = open(filepath, "w")
         # INFO: using last df
+        # render before opening the destination file: a missing or broken template
+        # raises here and must not leave a truncated, empty file behind
         html = render_to_string(
             os.path.basename(export.template.template.name),
             {
@@ -572,8 +884,8 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
                 "ROWS_RESTORED": df,
             },
         )
-        f.write(html)
-        f.close()
+        with open(filepath, "w") as f:
+            f.write(html)
 
     elif export.file_type == "pdf":  # there should be only one sheet here
         html = render_to_string(
@@ -586,4 +898,4 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
 
         return html_to_pdf(html, filename=filepath, download=True)
     else:
-        raise Exception(_("No filetype found for saving"))
+        raise Exception(_("Unknown file type, nothing was saved"))
