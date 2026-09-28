@@ -1,0 +1,5 @@
+{% load i18n %}<div class="flexport-model-picker" data-flexport-search-url="{{ widget.search_url }}" data-flexport-saved="{{ widget.saved }}">
+  <select name="{{ widget.name }}" class="flexport-model-select" aria-label="{% translate 'Reference model' %}"{% include "django/forms/widgets/attrs.html" %}>
+    {% if widget.selected %}<option value="{{ widget.selected }}" selected>{{ widget.current }}</option>{% endif %}
+  </select>
+</div>

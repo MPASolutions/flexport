@@ -3,354 +3,853 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2022-03-02 13:44+0050\n"
-"Last-Translator:   <>\n"
+"POT-Creation-Date: 2026-08-27 07:51+0000\n"
+"PO-Revision-Date: 2026-08-18 12:00+0100\n"
+"Last-Translator: <>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Translated-Using: django-rosetta 0.9.8\n"
 
-#: admin.py:55 admin.py:139
-msgid "Details"
-msgstr "Detalles"
+#: admin.py:126 admin.py:130 admin.py:474 admin.py:485 dwadmin.py:401
+#: dwadmin.py:403 templates/flexport/dwadmin/export_update.js:16
+msgid "Preview"
+msgstr "Vista previa"
 
-#: admin.py:57
+#: admin.py:145
 msgid "Font"
 msgstr "Fuente"
 
-#: admin.py:74
+#: admin.py:148
+msgid "Fill"
+msgstr "Relleno"
+
+#: admin.py:150
 msgid "Align"
 msgstr "Alinear"
 
-#: admin.py:88
+#: admin.py:153
+msgid "Format"
+msgstr "Formato"
+
+#: admin.py:155 dwadmin_forms.py:396
 msgid "Borders"
 msgstr "Bordes"
 
-#: admin.py:101 models.py:476
-msgid "Pattern"
-msgstr "Modelo"
+#: admin.py:166 dwadmin_forms.py:397
+msgid "Advanced"
+msgstr "Avanzado"
 
-#: admin.py:151
+#: admin.py:232
+msgid "Details"
+msgstr "Detalles"
+
+#: admin.py:244
 msgid "Related tables"
 msgstr "Tablas relacionadas"
 
-#: admin.py:162
+#: admin.py:256
 msgid "Enabling"
 msgstr "Habilitando"
 
-#: admin.py:171
-msgid "Default styles"
-msgstr "Estilos predeterminados"
+#: admin.py:266
+msgid "Styles of this export"
+msgstr "Estilos de esta exportación"
 
-#: admin.py:184 admin.py:188 models.py:180 models.py:199
-msgid "Export"
-msgstr "Exportar"
+#: admin.py:354
+msgid "The chosen model is not in the code any more."
+msgstr "El modelo elegido ya no está en el código."
+
+#: admin.py:361 dwadmin.py:307
+#, python-format
+msgid ""
+"%(count)d column no longer resolves on the new model: fix it or remove it."
+msgid_plural ""
+"%(count)d columns no longer resolve on the new model: fix them or remove "
+"them."
+msgstr[0] ""
+"%(count)d columna ya no se resuelve en el nuevo modelo: corrígela o quítala."
+msgstr[1] ""
+"%(count)d columnas ya no se resuelven en el nuevo modelo: corrígelas o "
+"quítalas."
+
+#: admin.py:381 dwadmin.py:319
+#, python-format
+msgid ""
+"%(count)d column sits deeper than the new search depth: it is still "
+"exported, but the picker will not find it any more."
+msgid_plural ""
+"%(count)d columns sit deeper than the new search depth: they are still "
+"exported, but the picker will not find them any more."
+msgstr[0] ""
+"%(count)d columna está más profunda que la nueva búsqueda: se sigue "
+"exportando, pero el selector ya no la encontrará."
+msgstr[1] ""
+"%(count)d columnas están más profundas que la nueva búsqueda: se siguen "
+"exportando, pero el selector ya no las encontrará."
+
+#: admin.py:392 dwadmin.py:154
+msgid "Duplicate the chosen exports"
+msgstr "Duplicar las exportaciones elegidas"
+
+#: admin.py:397 dwadmin.py:162
+#, python-format
+msgid "%(count)d export duplicated."
+msgid_plural "%(count)d exports duplicated."
+msgstr[0] "%(count)d exportación duplicada."
+msgstr[1] "%(count)d exportaciones duplicadas."
+
+#: admin.py:402 dwadmin.py:172
+msgid "Download the configuration"
+msgstr "Descargar la configuración"
+
+#: admin.py:468 templates/admin/flexport/export/import_configuration.html:8
+#: templates/flexport/dwadmin/import_configuration.js:14
+msgid "Import a configuration"
+msgstr "Importar una configuración"
 
 #: apps.py:11
 msgid "FLEXPORT_PDF_TEMPLATES_PATH is not set in your settings.py"
-msgstr "FLEXPORT_PDF_TEMPLATES_PATH no está configurado en su configuración.py"
+msgstr ""
+"FLEXPORT_PDF_TEMPLATES_PATH no está configurado en su configuración.py"
 
-#: forms.py:35
+#: config_io.py:100
+msgid "The file does not carry a configuration."
+msgstr "El archivo no contiene ninguna configuración."
+
+#: config_io.py:130
+msgid "The file is not a valid document."
+msgstr "El archivo no es un documento válido."
+
+#: config_io.py:153
+#, python-format
+msgid "Missing required field: %(name)s"
+msgstr "Falta el campo obligatorio: %(name)s"
+
+#: config_io.py:156
+#, python-format
+msgid "%(name)s must be a number."
+msgstr "%(name)s debe ser un número."
+
+#: config_io.py:159
+#, python-format
+msgid "%(name)s is too long: %(length)d characters, %(max)d allowed."
+msgstr ""
+"%(name)s es demasiado largo: %(length)d caracteres, %(max)d permitidos."
+
+#: config_io.py:201
+msgid "Unknown document format."
+msgstr "Formato de documento desconocido."
+
+#: config_io.py:210
+msgid "The document does not say which model this export reads."
+msgstr "El documento no indica qué modelo lee esta exportación."
+
+#: config_io.py:215
+#, python-format
+msgid "The model %(model)s does not exist here."
+msgstr "El modelo %(model)s no existe aquí."
+
+#: config_io.py:229
+#, python-format
+msgid "Style not found, it will be left empty: %(name)s"
+msgstr "Estilo no encontrado. Quedará vacío: %(name)s"
+
+#: config_io.py:234
+#, python-format
+msgid "Group not found, it will be left out: %(name)s"
+msgstr "Grupo no encontrado. Quedará excluido: %(name)s"
+
+#: config_io.py:238
+#, python-format
+msgid "Template not found, it will be left empty: %(name)s"
+msgstr "Plantilla no encontrada. Quedará vacía: %(name)s"
+
+#: config_io.py:284
+#, python-format
+msgid ""
+"%(count)d exports are named %(name)s on this model: the oldest one was "
+"replaced, the other %(rest)d were left untouched."
+msgstr ""
+"%(count)d exportaciones se llaman %(name)s en este modelo: la más antigua "
+"fue reemplazada, las otras %(rest)d quedaron sin cambios."
+
+#: dwadmin.py:190
+msgid "Install the styles that ship with flexport"
+msgstr "Instalar los estilos incluidos con flexport"
+
+#: dwadmin.py:244 models.py:40
+msgid "Name"
+msgstr "Nombre"
+
+#: dwadmin.py:256 models.py:591
+msgid "Colour"
+msgstr "Color"
+
+#: dwadmin.py:269 models.py:584
+msgid "Number format"
+msgstr "Formato numérico"
+
+#: dwadmin.py:300 preview.py:57
+msgid "The model this export reads is not in the code any more."
+msgstr "El modelo que lee esta exportación ya no está en el código."
+
+#: dwadmin.py:362 models.py:75
+msgid "Action name"
+msgstr "Nombre de la acción"
+
+#: dwadmin.py:375 models.py:83
+msgid "File type"
+msgstr "Tipo de archivo"
+
+#: dwadmin.py:387 models.py:102
+msgid "Active"
+msgstr "Activo"
+
+#: dwadmin.py:505 templates/flexport/dwadmin/import_configuration.js:96
+msgid "Choose a file first."
+msgstr "Elige primero un archivo."
+
+#: dwadmin_forms.py:57 forms.py:38
+msgid "Change the model anyway"
+msgstr "Cambiar el modelo de todos modos"
+
+#: dwadmin_forms.py:59 forms.py:40
+msgid ""
+"The columns already configured are kept, and the ones that no longer resolve"
+" are reported."
+msgstr ""
+"Las columnas ya configuradas se mantienen, y se avisa de las que ya no se "
+"resuelven."
+
+#: dwadmin_forms.py:92 forms.py:101
+msgid ""
+"The library this format needs is missing here: the export cannot be "
+"produced."
+msgstr ""
+"La biblioteca que este formato necesita no está aquí: la exportación no se "
+"puede producir."
+
+#: dwadmin_forms.py:97 forms.py:66
 msgid ""
 "You must set the template when you choose one of HTML or PDF export types"
 msgstr ""
 "Debe configurar la plantilla cuando elija uno de los tipos de exportación "
 "HTML o PDF"
 
-#: forms.py:53
-#, fuzzy
-#| msgid "Some characters are invalids. Ex.[]:\\?/* "
-msgid "Some characters are invalids. Ex.[]:\\?/*"
-msgstr "Algunos caracteres no son validos. Ex.[]:\\?/*"
+#: dwadmin_forms.py:146
+msgid "Show every setting"
+msgstr "Mostrar todos los ajustes"
 
-#: models.py:37
-msgid "Template description"
-msgstr "Descripción de la plantilla"
+#: dwadmin_forms.py:178 forms.py:159
+msgid ""
+"Sheet names are at most 31 characters long and cannot contain [ ] : \\ ? / *"
+" or quotes."
+msgstr ""
+"Los nombres de hoja tienen como máximo 31 caracteres y no pueden contener [ "
+"] : \\ ? / * ni comillas."
 
-#: models.py:38
-msgid "Name"
-msgstr "Nombre"
+#: dwadmin_forms.py:194 forms.py:169
+msgid "At least one sheet is required."
+msgstr "Se necesita al menos una hoja."
 
-#: models.py:42
+#: dwadmin_forms.py:305
+msgid "does not resolve"
+msgstr "no se resuelve"
+
+#: dwadmin_forms.py:322
+msgid "search a field"
+msgstr "buscar un campo"
+
+#: models.py:39
+msgid "Template file"
+msgstr "Archivo de plantilla"
+
+#: models.py:44
 msgid "Export template"
-msgstr "Exportar plantilla"
+msgstr "Plantilla de exportación"
 
-#: models.py:43
-msgid "Esport templates"
-msgstr "Exportar plantillas"
+#: models.py:45
+msgid "Export templates"
+msgstr "Plantillas de exportación"
 
-#: models.py:72
+#: models.py:74
 msgid "Export description"
-msgstr "Exportar descripción"
+msgstr "Descripción de la exportación"
 
-#: models.py:73
-msgid "Action name"
-msgstr "Nombre de la acción"
-
-#: models.py:75
+#: models.py:77
 msgid "File name"
 msgstr "Nombre del archivo"
 
-#: models.py:78
-msgid "It's possibile set model info. Example:"
-msgstr "Es posible configurar información del modelo. Ejemplo:"
+#: models.py:80
+msgid "Model information can be used here. Example:"
+msgstr "Aquí se puede usar la información del modelo. Ejemplo:"
 
-#: models.py:81
-msgid "File type"
-msgstr "Tipo de archivo"
-
-#: models.py:84
+#: models.py:86
 msgid "Template"
 msgstr "Plantilla"
 
-#: models.py:87
+#: models.py:89
 msgid "To set only if you want to export in PDF or HTML"
 msgstr "Para configurar solo si desea exportar en PDF o HTML"
 
-#: models.py:90
+#: models.py:92
 msgid "Reference application"
-msgstr "Solicitud de referencia"
+msgstr "Aplicación de referencia"
 
-#: models.py:93
+#: models.py:95 templates/flexport/widgets/model_picker.html:2
 msgid "Reference model"
 msgstr "Modelo de referencia"
 
-#: models.py:94
+#: models.py:96
 msgid "Main model for data export"
 msgstr "Modelo principal para exportar datos"
 
-#: models.py:97
-msgid "Search depth between models"
-msgstr "Búsqueda en profundidad entre modelos"
+#: models.py:100
+msgid "Search depth across related models"
+msgstr "Profundidad de búsqueda entre modelos relacionados"
 
-#: models.py:99
+#: models.py:103
+msgid "Freeze the header row"
+msgstr "Inmovilizar la fila de encabezado"
+
+#: models.py:103 models.py:104
+msgid "Excel only."
+msgstr "Solo Excel."
+
+#: models.py:104
+msgid "Add the automatic filter"
+msgstr "Añadir el filtro automático"
+
+#: models.py:105
 msgid "Enabled groups for this export"
 msgstr "Grupos habilitados para esta exportación"
 
-#: models.py:101
+#: models.py:107
 msgid "Exclude models"
 msgstr "Excluir modelos"
 
-#: models.py:106 models.py:206
-msgid "Model header style"
-msgstr "Estilo de encabezado del modelo"
+#: models.py:115 models.py:314
+msgid "Model header style (no longer used)"
+msgstr "Estilo de encabezado de modelo (ya no se usa)"
 
-#: models.py:110 models.py:119 models.py:128
-msgid "Main style, you can overload it in each cell"
-msgstr "Estilo principal, puedes sobrecargarlo en cada celda"
+#: models.py:124 models.py:323
+msgid "Header style"
+msgstr "Estilo del encabezado"
 
-#: models.py:115 models.py:214
-msgid "Field header style"
-msgstr "Estilo de encabezado de campo"
+#: models.py:128
+msgid "Style of the header row. Each column can override it."
+msgstr "Estilo de la fila de encabezado. Cada columna puede sustituirlo."
 
-#: models.py:124 models.py:222
-msgid "Column header style"
-msgstr "Estilo de encabezado de columna"
+#: models.py:133 models.py:331
+msgid "Cell style"
+msgstr "Estilo de las celdas"
 
-#: models.py:134
+#: models.py:137
+msgid "Style of the data cells, and their width. Each column can override it."
+msgstr ""
+"Estilo de las celdas de datos y su anchura. Cada columna puede sustituirlo."
+
+#: models.py:143
 msgid "Export model"
-msgstr "Exportar modelo"
+msgstr "Modelo de exportación"
 
-#: models.py:135
+#: models.py:144
 msgid "Export models"
-msgstr "Exportar modelos"
+msgstr "Modelos de exportación"
 
-#: models.py:179
+#: models.py:280
 msgid "Sheet order"
 msgstr "Orden de la hoja"
 
-#: models.py:181
+#: models.py:281 models.py:300
+msgid "Export"
+msgstr "Exportar"
+
+#: models.py:282
 msgid "Sheet name"
 msgstr "Nombre de la hoja"
 
-#: models.py:185
+#: models.py:286
 msgid "Export sheet"
-msgstr "Exportar hoja"
+msgstr "Hoja de exportación"
 
-#: models.py:186
+#: models.py:287
 msgid "Export sheets"
-msgstr "Exportar hojas"
+msgstr "Hojas de exportación"
 
-#: models.py:198
+#: models.py:299
 msgid "Column order"
 msgstr "Orden de la columna"
 
-#: models.py:200
+#: models.py:301
 msgid "Sheet"
 msgstr "Hoja "
 
-#: models.py:201
-msgid "Model"
-msgstr "Modelo"
+#: models.py:302
+msgid "Path"
+msgstr "Ruta"
 
-#: models.py:202
+#: models.py:303 templates/flexport/widgets/field_path.html:5
 msgid "Field"
 msgstr "Campo"
 
-#: models.py:203
+#: models.py:304
 msgid "Field header"
 msgstr "Encabezado de campo"
 
-#: models.py:231
+#: models.py:306
+msgid "Fields to leave out"
+msgstr "Campos a excluir"
+
+#: models.py:309
+msgid "Only used when no field is chosen: comma separated names to leave out."
+msgstr ""
+"Solo se usa cuando no se elige ningún campo: nombres a excluir separados por"
+" comas."
+
+#: models.py:340
 msgid "Export field"
-msgstr "Exportar campo"
+msgstr "Campo de exportación"
 
-#: models.py:232
+#: models.py:341
 msgid "Export fields"
-msgstr "Exportar campos"
+msgstr "Campos de exportación"
 
-#: models.py:435
-msgid "Style title"
-msgstr "Estilo del título"
+#: models.py:547
+msgid "Nothing: this style is only used where it is chosen"
+msgstr "Nada: este estilo solo se usa donde se elige"
 
-#: models.py:439
-msgid "Font weight"
-msgstr "Peso de la fuente"
+#: models.py:548
+msgid "Every header"
+msgstr "Todas las cabeceras"
 
-#: models.py:440
-msgid "Chars group"
-msgstr "Grupo de carácteres"
+#: models.py:549
+msgid "Every text column"
+msgstr "Todas las columnas de texto"
 
-#: models.py:441
-msgid "Colour"
-msgstr "Color"
+#: models.py:550
+msgid "Every whole number column"
+msgstr "Todas las columnas de números enteros"
 
-#: models.py:442
+#: models.py:551
+msgid "Every decimal number column"
+msgstr "Todas las columnas de números decimales"
+
+#: models.py:552
+msgid "Every yes/no column"
+msgstr "Todas las columnas sí/no"
+
+#: models.py:553
+msgid "Every date column"
+msgstr "Todas las columnas de fechas"
+
+#: models.py:554
+msgid "Every date and time column"
+msgstr "Todas las columnas de fecha y hora"
+
+#: models.py:555
+msgid "Every time column"
+msgstr "Todas las columnas de hora"
+
+#: models.py:558
+msgid "Style name"
+msgstr "Nombre del estilo"
+
+#: models.py:560
+msgid "Used by default for"
+msgstr "Usado de forma predeterminada para"
+
+#: models.py:566
+msgid ""
+"Fills the gaps: a column with no style of its own and no style on its export"
+" takes this one. One style at most per entry, the previous one gives it up."
+msgstr ""
+"Rellena los huecos: una columna sin estilo propio y sin estilo en su "
+"exportación toma este. Como máximo un estilo por entrada, el anterior lo "
+"cede."
+
+#: models.py:571
+msgid "Code"
+msgstr "Código"
+
+#: models.py:575
+msgid ""
+"Identifier of a style shipped with the package, empty for a style of your "
+"own."
+msgstr ""
+"Identificador de un estilo incluido en el paquete. Vacío para un estilo "
+"propio."
+
+#: models.py:577
+msgid "Shipped with the package"
+msgstr "Incluido en el paquete"
+
+#: models.py:579
+msgid "Extra properties"
+msgstr "Propiedades adicionales"
+
+#: models.py:582
+msgid ""
+"Advanced: xlsxwriter properties as a JSON object, merged over everything "
+"else."
+msgstr ""
+"Avanzado: propiedades de xlsxwriter como objeto JSON, aplicadas sobre todo "
+"lo demás."
+
+#: models.py:585
+msgid "Font size"
+msgstr "Tamaño de fuente"
+
+#: models.py:586
+msgid "Column width"
+msgstr "Anchura de columna"
+
+#: models.py:589
+msgid "Bold"
+msgstr "Negrita"
+
+#: models.py:590
+msgid "Character set"
+msgstr "Juego de caracteres"
+
+#: models.py:592
 msgid "Font name"
 msgstr "Nombre de la fuente"
 
-#: models.py:443
-msgid "Italics"
+#: models.py:593
+msgid "Italic"
 msgstr "Cursiva"
 
-#: models.py:444
-msgid "Profile"
+#: models.py:594
+msgid "Outline"
 msgstr "Contorno"
 
-#: models.py:445
+#: models.py:595
 msgid "Shadow"
 msgstr "Sombreado"
 
-#: models.py:446
+#: models.py:596
 msgid "Underline"
 msgstr "Subrayado"
 
-#: models.py:450
+#: models.py:600
 msgid "Direction"
 msgstr "Dirección"
 
-#: models.py:452
+#: models.py:602
 msgid "Horizontal align"
 msgstr "Alineación horizontal"
 
-#: models.py:453
+#: models.py:603
 msgid "Indent"
 msgstr "Sangría"
 
-#: models.py:454
+#: models.py:604
 msgid "Rotation"
 msgstr "Rotar"
 
-#: models.py:455
-msgid "Shrink and fit"
-msgstr "Reducir y ajustar"
+#: models.py:605
+msgid "Shrink to fit"
+msgstr "Reducir para ajustar"
 
-#: models.py:456
+#: models.py:606
 msgid "Vertical align"
 msgstr "Alineación vertical"
 
-#: models.py:457
-msgid "Wrap"
-msgstr "Envolver"
+#: models.py:607
+msgid "Wrap text"
+msgstr "Ajustar el texto"
 
-#: models.py:460
+#: models.py:610
 msgid "Left"
 msgstr "Izquierda"
 
-#: models.py:461
+#: models.py:611
 msgid "Right"
 msgstr "Derecha"
 
-#: models.py:462
+#: models.py:612
 msgid "Top"
 msgstr "Arriba"
 
-#: models.py:463
+#: models.py:613
 msgid "Bottom"
 msgstr "Abajo"
 
-#: models.py:464
+#: models.py:614
 msgid "Diagonal"
 msgstr "Diagonal"
 
-#: models.py:465
+#: models.py:615
 msgid "Left colour"
 msgstr "Color Izquierda"
 
-#: models.py:466
+#: models.py:616
 msgid "Right colour"
 msgstr "Color derecha"
 
-#: models.py:467
+#: models.py:617
 msgid "Top colour"
 msgstr "Color arriba"
 
-#: models.py:468
+#: models.py:618
 msgid "Bottom colour"
 msgstr "Color abajo"
 
-#: models.py:469
+#: models.py:619
 msgid "Diagonal colour"
 msgstr "Color diagonal"
 
-#: models.py:470
+#: models.py:620
 msgid "Enable diagonal 1"
 msgstr "Habilitar diagonal 1"
 
-#: models.py:471
+#: models.py:621
 msgid "Enable diagonal 2"
 msgstr "Habilitar diagonal 2"
 
-#: models.py:474
+#: models.py:624
 msgid "Background colour"
 msgstr "Color de fondo"
 
-#: models.py:475
+#: models.py:625
 msgid "Foreground colour"
 msgstr "Color de primer plano"
 
-#: models.py:480
+#: models.py:626
+msgid "Pattern"
+msgstr "Modelo"
+
+#: models.py:630
 msgid "Export cell style"
-msgstr "Exportar estilo de celda"
+msgstr "Estilo de celda"
 
-#: models.py:481
+#: models.py:631
 msgid "Export cell styles"
-msgstr "Exportar estilos de celda"
+msgstr "Estilos de celda"
 
-#: utils_extractor.py:358
+#: preview.py:51 preview.py:62
+msgid "The export produced no rows."
+msgstr "La exportación no ha generado filas."
+
+#: preview.py:59
+msgid "Nothing to show: this export has no columns configured yet."
+msgstr ""
+"Nada que mostrar: esta exportación aún no tiene columnas configuradas."
+
+#: preview.py:61
+msgid "Nothing to show: the table this export reads has no records yet."
+msgstr ""
+"Nada que mostrar: la tabla que lee esta exportación aún no tiene registros."
+
+#: styles.py:119
+msgid "None"
+msgstr "Ninguno"
+
+#: styles.py:120
+msgid "Integer"
+msgstr "Entero"
+
+#: styles.py:121
+msgid "Integer with thousands separator"
+msgstr "Entero con separador de miles"
+
+#: styles.py:122
+msgid "Two decimals"
+msgstr "Dos decimales"
+
+#: styles.py:123
+msgid "Four decimals"
+msgstr "Cuatro decimales"
+
+#: styles.py:124
+msgid "Percentage"
+msgstr "Porcentaje"
+
+#: styles.py:125
+msgid "Euro"
+msgstr "Euro"
+
+#: styles.py:126
+msgid "Date"
+msgstr "Fecha"
+
+#: styles.py:127
+msgid "Date and time"
+msgstr "Fecha y hora"
+
+#: styles.py:128
+msgid "Time"
+msgstr "Hora"
+
+#: styles.py:129
+msgid "Text"
+msgstr "Texto"
+
+#: templates/admin/flexport/export/import_configuration.html:6
+msgid "Home"
+msgstr "Inicio"
+
+#: templates/admin/flexport/export/import_configuration.html:16
+msgid "Configuration file"
+msgstr "Archivo de configuración"
+
+#: templates/admin/flexport/export/import_configuration.html:18
+msgid ""
+"The document produced by the download action or by flexport_export_config."
+msgstr ""
+"El documento producido por la acción de descarga o por "
+"flexport_export_config."
+
+#: templates/admin/flexport/export/import_configuration.html:21
+#: templates/flexport/dwadmin/import_configuration.js:43
+msgid "Reuse the export with the same name instead of adding one"
+msgstr "Reutilizar la exportación con el mismo nombre en vez de añadir una"
+
+#: templates/admin/flexport/export/import_configuration.html:27
+msgid "What would happen"
+msgstr "Qué pasaría"
+
+#: templates/admin/flexport/export/import_configuration.html:30
+#, python-format
+msgid "%(sheets)s sheets and %(fields)s columns."
+msgstr "%(sheets)s hojas y %(fields)s columnas."
+
+#: templates/admin/flexport/export/import_configuration.html:35
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: templates/admin/flexport/export/import_configuration.html:36
+#: templates/flexport/dwadmin/import_configuration.js:49
+msgid "Try without writing"
+msgstr "Probar sin escribir"
+
+#: templates/admin/flexport/export/import_configuration.html:37
+#: templates/flexport/dwadmin/import_configuration.js:55
+msgid "Import"
+msgstr "Importar"
+
+#: templates/flexport/dwadmin/import_configuration.js:18
+msgid "Back to the list"
+msgstr "Volver a la lista"
+
+#: templates/flexport/dwadmin/import_configuration.js:36
+msgid "Choose the document"
+msgstr "Elegir el documento"
+
+#: templates/flexport/dwadmin/import_configuration.js:119
+msgid "The document could not be read."
+msgstr "No se ha podido leer el documento."
+
+#: templates/flexport/dwadmin/import_configuration.js:120
+#: templates/flexport/dwadmin/import_configuration.js:138
+msgid "Refused"
+msgstr "Rechazado"
+
+#: templates/flexport/dwadmin/import_configuration.js:141
+msgid "Warnings"
+msgstr "Avisos"
+
+#: templates/flexport/dwadmin/import_configuration.js:143
+msgid "Sheets"
+msgstr "Hojas"
+
+#: templates/flexport/dwadmin/import_configuration.js:144
+msgid "Columns"
+msgstr "Columnas"
+
+#: templates/flexport/widgets/colour.html:4
+msgid "Pick a colour"
+msgstr "Elegir un color"
+
+#: utils.py:84
+msgid "Choose the sheet this column belongs to."
+msgstr "Elige la hoja a la que pertenece esta columna."
+
+#: utils.py:122
+#, python-format
+msgid ""
+"This export has %(count)d columns, and each of them is a path that starts "
+"from the model. Tick the box below to change it anyway."
+msgstr ""
+"Esta exportación tiene %(count)d columnas, y cada una es una ruta que parte "
+"del modelo. Marca la casilla de abajo para cambiarlo de todos modos."
+
+#: utils.py:151
+msgid ""
+"A column that exports every field takes its headings from the model: leave "
+"this empty."
+msgstr ""
+"Una columna que exporta todos los campos toma sus encabezados del modelo: "
+"deja esto vacío."
+
+#: utils.py:286
+#, python-format
+msgid "The file is too large: a configuration is at most %(max)d kB."
+msgstr ""
+"El archivo es demasiado grande: una configuración tiene como máximo %(max)d "
+"kB."
+
+#: utils.py:294
+#, python-format
+msgid "Export %(name)s ready."
+msgstr "Exportación %(name)s lista."
+
+#: utils.py:295
+#, python-format
+msgid "%(count)d export read."
+msgid_plural "%(count)d exports read."
+msgstr[0] "%(count)d exportación leída."
+msgstr[1] "%(count)d exportaciones leídas."
+
+#: utils_extractor.py:556
 #, python-format
 msgid "Cannot delete old temporary file: %(filepath)s"
 msgstr "No se puede eliminar el archivo temporal anterior: %(filepath)s"
 
-#: utils_extractor.py:589
-msgid "No filetype found for saving"
-msgstr "No se encontró ningún tipo de archivo para guardar"
+#: utils_extractor.py:571
+#, python-format
+msgid ""
+"The legacy xls format is no longer supported by pandas. Switch this export "
+"to xlsx. (%(error)s)"
+msgstr ""
+"pandas ya no admite el antiguo formato xls. Cambia esta exportación a xlsx. "
+"(%(error)s)"
 
-#: views.py:61 views.py:91
+#: utils_extractor.py:886
+msgid "Unknown file type, nothing was saved"
+msgstr "Tipo de archivo desconocido. No se guardó nada"
+
+#: utils_search.py:233 utils_search.py:367
+msgid "every field"
+msgstr "todos los campos"
+
+#: utils_search.py:350 utils_search.py:413
+#, python-format
+msgid "unknown relation: %(name)s"
+msgstr "relación desconocida: %(name)s"
+
+#: utils_search.py:395
+#, python-format
+msgid "unknown attribute: %(name)s"
+msgstr "atributo desconocido: %(name)s"
+
+#: views.py:114 views.py:144 views.py:173 views.py:204
 msgid "Model not found"
 msgstr "Modelo no encontrado"
 
-#: views.py:79
+#: views.py:132
 msgid "Attribute not found"
 msgstr "Atributo no encontrado"
 
-#~ msgid " FLEXPORT_TEMP_PATH is not set in your settings.py"
-#~ msgstr "FLEXPORT_TEMP_PATH no está configurado en su configuración.py"
+#: views.py:210
+msgid "Malformed request"
+msgstr "Petición mal formada"

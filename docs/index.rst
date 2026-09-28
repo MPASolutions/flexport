@@ -1,9 +1,11 @@
-==========================
+======================
 Flexport documentation
-==========================
+======================
 
-Package info
-============
+.. toctree::
+   :maxdepth: 2
+
+   readme
    class-reference
    authors
    changelog

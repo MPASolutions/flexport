@@ -1,11 +1,13 @@
 from django.conf import settings
 from django.contrib.auth.models import Group
 from django.contrib.contenttypes.models import ContentType
+from django.db import transaction
 from django.template import Context, Template
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 
 from flexport.fields import ColorLiteField
+from flexport.styles import NUM_FORMATS, style_to_css, style_to_properties
 from flexport.utils_extractor import extractor
 
 try:
@@ -34,13 +36,13 @@ class ExportTemplate(Model):
     Model for manage PDF templates
     """
 
-    template = models.FileField(_("Template description"), upload_to=settings.FLEXPORT_PDF_TEMPLATES_PATH)
+    template = models.FileField(_("Template file"), upload_to=settings.FLEXPORT_PDF_TEMPLATES_PATH)
     name = models.CharField(_("Name"), max_length=50)
 
     class Meta:
         db_table = "flexport_templates"
         verbose_name = _("Export template")
-        verbose_name_plural = _("Esport templates")
+        verbose_name_plural = _("Export templates")
 
     def __str__(self):
         return self.name
@@ -75,7 +77,7 @@ class Export(Model):
         _("File name"),
         max_length=50,
         help_text=format_lazy(
-            "{} {}", _("It's possibile set model info. Example:"), '"{ { NOME } }_ { % now "Y-m-d_H-i" % }"'
+            "{} {}", _("Model information can be used here. Example:"), '"{{ NOME }}_{% now "Y-m-d_H-i" %}"'
         ),
     )
     file_type = models.CharField(_("File type"), max_length=10, choices=EXPORT_TYPES, default="xlsx")
@@ -94,38 +96,45 @@ class Export(Model):
         help_text=_("Main model for data export"),
         on_delete=models.CASCADE,
     )
-    depth = models.IntegerField(_("Search depth between models"), choices=[(i, i) for i in range(1, 11)], default=3)
-    active = models.BooleanField("Active", default=True, blank=True)
+    depth = models.IntegerField(
+        _("Search depth across related models"), choices=[(i, i) for i in range(1, 11)], default=3
+    )
+    active = models.BooleanField(_("Active"), default=True, blank=True)
+    freeze_header = models.BooleanField(_("Freeze the header row"), default=False, help_text=_("Excel only."))
+    autofilter = models.BooleanField(_("Add the automatic filter"), default=False, help_text=_("Excel only."))
     groups = models.ManyToManyField(Group, verbose_name=_("Enabled groups for this export"), blank=True)
     exclude_models = models.ManyToManyField(
         ContentType, verbose_name=_("Exclude models"), blank=True, related_name="exclude_models"
     )
 
+    # Deprecated: it always wrote the header, exactly like style_field, and the
+    # data migration moved its value there. Kept so the column survives a
+    # rollback, never shown and never read.
     style_model = models.ForeignKey(
         "StyleExport",
-        verbose_name=_("Model header style"),
+        verbose_name=_("Model header style (no longer used)"),
         blank=True,
         null=True,
         related_name="style_model_main",
-        help_text=_("Main style, you can overload it in each cell"),
+        editable=False,
         on_delete=models.CASCADE,
     )
     style_field = models.ForeignKey(
         "StyleExport",
-        verbose_name=_("Field header style"),
+        verbose_name=_("Header style"),
         blank=True,
         null=True,
         related_name="style_field_main",
-        help_text=_("Main style, you can overload it in each cell"),
+        help_text=_("Style of the header row. Each column can override it."),
         on_delete=models.CASCADE,
     )
     style_column = models.ForeignKey(
         "StyleExport",
-        verbose_name=_("Column header style"),
+        verbose_name=_("Cell style"),
         blank=True,
         null=True,
         related_name="style_column_main",
-        help_text=_("Main style, you can overload it in each cell"),
+        help_text=_("Style of the data cells, and their width. Each column can override it."),
         on_delete=models.CASCADE,
     )
 
@@ -140,9 +149,55 @@ class Export(Model):
     def extractor(self, filepath=None, qs=None, internal_zip_filename=None, debug=False):
         return extractor(self, filepath=filepath, qs=qs, internal_zip_filename=internal_zip_filename, debug=debug)
 
+    # what the short way of reading the change form leaves out
+    ADVANCED_FIELDS = ("file_type", "description", "depth", "active")
+
+    @property
+    def has_advanced_settings(self) -> bool:
+        """
+        True when something the short way hides is not at its default.
+
+        The page opens on the long way in that case: hiding a chosen format or a
+        list of groups behind a switch would make the export look like something
+        it is not.
+        """
+        if self.pk is None:
+            return False
+        for name in self.ADVANCED_FIELDS:
+            default = self._meta.get_field(name).get_default()
+            value = getattr(self, name)
+            if (value or "") != (default or ""):
+                return True
+        if self.style_field_id or self.style_column_id or self.template_id:
+            return True
+        return self.exclude_models.exists() or self.groups.exists()
+
+    def filename_context(self) -> dict:
+        """
+        What the file name is allowed to read: the fields of this export, and only
+        those.
+
+        The name is a template, so whatever the context holds can be walked. Handing
+        over the instance handed over everything reachable from it, and the template
+        language calls what it finds: a name such as
+        ``{{ self.model.model_class.objects.first }}`` used to write a record of the
+        database into the name of a downloaded file. The fields are enough for every
+        name a project actually writes, and a relation is flattened to its text so
+        the walk stops there.
+        """
+        values = {}
+        for field in self._meta.fields:
+            value = getattr(self, field.name, None)
+            values[field.name] = "%s" % value if field.is_relation and value is not None else value
+        # pk is not a field, and a name that carries the number of the export is a
+        # normal thing to write: without this it would quietly render as nothing
+        values["pk"] = self.pk
+        return values
+
     def get_filename(self):
+        values = self.filename_context()
         t = Template(self.file_name)
-        c = Context({"self": self})
+        c = Context({"self": values, **values})
         return t.render(c) + "." + self.file_type
 
     def is_enabled(self, request=None):
@@ -161,6 +216,52 @@ class Export(Model):
             return False
         else:
             return True
+
+    def duplicate(self, action_name: str | None = None):
+        """
+        Clone the export with its sheets and its columns.
+
+        The styles stay shared: they describe an appearance, not a configuration.
+        """
+        from django.db import transaction
+
+        with transaction.atomic():
+            sheets = list(self.sheetexport_set.all().order_by("order"))
+            fields = list(self.fieldexport_set.all().order_by("order"))
+            groups = list(self.groups.all())
+            excluded = list(self.exclude_models.all())
+
+            copy = Export.objects.get(pk=self.pk)
+            copy.pk = None
+            # a name already at the limit does not take a suffix: on PostgreSQL
+            # the insert would fail outright
+            limit = self._meta.get_field("action_name").max_length
+            copy.action_name = (action_name or "%s (copy)" % self.action_name)[:limit]
+            copy.save()
+            copy.groups.set(groups)
+            copy.exclude_models.set(excluded)
+
+            sheet_map = {}
+            for sheet in sheets:
+                original_id = sheet.pk
+                sheet.pk = None
+                sheet.export = copy
+                sheet.save()
+                sheet_map[original_id] = sheet
+
+            new_fields = []
+            for field in fields:
+                sheet = sheet_map.get(field.sheet_id)
+                if sheet is None:
+                    # the column points at a sheet of another export: copying it
+                    # as it is would tie the copy to that one
+                    continue
+                field.pk = None
+                field.export = copy
+                field.sheet = sheet
+                new_fields.append(field)
+            FieldExport.objects.bulk_create(new_fields)
+        return copy
 
     @property
     def sheets_tot(self):
@@ -198,20 +299,28 @@ class FieldExport(Model):
     order = models.PositiveIntegerField(_("Column order"))
     export = models.ForeignKey("Export", verbose_name=_("Export"), on_delete=models.CASCADE)
     sheet = models.ForeignKey("SheetExport", verbose_name=_("Sheet"), on_delete=models.CASCADE)
-    model = models.CharField(_("Model"), max_length=2000)
+    model = models.CharField(_("Path"), max_length=2000)
     field = models.CharField(_("Field"), max_length=2000, blank=True, null=True)
     field_header = models.CharField(_("Field header"), max_length=255, blank=True, null=True)
+    all_fields_exclude = models.TextField(
+        _("Fields to leave out"),
+        blank=True,
+        default="",
+        help_text=_("Only used when no field is chosen: comma separated names to leave out."),
+    )
+    # Deprecated, see the note on Export.style_model.
     style_model = models.ForeignKey(
         "StyleExport",
-        verbose_name=_("Model header style"),
+        verbose_name=_("Model header style (no longer used)"),
         blank=True,
         null=True,
         related_name="style_model",
+        editable=False,
         on_delete=models.CASCADE,
     )
     style_field = models.ForeignKey(
         "StyleExport",
-        verbose_name=_("Field header style"),
+        verbose_name=_("Header style"),
         blank=True,
         null=True,
         related_name="style_field",
@@ -219,7 +328,7 @@ class FieldExport(Model):
     )
     style_column = models.ForeignKey(
         "StyleExport",
-        verbose_name=_("Column header style"),
+        verbose_name=_("Cell style"),
         blank=True,
         null=True,
         related_name="style_column",
@@ -235,12 +344,13 @@ class FieldExport(Model):
     def __str__(self):
         return "%s %s" % (self.model, (self.field or ""))
 
-    def get_style_model(self):
-        if self.style_model:
-            return self.style_model
-        if self.export.style_model:
-            return self.export.style_model
-        return None
+    @property
+    def is_every_field(self) -> bool:
+        """No attribute chosen means every concrete field of the target model."""
+        return not self.field
+
+    def excluded_field_names(self) -> list[str]:
+        return [name.strip() for name in (self.all_fields_exclude or "").split(",") if name.strip()]
 
     def get_style_field(self):
         if self.style_field:
@@ -432,16 +542,56 @@ class StyleExport(Model):
     Model to manage cell styles
     """
 
-    name = models.CharField(_("Style title"), max_length=255)
-    css = models.TextField(verbose_name="CSS")
+    HEADER = "header"
+    DEFAULT_FOR = (
+        ("", _("Nothing: this style is only used where it is chosen")),
+        (HEADER, _("Every header")),
+        ("text", _("Every text column")),
+        ("integer", _("Every whole number column")),
+        ("decimal", _("Every decimal number column")),
+        ("boolean", _("Every yes/no column")),
+        ("date", _("Every date column")),
+        ("datetime", _("Every date and time column")),
+        ("time", _("Every time column")),
+    )
+
+    name = models.CharField(_("Style name"), max_length=255)
+    default_for = models.CharField(
+        _("Used by default for"),
+        max_length=20,
+        blank=True,
+        default="",
+        choices=DEFAULT_FOR,
+        help_text=_(
+            "Fills the gaps: a column with no style of its own and no style on its export takes this one. "
+            "One style at most per entry, the previous one gives it up."
+        ),
+    )
+    code = models.SlugField(
+        _("Code"),
+        max_length=50,
+        blank=True,
+        default="",
+        help_text=_("Identifier of a style shipped with the package, empty for a style of your own."),
+    )
+    is_builtin = models.BooleanField(_("Shipped with the package"), default=False)
+    css = models.TextField(
+        verbose_name=_("Extra properties"),
+        blank=True,
+        default="",
+        help_text=_("Advanced: xlsxwriter properties as a JSON object, merged over everything else."),
+    )
+    num_format = models.CharField(_("Number format"), max_length=64, blank=True, default="", choices=NUM_FORMATS)
+    font_size = models.PositiveSmallIntegerField(_("Font size"), default=11)
+    column_width = models.PositiveSmallIntegerField(_("Column width"), null=True, blank=True)
 
     # FONT
-    bold = models.BooleanField(_("Font weight"), blank=True, default=False)
-    charset = models.CharField(_("Chars group"), max_length=50, choices=CHARSET, default="sys_default")
-    colour = ColorLiteField(_("Colour"), max_length=50, choices=COLOURS, default="000000")
+    bold = models.BooleanField(_("Bold"), blank=True, default=False)
+    charset = models.CharField(_("Character set"), max_length=50, choices=CHARSET, default="sys_default")
+    colour = ColorLiteField(_("Colour"), max_length=50, default="000000")
     font_family = models.CharField(_("Font name"), max_length=50, choices=FONT_FAMILIES, default="Arial")
-    italic = models.BooleanField(_("Italics"), blank=True, default=False)
-    outline = models.BooleanField(_("Profile"), blank=True, default=False)
+    italic = models.BooleanField(_("Italic"), blank=True, default=False)
+    outline = models.BooleanField(_("Outline"), blank=True, default=False)
     shadow = models.BooleanField(_("Shadow"), blank=True, default=False)
     underline = models.CharField(_("Underline"), max_length=50, choices=UNDERLINE, default="none")
 
@@ -452,9 +602,9 @@ class StyleExport(Model):
     horizontal = models.CharField(_("Horizontal align"), max_length=50, choices=HORIZONTAL, default="general")
     indent = models.IntegerField(_("Indent"), choices=[(i, str(i)) for i in range(0, 16)], default=0)
     rotation = models.IntegerField(_("Rotation"), choices=[(i, str(i)) for i in range(-90, 91)], default=0)
-    shrink_to_fit = models.BooleanField(_("Shrink and fit"), blank=True, default=False)
+    shrink_to_fit = models.BooleanField(_("Shrink to fit"), blank=True, default=False)
     vertical = models.CharField(_("Vertical align"), max_length=50, choices=VERTICAL, default="bottom")
-    wrap = models.BooleanField(_("Wrap"), blank=True, default=False)
+    wrap = models.BooleanField(_("Wrap text"), blank=True, default=False)
 
     # BORDERS
     left = models.CharField(_("Left"), max_length=50, choices=BORDER, default="none")
@@ -462,17 +612,17 @@ class StyleExport(Model):
     top = models.CharField(_("Top"), max_length=50, choices=BORDER, default="none")
     bottom = models.CharField(_("Bottom"), max_length=50, choices=BORDER, default="none")
     diag = models.CharField(_("Diagonal"), max_length=50, choices=BORDER, default="none")
-    left_colour = ColorLiteField(_("Left colour"), max_length=50, choices=COLOURS, default="000000")
-    right_colour = ColorLiteField(_("Right colour"), max_length=50, choices=COLOURS, default="000000")
-    top_colour = ColorLiteField(_("Top colour"), max_length=50, choices=COLOURS, default="000000")
-    bottom_colour = ColorLiteField(_("Bottom colour"), max_length=50, choices=COLOURS, default="000000")
-    diag_colour = ColorLiteField(_("Diagonal colour"), max_length=50, choices=COLOURS, default="000000")
+    left_colour = ColorLiteField(_("Left colour"), max_length=50, default="000000")
+    right_colour = ColorLiteField(_("Right colour"), max_length=50, default="000000")
+    top_colour = ColorLiteField(_("Top colour"), max_length=50, default="000000")
+    bottom_colour = ColorLiteField(_("Bottom colour"), max_length=50, default="000000")
+    diag_colour = ColorLiteField(_("Diagonal colour"), max_length=50, default="000000")
     need_diag_1 = models.BooleanField(_("Enable diagonal 1"), blank=True, default=False)
     need_diag_2 = models.BooleanField(_("Enable diagonal 2"), blank=True, default=False)
 
     # PATTERN
-    back_colour = ColorLiteField(_("Background colour"), max_length=50, choices=COLOURS, default="ffffff")
-    fore_colour = ColorLiteField(_("Foreground colour"), max_length=50, choices=COLOURS, default="ffffff")
+    back_colour = ColorLiteField(_("Background colour"), max_length=50, default="ffffff")
+    fore_colour = ColorLiteField(_("Foreground colour"), max_length=50, default="ffffff")
     pattern = models.CharField(_("Pattern"), max_length=50, choices=PATTERN, default="none")
 
     class Meta:
@@ -483,30 +633,36 @@ class StyleExport(Model):
     def __str__(self):
         return self.name
 
+    def save(self, *args, **kwargs):
+        """
+        One style at most stands for each entry, so the previous one gives it up.
+
+        Both writes go in one transaction: on their own, two saves crossing each
+        other leave the entry with no style at all. A save that does not touch
+        the field revokes nothing, or `save(update_fields=["name"])` would take
+        the mark away from everybody.
+        """
+        touched = kwargs.get("update_fields")
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if self.default_for and (touched is None or "default_for" in touched):
+                StyleExport.objects.filter(default_for=self.default_for).exclude(pk=self.pk).update(default_for="")
+
+    @classmethod
+    def defaults_by_kind(cls) -> dict[str, int]:
+        """The style chosen for each kind of column, by its id."""
+        return dict(cls.objects.exclude(default_for="").values_list("default_for", "id"))
+
+    def to_xlsxwriter(self, debug: bool = False) -> dict:
+        """The properties to hand to Workbook.add_format for this style."""
+        return style_to_properties(self, debug=debug)
+
     @property
-    def css_render(self):
-        return {
-            "font_charset": self.charset,
-            "font_color": dict(COLOURS_DECOD)[self.colour],
-            "font_name": self.font_family,
-            "bold": self.bold,
-            "italic": self.italic,
-            "font_outline": self.outline,
-            "font_shadow": self.shadow,
-            "underline": self.underline,
-            "align": self.horizontal,
-            "valign": self.vertical,
-            "indent": self.indent,
-            "rotation": self.rotation,
-            "shrink": self.shrink_to_fit,
-            "left": BORDER_BASE.index(self.left),
-            "right": BORDER_BASE.index(self.right),
-            "top": BORDER_BASE.index(self.top),
-            "bottom": BORDER_BASE.index(self.bottom),
-            "left_color": dict(COLOURS_DECOD)[self.left_colour],
-            "right_color": dict(COLOURS_DECOD)[self.right_colour],
-            "top_color": dict(COLOURS_DECOD)[self.top_colour],
-            "bottom_color": dict(COLOURS_DECOD)[self.bottom_colour],
-            "bg_color": dict(COLOURS_DECOD)[self.back_colour],
-            "fg_color": dict(COLOURS_DECOD)[self.fore_colour],
-        }
+    def css_render(self) -> dict:
+        """Kept for the projects that used it. Prefer to_xlsxwriter."""
+        return self.to_xlsxwriter()
+
+    @property
+    def css_preview(self) -> str:
+        """Inline CSS that mirrors the style, used by the admin preview."""
+        return style_to_css(self)
