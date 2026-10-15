@@ -7,7 +7,6 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-27 07:51+0000\n"
 "PO-Revision-Date: 2026-08-18 12:00+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,8 +16,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: admin.py:126 admin.py:130 admin.py:474 admin.py:485 dwadmin.py:401
-#: dwadmin.py:403 templates/flexport/dwadmin/export_update.js:16
+#: admin.py:126 admin.py:130 admin.py:474 admin.py:485 dwadmin.py:435
+#: dwadmin.py:437 templates/flexport/dwadmin/export_update.js:32
 msgid "Preview"
 msgstr "Previsualització"
 
@@ -38,11 +37,11 @@ msgstr "Alineació"
 msgid "Format"
 msgstr "Format"
 
-#: admin.py:155 dwadmin_forms.py:396
+#: admin.py:155 dwadmin_forms.py:594
 msgid "Borders"
 msgstr "Vores"
 
-#: admin.py:166 dwadmin_forms.py:397
+#: admin.py:166 dwadmin_forms.py:595
 msgid "Advanced"
 msgstr "Avançat"
 
@@ -66,7 +65,7 @@ msgstr "Estils d'aquesta exportació"
 msgid "The chosen model is not in the code any more."
 msgstr "El model triat ja no és al codi."
 
-#: admin.py:361 dwadmin.py:307
+#: admin.py:361 dwadmin.py:320
 #, python-format
 msgid ""
 "%(count)d column no longer resolves on the new model: fix it or remove it."
@@ -76,10 +75,10 @@ msgid_plural ""
 msgstr[0] ""
 "%(count)d columna ja no es resol en el model nou: corregeix-la o elimina-la."
 msgstr[1] ""
-"%(count)d columnes ja no es resolen en el model nou: corregeix-les o "
-"elimina-les."
+"%(count)d columnes ja no es resolen en el model nou: corregeix-les o elimina-"
+"les."
 
-#: admin.py:381 dwadmin.py:319
+#: admin.py:381 dwadmin.py:332
 #, python-format
 msgid ""
 "%(count)d column sits deeper than the new search depth: it is still "
@@ -94,18 +93,18 @@ msgstr[1] ""
 "%(count)d columnes són més profundes que la nova profunditat de cerca: "
 "encara s'exporten, però el selector ja no les trobarà."
 
-#: admin.py:392 dwadmin.py:154
+#: admin.py:392 dwadmin.py:162
 msgid "Duplicate the chosen exports"
 msgstr "Duplica les exportacions triades"
 
-#: admin.py:397 dwadmin.py:162
+#: admin.py:397 dwadmin.py:170
 #, python-format
 msgid "%(count)d export duplicated."
 msgid_plural "%(count)d exports duplicated."
 msgstr[0] "%(count)d exportació duplicada."
 msgstr[1] "%(count)d exportacions duplicades."
 
-#: admin.py:402 dwadmin.py:172
+#: admin.py:402 dwadmin.py:180
 msgid "Download the configuration"
 msgstr "Baixa la configuració"
 
@@ -175,92 +174,127 @@ msgid ""
 "%(count)d exports are named %(name)s on this model: the oldest one was "
 "replaced, the other %(rest)d were left untouched."
 msgstr ""
-"%(count)d exportacions es diuen %(name)s en aquest model: s'ha substituït la"
-" més antiga, i les altres %(rest)d han quedat sense canvis."
+"%(count)d exportacions es diuen %(name)s en aquest model: s'ha substituït la "
+"més antiga, i les altres %(rest)d han quedat sense canvis."
 
-#: dwadmin.py:190
+#: dwadmin.py:198
 msgid "Install the styles that ship with flexport"
 msgstr "Instal·la els estils que s'inclouen amb flexport"
 
-#: dwadmin.py:244 models.py:40
+#: dwadmin.py:252 models.py:40
 msgid "Name"
 msgstr "Nom"
 
-#: dwadmin.py:256 models.py:591
+#: dwadmin.py:264 models.py:591
 msgid "Colour"
 msgstr "Color"
 
-#: dwadmin.py:269 models.py:584
+#: dwadmin.py:277 models.py:584
 msgid "Number format"
 msgstr "Format numèric"
 
-#: dwadmin.py:300 preview.py:57
+#: dwadmin.py:313 preview.py:57
 msgid "The model this export reads is not in the code any more."
 msgstr "El model que llegeix aquesta exportació ja no és al codi."
 
-#: dwadmin.py:362 models.py:75
+#: dwadmin.py:356 utils.py:302
+#, fuzzy, python-format
+#| msgid "Background colour"
+msgid "%(count)d column"
+msgid_plural "%(count)d columns"
+msgstr[0] "Color de fons"
+msgstr[1] "Color de fons"
+
+#: dwadmin.py:396 models.py:75
 msgid "Action name"
 msgstr "Nom de l'acció"
 
-#: dwadmin.py:375 models.py:83
+#: dwadmin.py:409 models.py:83
 msgid "File type"
 msgstr "Tipus de fitxer"
 
-#: dwadmin.py:387 models.py:102
+#: dwadmin.py:421 models.py:102
 msgid "Active"
 msgstr "Actiu"
 
-#: dwadmin.py:505 templates/flexport/dwadmin/import_configuration.js:96
+#: dwadmin.py:539 templates/flexport/dwadmin/import_configuration.js:96
 msgid "Choose a file first."
 msgstr "Tria primer un fitxer."
 
-#: dwadmin_forms.py:57 forms.py:38
+#: dwadmin_forms.py:77 forms.py:38
 msgid "Change the model anyway"
 msgstr "Canvia el model igualment"
 
-#: dwadmin_forms.py:59 forms.py:40
+#: dwadmin_forms.py:79 forms.py:40
 msgid ""
-"The columns already configured are kept, and the ones that no longer resolve"
-" are reported."
+"The columns already configured are kept, and the ones that no longer resolve "
+"are reported."
 msgstr ""
 "Les columnes ja configurades es mantenen, i s'informa de les que ja no es "
 "resolen."
 
-#: dwadmin_forms.py:92 forms.py:101
+#: dwadmin_forms.py:112 forms.py:101
 msgid ""
-"The library this format needs is missing here: the export cannot be "
-"produced."
+"The library this format needs is missing here: the export cannot be produced."
 msgstr ""
 "La biblioteca que aquest format necessita no hi és: l'exportació no es pot "
 "generar."
 
-#: dwadmin_forms.py:97 forms.py:66
+#: dwadmin_forms.py:117 forms.py:66
 msgid ""
 "You must set the template when you choose one of HTML or PDF export types"
 msgstr ""
 "Cal establir la plantilla en triar un dels tipus d'exportació HTML o PDF."
 
-#: dwadmin_forms.py:146
-msgid "Show every setting"
-msgstr "Mostra tots els ajustos"
+#: dwadmin_forms.py:186
+#, fuzzy
+#| msgid "Advanced"
+msgid "Advanced settings"
+msgstr "Avançat"
 
-#: dwadmin_forms.py:178 forms.py:159
-msgid ""
-"Sheet names are at most 31 characters long and cannot contain [ ] : \\ ? / *"
-" or quotes."
+#: dwadmin_forms.py:223
+msgid "Drag to change the order of the sheets"
 msgstr ""
-"Els noms de full tenen com a màxim 31 caràcters i no poden contenir [ ] : \\"
-" ? / * ni cometes."
 
-#: dwadmin_forms.py:194 forms.py:169
+#: dwadmin_forms.py:224
+msgid "Advanced settings of this sheet"
+msgstr ""
+
+#: dwadmin_forms.py:225
+msgid "Remove this sheet"
+msgstr ""
+
+#: dwadmin_forms.py:233 forms.py:159
+msgid ""
+"Sheet names are at most 31 characters long and cannot contain [ ] : \\ ? / * "
+"or quotes."
+msgstr ""
+"Els noms de full tenen com a màxim 31 caràcters i no poden contenir [ ] : "
+"\\ ? / * ni cometes."
+
+#: dwadmin_forms.py:249 forms.py:169
 msgid "At least one sheet is required."
 msgstr "Cal almenys un full."
 
-#: dwadmin_forms.py:305
+#: dwadmin_forms.py:423
+msgid "Drag to change the order of the columns"
+msgstr ""
+
+#: dwadmin_forms.py:424
+msgid "Advanced settings of this column"
+msgstr ""
+
+#: dwadmin_forms.py:425
+#, fuzzy
+#| msgid "Every time column"
+msgid "Remove this column"
+msgstr "Totes les columnes d'hora"
+
+#: dwadmin_forms.py:499
 msgid "does not resolve"
 msgstr "no es resol"
 
-#: dwadmin_forms.py:322
+#: dwadmin_forms.py:516
 msgid "search a field"
 msgstr "cerca un camp"
 
@@ -465,8 +499,8 @@ msgstr "S'usa per defecte per a"
 
 #: models.py:566
 msgid ""
-"Fills the gaps: a column with no style of its own and no style on its export"
-" takes this one. One style at most per entry, the previous one gives it up."
+"Fills the gaps: a column with no style of its own and no style on its export "
+"takes this one. One style at most per entry, the previous one gives it up."
 msgstr ""
 "Omple els buits: una columna sense estil propi i sense estil a la seva "
 "exportació pren aquest. Com a màxim un estil per entrada, l'anterior el "
@@ -495,8 +529,8 @@ msgid ""
 "Advanced: xlsxwriter properties as a JSON object, merged over everything "
 "else."
 msgstr ""
-"Avançat: propietats de xlsxwriter com a objecte JSON, aplicades per sobre de"
-" tota la resta."
+"Avançat: propietats de xlsxwriter com a objecte JSON, aplicades per sobre de "
+"tota la resta."
 
 #: models.py:585
 msgid "Font size"
@@ -773,40 +807,40 @@ msgid ""
 "This export has %(count)d columns, and each of them is a path that starts "
 "from the model. Tick the box below to change it anyway."
 msgstr ""
-"Aquesta exportació té %(count)d columnes, i cadascuna és un camí que comença"
-" al model. Marca la casella de sota per canviar-lo igualment."
+"Aquesta exportació té %(count)d columnes, i cadascuna és un camí que comença "
+"al model. Marca la casella de sota per canviar-lo igualment."
 
 #: utils.py:151
 msgid ""
 "A column that exports every field takes its headings from the model: leave "
 "this empty."
 msgstr ""
-"Una columna que exporta tots els camps agafa les capçaleres del model: "
-"deixa-ho buit."
+"Una columna que exporta tots els camps agafa les capçaleres del model: deixa-"
+"ho buit."
 
-#: utils.py:286
+#: utils.py:313
 #, python-format
 msgid "The file is too large: a configuration is at most %(max)d kB."
 msgstr "El fitxer és massa gran: una configuració té com a màxim %(max)d kB."
 
-#: utils.py:294
+#: utils.py:321
 #, python-format
 msgid "Export %(name)s ready."
 msgstr "Exportació %(name)s llesta."
 
-#: utils.py:295
+#: utils.py:322
 #, python-format
 msgid "%(count)d export read."
 msgid_plural "%(count)d exports read."
 msgstr[0] "%(count)d exportació llegida."
 msgstr[1] "%(count)d exportacions llegides."
 
-#: utils_extractor.py:556
+#: utils_extractor.py:571
 #, python-format
 msgid "Cannot delete old temporary file: %(filepath)s"
 msgstr "No es pot suprimir el fitxer temporal antic: %(filepath)s"
 
-#: utils_extractor.py:571
+#: utils_extractor.py:586
 #, python-format
 msgid ""
 "The legacy xls format is no longer supported by pandas. Switch this export "
@@ -815,7 +849,7 @@ msgstr ""
 "El format antic xls ja no és compatible amb pandas. Canvia aquesta "
 "exportació a xlsx. (%(error)s)"
 
-#: utils_extractor.py:886
+#: utils_extractor.py:901
 msgid "Unknown file type, nothing was saved"
 msgstr "Tipus de fitxer desconegut, no s'ha desat res"
 
@@ -844,3 +878,6 @@ msgstr "Atribut no trobat"
 #: views.py:210
 msgid "Malformed request"
 msgstr "Sol·licitud mal formada"
+
+#~ msgid "Show every setting"
+#~ msgstr "Mostra tots els ajustos"
