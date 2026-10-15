@@ -7,7 +7,6 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-27 07:51+0000\n"
 "PO-Revision-Date: 2026-08-18 12:00+0100\n"
 "Last-Translator: <>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,8 +17,8 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Translated-Using: django-rosetta 0.9.8\n"
 
-#: admin.py:126 admin.py:130 admin.py:474 admin.py:485 dwadmin.py:401
-#: dwadmin.py:403 templates/flexport/dwadmin/export_update.js:16
+#: admin.py:126 admin.py:130 admin.py:474 admin.py:485 dwadmin.py:435
+#: dwadmin.py:437 templates/flexport/dwadmin/export_update.js:32
 msgid "Preview"
 msgstr "Vista previa"
 
@@ -39,11 +38,11 @@ msgstr "Alinear"
 msgid "Format"
 msgstr "Formato"
 
-#: admin.py:155 dwadmin_forms.py:396
+#: admin.py:155 dwadmin_forms.py:594
 msgid "Borders"
 msgstr "Bordes"
 
-#: admin.py:166 dwadmin_forms.py:397
+#: admin.py:166 dwadmin_forms.py:595
 msgid "Advanced"
 msgstr "Avanzado"
 
@@ -67,7 +66,7 @@ msgstr "Estilos de esta exportación"
 msgid "The chosen model is not in the code any more."
 msgstr "El modelo elegido ya no está en el código."
 
-#: admin.py:361 dwadmin.py:307
+#: admin.py:361 dwadmin.py:320
 #, python-format
 msgid ""
 "%(count)d column no longer resolves on the new model: fix it or remove it."
@@ -80,7 +79,7 @@ msgstr[1] ""
 "%(count)d columnas ya no se resuelven en el nuevo modelo: corrígelas o "
 "quítalas."
 
-#: admin.py:381 dwadmin.py:319
+#: admin.py:381 dwadmin.py:332
 #, python-format
 msgid ""
 "%(count)d column sits deeper than the new search depth: it is still "
@@ -95,18 +94,18 @@ msgstr[1] ""
 "%(count)d columnas están más profundas que la nueva búsqueda: se siguen "
 "exportando, pero el selector ya no las encontrará."
 
-#: admin.py:392 dwadmin.py:154
+#: admin.py:392 dwadmin.py:162
 msgid "Duplicate the chosen exports"
 msgstr "Duplicar las exportaciones elegidas"
 
-#: admin.py:397 dwadmin.py:162
+#: admin.py:397 dwadmin.py:170
 #, python-format
 msgid "%(count)d export duplicated."
 msgid_plural "%(count)d exports duplicated."
 msgstr[0] "%(count)d exportación duplicada."
 msgstr[1] "%(count)d exportaciones duplicadas."
 
-#: admin.py:402 dwadmin.py:172
+#: admin.py:402 dwadmin.py:180
 msgid "Download the configuration"
 msgstr "Descargar la configuración"
 
@@ -117,8 +116,7 @@ msgstr "Importar una configuración"
 
 #: apps.py:11
 msgid "FLEXPORT_PDF_TEMPLATES_PATH is not set in your settings.py"
-msgstr ""
-"FLEXPORT_PDF_TEMPLATES_PATH no está configurado en su configuración.py"
+msgstr "FLEXPORT_PDF_TEMPLATES_PATH no está configurado en su configuración.py"
 
 #: config_io.py:100
 msgid "The file does not carry a configuration."
@@ -181,90 +179,125 @@ msgstr ""
 "%(count)d exportaciones se llaman %(name)s en este modelo: la más antigua "
 "fue reemplazada, las otras %(rest)d quedaron sin cambios."
 
-#: dwadmin.py:190
+#: dwadmin.py:198
 msgid "Install the styles that ship with flexport"
 msgstr "Instalar los estilos incluidos con flexport"
 
-#: dwadmin.py:244 models.py:40
+#: dwadmin.py:252 models.py:40
 msgid "Name"
 msgstr "Nombre"
 
-#: dwadmin.py:256 models.py:591
+#: dwadmin.py:264 models.py:591
 msgid "Colour"
 msgstr "Color"
 
-#: dwadmin.py:269 models.py:584
+#: dwadmin.py:277 models.py:584
 msgid "Number format"
 msgstr "Formato numérico"
 
-#: dwadmin.py:300 preview.py:57
+#: dwadmin.py:313 preview.py:57
 msgid "The model this export reads is not in the code any more."
 msgstr "El modelo que lee esta exportación ya no está en el código."
 
-#: dwadmin.py:362 models.py:75
+#: dwadmin.py:356 utils.py:302
+#, fuzzy, python-format
+#| msgid "Background colour"
+msgid "%(count)d column"
+msgid_plural "%(count)d columns"
+msgstr[0] "Color de fondo"
+msgstr[1] "Color de fondo"
+
+#: dwadmin.py:396 models.py:75
 msgid "Action name"
 msgstr "Nombre de la acción"
 
-#: dwadmin.py:375 models.py:83
+#: dwadmin.py:409 models.py:83
 msgid "File type"
 msgstr "Tipo de archivo"
 
-#: dwadmin.py:387 models.py:102
+#: dwadmin.py:421 models.py:102
 msgid "Active"
 msgstr "Activo"
 
-#: dwadmin.py:505 templates/flexport/dwadmin/import_configuration.js:96
+#: dwadmin.py:539 templates/flexport/dwadmin/import_configuration.js:96
 msgid "Choose a file first."
 msgstr "Elige primero un archivo."
 
-#: dwadmin_forms.py:57 forms.py:38
+#: dwadmin_forms.py:77 forms.py:38
 msgid "Change the model anyway"
 msgstr "Cambiar el modelo de todos modos"
 
-#: dwadmin_forms.py:59 forms.py:40
+#: dwadmin_forms.py:79 forms.py:40
 msgid ""
-"The columns already configured are kept, and the ones that no longer resolve"
-" are reported."
+"The columns already configured are kept, and the ones that no longer resolve "
+"are reported."
 msgstr ""
 "Las columnas ya configuradas se mantienen, y se avisa de las que ya no se "
 "resuelven."
 
-#: dwadmin_forms.py:92 forms.py:101
+#: dwadmin_forms.py:112 forms.py:101
 msgid ""
-"The library this format needs is missing here: the export cannot be "
-"produced."
+"The library this format needs is missing here: the export cannot be produced."
 msgstr ""
 "La biblioteca que este formato necesita no está aquí: la exportación no se "
 "puede producir."
 
-#: dwadmin_forms.py:97 forms.py:66
+#: dwadmin_forms.py:117 forms.py:66
 msgid ""
 "You must set the template when you choose one of HTML or PDF export types"
 msgstr ""
 "Debe configurar la plantilla cuando elija uno de los tipos de exportación "
 "HTML o PDF"
 
-#: dwadmin_forms.py:146
-msgid "Show every setting"
-msgstr "Mostrar todos los ajustes"
+#: dwadmin_forms.py:186
+#, fuzzy
+#| msgid "Advanced"
+msgid "Advanced settings"
+msgstr "Avanzado"
 
-#: dwadmin_forms.py:178 forms.py:159
-msgid ""
-"Sheet names are at most 31 characters long and cannot contain [ ] : \\ ? / *"
-" or quotes."
+#: dwadmin_forms.py:223
+msgid "Drag to change the order of the sheets"
 msgstr ""
-"Los nombres de hoja tienen como máximo 31 caracteres y no pueden contener [ "
-"] : \\ ? / * ni comillas."
 
-#: dwadmin_forms.py:194 forms.py:169
+#: dwadmin_forms.py:224
+msgid "Advanced settings of this sheet"
+msgstr ""
+
+#: dwadmin_forms.py:225
+msgid "Remove this sheet"
+msgstr ""
+
+#: dwadmin_forms.py:233 forms.py:159
+msgid ""
+"Sheet names are at most 31 characters long and cannot contain [ ] : \\ ? / * "
+"or quotes."
+msgstr ""
+"Los nombres de hoja tienen como máximo 31 caracteres y no pueden contener "
+"[ ] : \\ ? / * ni comillas."
+
+#: dwadmin_forms.py:249 forms.py:169
 msgid "At least one sheet is required."
 msgstr "Se necesita al menos una hoja."
 
-#: dwadmin_forms.py:305
+#: dwadmin_forms.py:423
+msgid "Drag to change the order of the columns"
+msgstr ""
+
+#: dwadmin_forms.py:424
+msgid "Advanced settings of this column"
+msgstr ""
+
+#: dwadmin_forms.py:425
+#, fuzzy
+#| msgid "Every time column"
+msgid "Remove this column"
+msgstr "Todas las columnas de hora"
+
+#: dwadmin_forms.py:499
 msgid "does not resolve"
 msgstr "no se resuelve"
 
-#: dwadmin_forms.py:322
+#: dwadmin_forms.py:516
 msgid "search a field"
 msgstr "buscar un campo"
 
@@ -412,8 +445,8 @@ msgstr "Campos a excluir"
 #: models.py:309
 msgid "Only used when no field is chosen: comma separated names to leave out."
 msgstr ""
-"Solo se usa cuando no se elige ningún campo: nombres a excluir separados por"
-" comas."
+"Solo se usa cuando no se elige ningún campo: nombres a excluir separados por "
+"comas."
 
 #: models.py:340
 msgid "Export field"
@@ -469,8 +502,8 @@ msgstr "Usado de forma predeterminada para"
 
 #: models.py:566
 msgid ""
-"Fills the gaps: a column with no style of its own and no style on its export"
-" takes this one. One style at most per entry, the previous one gives it up."
+"Fills the gaps: a column with no style of its own and no style on its export "
+"takes this one. One style at most per entry, the previous one gives it up."
 msgstr ""
 "Rellena los huecos: una columna sin estilo propio y sin estilo en su "
 "exportación toma este. Como máximo un estilo por entrada, el anterior lo "
@@ -642,8 +675,7 @@ msgstr "La exportación no ha generado filas."
 
 #: preview.py:59
 msgid "Nothing to show: this export has no columns configured yet."
-msgstr ""
-"Nada que mostrar: esta exportación aún no tiene columnas configuradas."
+msgstr "Nada que mostrar: esta exportación aún no tiene columnas configuradas."
 
 #: preview.py:61
 msgid "Nothing to show: the table this export reads has no records yet."
@@ -791,31 +823,31 @@ msgstr ""
 "Una columna que exporta todos los campos toma sus encabezados del modelo: "
 "deja esto vacío."
 
-#: utils.py:286
+#: utils.py:313
 #, python-format
 msgid "The file is too large: a configuration is at most %(max)d kB."
 msgstr ""
 "El archivo es demasiado grande: una configuración tiene como máximo %(max)d "
 "kB."
 
-#: utils.py:294
+#: utils.py:321
 #, python-format
 msgid "Export %(name)s ready."
 msgstr "Exportación %(name)s lista."
 
-#: utils.py:295
+#: utils.py:322
 #, python-format
 msgid "%(count)d export read."
 msgid_plural "%(count)d exports read."
 msgstr[0] "%(count)d exportación leída."
 msgstr[1] "%(count)d exportaciones leídas."
 
-#: utils_extractor.py:556
+#: utils_extractor.py:571
 #, python-format
 msgid "Cannot delete old temporary file: %(filepath)s"
 msgstr "No se puede eliminar el archivo temporal anterior: %(filepath)s"
 
-#: utils_extractor.py:571
+#: utils_extractor.py:586
 #, python-format
 msgid ""
 "The legacy xls format is no longer supported by pandas. Switch this export "
@@ -824,7 +856,7 @@ msgstr ""
 "pandas ya no admite el antiguo formato xls. Cambia esta exportación a xlsx. "
 "(%(error)s)"
 
-#: utils_extractor.py:886
+#: utils_extractor.py:901
 msgid "Unknown file type, nothing was saved"
 msgstr "Tipo de archivo desconocido. No se guardó nada"
 
@@ -853,3 +885,6 @@ msgstr "Atributo no encontrado"
 #: views.py:210
 msgid "Malformed request"
 msgstr "Petición mal formada"
+
+#~ msgid "Show every setting"
+#~ msgstr "Mostrar todos los ajustes"

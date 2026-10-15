@@ -7,7 +7,6 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-27 07:51+0000\n"
 "PO-Revision-Date: 2026-08-27 12:00+0100\n"
 "Last-Translator: Flexport EL <noreply@mpasol.it>\n"
 "Language-Team: Greek <LL@li.org>\n"
@@ -17,8 +16,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: admin.py:126 admin.py:130 admin.py:474 admin.py:485 dwadmin.py:401
-#: dwadmin.py:403 templates/flexport/dwadmin/export_update.js:16
+#: admin.py:126 admin.py:130 admin.py:474 admin.py:485 dwadmin.py:435
+#: dwadmin.py:437 templates/flexport/dwadmin/export_update.js:32
 msgid "Preview"
 msgstr "Προεπισκόπηση"
 
@@ -38,11 +37,11 @@ msgstr "Στοίχιση"
 msgid "Format"
 msgstr "Μορφή"
 
-#: admin.py:155 dwadmin_forms.py:396
+#: admin.py:155 dwadmin_forms.py:594
 msgid "Borders"
 msgstr "Περιγράμματα"
 
-#: admin.py:166 dwadmin_forms.py:397
+#: admin.py:166 dwadmin_forms.py:595
 msgid "Advanced"
 msgstr "Σύνθετα"
 
@@ -66,7 +65,7 @@ msgstr "Στυλ αυτής της εξαγωγής"
 msgid "The chosen model is not in the code any more."
 msgstr "Το επιλεγμένο μοντέλο δεν υπάρχει πια στον κώδικα."
 
-#: admin.py:361 dwadmin.py:307
+#: admin.py:361 dwadmin.py:320
 #, python-format
 msgid ""
 "%(count)d column no longer resolves on the new model: fix it or remove it."
@@ -80,7 +79,7 @@ msgstr[1] ""
 "%(count)d στήλες δεν επιλύονται πλέον στο νέο μοντέλο: διορθώστε τις ή "
 "αφαιρέστε τις."
 
-#: admin.py:381 dwadmin.py:319
+#: admin.py:381 dwadmin.py:332
 #, python-format
 msgid ""
 "%(count)d column sits deeper than the new search depth: it is still "
@@ -96,18 +95,18 @@ msgstr[1] ""
 "εξακολουθούν να εξάγονται, αλλά το εργαλείο επιλογής δεν θα τις βρίσκει "
 "πλέον."
 
-#: admin.py:392 dwadmin.py:154
+#: admin.py:392 dwadmin.py:162
 msgid "Duplicate the chosen exports"
 msgstr "Αντιγραφή των επιλεγμένων εξαγωγών"
 
-#: admin.py:397 dwadmin.py:162
+#: admin.py:397 dwadmin.py:170
 #, python-format
 msgid "%(count)d export duplicated."
 msgid_plural "%(count)d exports duplicated."
 msgstr[0] "%(count)d εξαγωγή αντιγράφηκε."
 msgstr[1] "%(count)d εξαγωγές αντιγράφηκαν."
 
-#: admin.py:402 dwadmin.py:172
+#: admin.py:402 dwadmin.py:180
 msgid "Download the configuration"
 msgstr "Λήψη της διαμόρφωσης"
 
@@ -181,88 +180,123 @@ msgstr ""
 "%(count)d εξαγωγές ονομάζονται %(name)s σε αυτό το μοντέλο: η παλαιότερη "
 "αντικαταστάθηκε, οι υπόλοιπες %(rest)d παρέμειναν αμετάβλητες."
 
-#: dwadmin.py:190
+#: dwadmin.py:198
 msgid "Install the styles that ship with flexport"
 msgstr "Εγκατάσταση των στυλ που παρέχονται με το flexport"
 
-#: dwadmin.py:244 models.py:40
+#: dwadmin.py:252 models.py:40
 msgid "Name"
 msgstr "Όνομα"
 
-#: dwadmin.py:256 models.py:591
+#: dwadmin.py:264 models.py:591
 msgid "Colour"
 msgstr "Χρώμα"
 
-#: dwadmin.py:269 models.py:584
+#: dwadmin.py:277 models.py:584
 msgid "Number format"
 msgstr "Μορφή αριθμού"
 
-#: dwadmin.py:300 preview.py:57
+#: dwadmin.py:313 preview.py:57
 msgid "The model this export reads is not in the code any more."
 msgstr "Το μοντέλο που διαβάζει αυτή η εξαγωγή δεν υπάρχει πια στον κώδικα."
 
-#: dwadmin.py:362 models.py:75
+#: dwadmin.py:356 utils.py:302
+#, fuzzy, python-format
+#| msgid "Background colour"
+msgid "%(count)d column"
+msgid_plural "%(count)d columns"
+msgstr[0] "Χρώμα φόντου"
+msgstr[1] "Χρώμα φόντου"
+
+#: dwadmin.py:396 models.py:75
 msgid "Action name"
 msgstr "Όνομα ενέργειας"
 
-#: dwadmin.py:375 models.py:83
+#: dwadmin.py:409 models.py:83
 msgid "File type"
 msgstr "Τύπος αρχείου"
 
-#: dwadmin.py:387 models.py:102
+#: dwadmin.py:421 models.py:102
 msgid "Active"
 msgstr "Ενεργό"
 
-#: dwadmin.py:505 templates/flexport/dwadmin/import_configuration.js:96
+#: dwadmin.py:539 templates/flexport/dwadmin/import_configuration.js:96
 msgid "Choose a file first."
 msgstr "Επιλέξτε πρώτα ένα αρχείο."
 
-#: dwadmin_forms.py:57 forms.py:38
+#: dwadmin_forms.py:77 forms.py:38
 msgid "Change the model anyway"
 msgstr "Αλλαγή του μοντέλου ούτως ή άλλως"
 
-#: dwadmin_forms.py:59 forms.py:40
+#: dwadmin_forms.py:79 forms.py:40
 msgid ""
-"The columns already configured are kept, and the ones that no longer resolve"
-" are reported."
+"The columns already configured are kept, and the ones that no longer resolve "
+"are reported."
 msgstr ""
 "Οι ήδη διαμορφωμένες στήλες διατηρούνται, και όσες δεν επιλύονται πλέον "
 "αναφέρονται."
 
-#: dwadmin_forms.py:92 forms.py:101
+#: dwadmin_forms.py:112 forms.py:101
 msgid ""
-"The library this format needs is missing here: the export cannot be "
-"produced."
+"The library this format needs is missing here: the export cannot be produced."
 msgstr ""
 "Η βιβλιοθήκη που απαιτεί αυτή η μορφή λείπει εδώ: η εξαγωγή δεν μπορεί να "
 "παραχθεί."
 
-#: dwadmin_forms.py:97 forms.py:66
+#: dwadmin_forms.py:117 forms.py:66
 msgid ""
 "You must set the template when you choose one of HTML or PDF export types"
 msgstr "Πρέπει να ορίσετε το πρότυπο όταν επιλέγετε τύπο εξαγωγής HTML ή PDF"
 
-#: dwadmin_forms.py:146
-msgid "Show every setting"
-msgstr "Εμφάνιση όλων των ρυθμίσεων"
+#: dwadmin_forms.py:186
+#, fuzzy
+#| msgid "Advanced"
+msgid "Advanced settings"
+msgstr "Σύνθετα"
 
-#: dwadmin_forms.py:178 forms.py:159
+#: dwadmin_forms.py:223
+msgid "Drag to change the order of the sheets"
+msgstr ""
+
+#: dwadmin_forms.py:224
+msgid "Advanced settings of this sheet"
+msgstr ""
+
+#: dwadmin_forms.py:225
+msgid "Remove this sheet"
+msgstr ""
+
+#: dwadmin_forms.py:233 forms.py:159
 msgid ""
-"Sheet names are at most 31 characters long and cannot contain [ ] : \\ ? / *"
-" or quotes."
+"Sheet names are at most 31 characters long and cannot contain [ ] : \\ ? / * "
+"or quotes."
 msgstr ""
 "Τα ονόματα φύλλων έχουν μέγιστο μήκος 31 χαρακτήρων και δεν μπορούν να "
 "περιέχουν [ ] : \\ ? / * ή εισαγωγικά."
 
-#: dwadmin_forms.py:194 forms.py:169
+#: dwadmin_forms.py:249 forms.py:169
 msgid "At least one sheet is required."
 msgstr "Απαιτείται τουλάχιστον ένα φύλλο."
 
-#: dwadmin_forms.py:305
+#: dwadmin_forms.py:423
+msgid "Drag to change the order of the columns"
+msgstr ""
+
+#: dwadmin_forms.py:424
+msgid "Advanced settings of this column"
+msgstr ""
+
+#: dwadmin_forms.py:425
+#, fuzzy
+#| msgid "Every time column"
+msgid "Remove this column"
+msgstr "Κάθε στήλη ώρας"
+
+#: dwadmin_forms.py:499
 msgid "does not resolve"
 msgstr "δεν επιλύεται"
 
-#: dwadmin_forms.py:322
+#: dwadmin_forms.py:516
 msgid "search a field"
 msgstr "αναζήτηση πεδίου"
 
@@ -468,8 +502,8 @@ msgstr "Χρησιμοποιείται προεπιλεγμένα για"
 
 #: models.py:566
 msgid ""
-"Fills the gaps: a column with no style of its own and no style on its export"
-" takes this one. One style at most per entry, the previous one gives it up."
+"Fills the gaps: a column with no style of its own and no style on its export "
+"takes this one. One style at most per entry, the previous one gives it up."
 msgstr ""
 "Καλύπτει τα κενά: μια στήλη χωρίς δικό της στυλ και χωρίς στυλ στην εξαγωγή "
 "της παίρνει αυτό. Το πολύ ένα στυλ ανά καταχώριση, το προηγούμενο το "
@@ -483,8 +517,7 @@ msgstr "Κωδικός"
 msgid ""
 "Identifier of a style shipped with the package, empty for a style of your "
 "own."
-msgstr ""
-"Αναγνωριστικό στυλ που παρέχεται με το πακέτο, κενό για δικό σας στυλ."
+msgstr "Αναγνωριστικό στυλ που παρέχεται με το πακέτο, κενό για δικό σας στυλ."
 
 #: models.py:577
 msgid "Shipped with the package"
@@ -789,33 +822,33 @@ msgid ""
 "A column that exports every field takes its headings from the model: leave "
 "this empty."
 msgstr ""
-"Μια στήλη που εξάγει κάθε πεδίο παίρνει τις επικεφαλίδες της από το μοντέλο:"
-" αφήστε το κενό."
+"Μια στήλη που εξάγει κάθε πεδίο παίρνει τις επικεφαλίδες της από το μοντέλο: "
+"αφήστε το κενό."
 
-#: utils.py:286
+#: utils.py:313
 #, python-format
 msgid "The file is too large: a configuration is at most %(max)d kB."
 msgstr "Το αρχείο είναι πολύ μεγάλο: μια διαμόρφωση έχει το πολύ %(max)d kB."
 
-#: utils.py:294
+#: utils.py:321
 #, python-format
 msgid "Export %(name)s ready."
 msgstr "Η εξαγωγή %(name)s είναι έτοιμη."
 
-#: utils.py:295
+#: utils.py:322
 #, python-format
 msgid "%(count)d export read."
 msgid_plural "%(count)d exports read."
 msgstr[0] "%(count)d εξαγωγή διαβάστηκε."
 msgstr[1] "%(count)d εξαγωγές διαβάστηκαν."
 
-#: utils_extractor.py:556
+#: utils_extractor.py:571
 #, python-format
 msgid "Cannot delete old temporary file: %(filepath)s"
 msgstr ""
 "Δεν είναι δυνατή η διαγραφή του παλιού προσωρινού αρχείου: %(filepath)s"
 
-#: utils_extractor.py:571
+#: utils_extractor.py:586
 #, python-format
 msgid ""
 "The legacy xls format is no longer supported by pandas. Switch this export "
@@ -824,7 +857,7 @@ msgstr ""
 "Η παλιά μορφή xls δεν υποστηρίζεται πλέον από το pandas. Αλλάξτε αυτή την "
 "εξαγωγή σε xlsx. (%(error)s)"
 
-#: utils_extractor.py:886
+#: utils_extractor.py:901
 msgid "Unknown file type, nothing was saved"
 msgstr "Άγνωστος τύπος αρχείου, δεν αποθηκεύτηκε τίποτα"
 
@@ -853,3 +886,6 @@ msgstr "Το χαρακτηριστικό δεν βρέθηκε"
 #: views.py:210
 msgid "Malformed request"
 msgstr "Κακοσχηματισμένο αίτημα"
+
+#~ msgid "Show every setting"
+#~ msgstr "Εμφάνιση όλων των ρυθμίσεων"
