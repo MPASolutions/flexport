@@ -358,8 +358,8 @@ def test_the_results_become_a_bare_list_of_id_and_value():
         {"model": "None", "field": "", "label": "Plot"},
     ]
     assert as_webix_options(results) == [
-        {"id": "None.fornitore::nome", "value": "Supplier"},
-        {"id": "None::", "value": "Plot"},
+        {"id": "None.fornitore::nome", "value": "Supplier", "columns": 1, "kind": ""},
+        {"id": "None::", "value": "Plot", "columns": 1, "kind": ""},
     ]
 
 
@@ -367,20 +367,20 @@ def test_a_result_without_an_identifier_is_left_out():
     results = [{"label": "orphan"}, {"model": "None", "field": "codice", "label": "Plot"}]
     assert as_webix_options(results, id_key="id") == []
     assert as_webix_options([{"id": 7, "label": "Plot"}, {"label": "orphan"}], id_key="id") == [
-        {"id": "7", "value": "Plot"}
+        {"id": "7", "value": "Plot", "columns": 1, "kind": ""}
     ]
 
 
 def test_a_result_without_a_label_falls_back_on_its_identifier():
     assert as_webix_options([{"model": "None.fornitore", "field": "nome"}]) == [
-        {"id": "None.fornitore::nome", "value": "None.fornitore::nome"}
+        {"id": "None.fornitore::nome", "value": "None.fornitore::nome", "columns": 1, "kind": ""}
     ]
 
 
 def test_the_key_that_carries_the_identifier_can_be_another_one():
     """Content types answer with a numeric id, paths answer with the path itself."""
     results = [{"id": 7, "label": "testapp / plot"}]
-    assert as_webix_options(results, id_key="id") == [{"id": "7", "value": "testapp / plot"}]
+    assert as_webix_options(results, id_key="id") == [{"id": "7", "value": "testapp / plot", "columns": 1, "kind": ""}]
 
 
 # ################################### COLUMN PAIRS ##################################

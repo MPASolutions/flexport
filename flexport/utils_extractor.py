@@ -5,6 +5,7 @@ import os
 import tempfile
 import urllib.parse
 from collections import Counter
+from collections.abc import Callable
 from decimal import Decimal
 
 import weasyprint
@@ -14,7 +15,13 @@ from django.http import Http404, HttpResponse
 from django.template.loader import render_to_string
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
-from weasyprint import default_url_fetcher
+
+try:
+    # weasyprint 68 brought the URLFetcher class, 70 removed default_url_fetcher and the plain callables
+    from weasyprint import URLFetcher
+except ImportError:
+    URLFetcher = None
+    from weasyprint import default_url_fetcher
 
 
 def _deduplicate_headers(columns: list[str]) -> list[str]:
@@ -58,25 +65,42 @@ def _deduplicate_headers(columns: list[str]) -> list[str]:
 DEFAULT_PDF_ALLOWED_PROTOCOLS = frozenset({"https", "data"})
 
 
+def _allowed_protocols() -> frozenset[str]:
+    """The schemes a pdf may fetch: FLEXPORT_PDF_ALLOWED_PROTOCOLS or the safe default."""
+    return frozenset(getattr(settings, "FLEXPORT_PDF_ALLOWED_PROTOCOLS", DEFAULT_PDF_ALLOWED_PROTOCOLS))
+
+
 def _allowed_url_fetcher(url):
     """
     Fetch what a document template asks for, and only over the schemes allowed.
 
-    Written as the plain callable weasyprint has taken as ``url_fetcher`` for
-    years, and not with the URLFetcher class: that class arrived in weasyprint 69
-    and importing it breaks the whole package on 66, which is the version in the
-    environments this ships to.
+    The plain callable for weasyprint before 68, which has no URLFetcher class
+    (70 is the version of the Enogis environments).
     """
-    allowed = frozenset(getattr(settings, "FLEXPORT_PDF_ALLOWED_PROTOCOLS", DEFAULT_PDF_ALLOWED_PROTOCOLS))
+    allowed = _allowed_protocols()
     scheme = urllib.parse.urlparse(url).scheme.lower()
     if scheme not in allowed:
         raise ValueError("flexport: the %s scheme is not allowed while building a pdf" % (scheme or "empty"))
     return default_url_fetcher(url)
 
 
+def _pdf_url_fetcher() -> Callable[[str], object]:
+    """
+    The url_fetcher given to weasyprint, limited to the allowed schemes.
+
+    From 70 weasyprint only accepts a URLFetcher. Redirects are not followed, as in
+    the default_url_fetcher of 68 and 69: the URLFetcher keeps a redirect it refused
+    and opens it on the next resource of the document. A new one per document, so
+    the threads of a worker never share one.
+    """
+    if URLFetcher is None:
+        return _allowed_url_fetcher
+    return URLFetcher(allowed_protocols=_allowed_protocols(), allow_redirects=False)
+
+
 def html_to_pdf(html, filename=None, download=True):
     response = HttpResponse(content_type="application/pdf")
-    weasyprint.HTML(string=html, url_fetcher=_allowed_url_fetcher).write_pdf(response)
+    weasyprint.HTML(string=html, url_fetcher=_pdf_url_fetcher()).write_pdf(response)
     if filename is not None:
         if download is True:
             response["Content-Disposition"] = "attachment; filename=%s.pdf" % (filename)
@@ -838,7 +862,7 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
         for dtcol in gdf.infer_objects().select_dtypes(include=["datetime64"]).columns:
             gdf[dtcol] = gdf[dtcol].dt.strftime("%Y-%m-%d %H:%M:%S")
         # so convert all other object cols (minly string, date, time or all None) to str
-        objectcols = gdf.select_dtypes(include="object").columns
+        objectcols = gdf.select_dtypes(include=["object", "string"]).columns
         gdf[objectcols] = gdf[objectcols].astype(str).replace({"None": None})  # or .fillna('').astype(str)
 
         # export to file or zip archive for shapefile (because are multiple files)

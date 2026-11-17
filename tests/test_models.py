@@ -3,7 +3,7 @@
 import pytest
 from tests.testapp.models import Appezzamento
 
-from flexport.models import Export, FieldExport, StyleExport
+from flexport.models import Export, ExportTemplate, FieldExport, StyleExport
 
 pytestmark = pytest.mark.django_db
 
@@ -151,3 +151,19 @@ def test_deleting_an_export_removes_its_fields(make_export, appezzamento):
     export.delete()
     assert not FieldExport.objects.filter(export_id=export_id).exists()
     assert not Export.objects.filter(id=export_id).exists()
+
+
+# ################################### PDF TEMPLATES ###################################
+
+
+def test_a_pdf_template_is_uploaded_under_the_path_of_the_project(settings):
+    """FLEXPORT_PDF_TEMPLATES_PATH is read at upload time, not frozen when the models are imported."""
+    settings.FLEXPORT_PDF_TEMPLATES_PATH = "flexport/templates/"
+    field = ExportTemplate._meta.get_field("template")
+    assert field.generate_filename(ExportTemplate(), "a.html") == "flexport/templates/a.html"
+
+
+def test_the_migrations_match_the_models():
+    from django.core.management import call_command
+
+    call_command("makemigrations", "flexport", check=True, dry_run=True, verbosity=0)

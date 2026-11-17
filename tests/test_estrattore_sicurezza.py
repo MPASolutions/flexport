@@ -222,6 +222,69 @@ def test_weasyprint_allowed_protocols_setting_puo_riaprire_http(settings):
     assert server.hits == ["/ssrf-probe"]
 
 
+class _RedirectHTTPServer(_OneShotHTTPServer):
+    """Come _OneShotHTTPServer, ma risponde con un redirect verso location."""
+
+    def __init__(self, location):
+        self.location = location
+        super().__init__()
+
+    def _make_handler(self):
+        hits = self.hits
+        location = self.location
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                hits.append(self.path)
+                self.send_response(302)
+                self.send_header("Location", location)
+                self.end_headers()
+
+            def log_message(self, format, *args):
+                pass
+
+        return Handler
+
+
+def test_weasyprint_fetcher_rifiuta_i_file_locali():
+    """
+    Il fetcher passato a weasyprint rifiuta file:// con ogni versione di weasyprint,
+    sia la funzione usata fino alla 67 sia l'URLFetcher dalla 68.
+    """
+    from flexport.utils_extractor import _pdf_url_fetcher
+
+    with pytest.raises(ValueError):
+        _pdf_url_fetcher()("file:///etc/hostname")
+
+
+def test_weasyprint_non_segue_i_redirect(settings):
+    """
+    Un indirizzo permesso non puo' rimandare altrove: i redirect non si seguono, come
+    nel fetcher predefinito di weasyprint 68 e 69. L'URLFetcher che li segue lascia la
+    destinazione rifiutata in sospeso e la apre alla richiesta successiva.
+    """
+    from flexport import utils_extractor
+
+    if utils_extractor.URLFetcher is None:
+        pytest.skip("weasyprint precedente alla 68: niente URLFetcher, urllib segue i redirect da solo")
+
+    settings.FLEXPORT_PDF_ALLOWED_PROTOCOLS = {"http"}
+
+    interno = _OneShotHTTPServer()
+    interno.start()
+    server = _RedirectHTTPServer(f"http://127.0.0.1:{interno.port}/interno")
+    server.start()
+    try:
+        html = f'<html><body><img src="http://127.0.0.1:{server.port}/primo"></body></html>'
+        utils_extractor.html_to_pdf(html)
+    finally:
+        server.stop()
+        interno.stop()
+
+    assert server.hits == ["/primo"]
+    assert interno.hits == [], "il redirect non deve raggiungere un altro indirizzo"
+
+
 # ################################### DIFETTO 4: FILE HTML VUOTO SU TEMPLATE MANCANTE ################################
 
 
