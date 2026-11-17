@@ -1,3 +1,5 @@
+import posixpath
+
 from django.conf import settings
 from django.contrib.auth.models import Group
 from django.contrib.contenttypes.models import ContentType
@@ -31,12 +33,20 @@ ContentType.autocomplete_search_fields = staticmethod(autocomplete_search_fields
 
 
 # ###################################### EXPORT #######################################
+def template_upload_to(instance: "ExportTemplate", filename: str) -> str:
+    """
+    Folder of the PDF templates, read from FLEXPORT_PDF_TEMPLATES_PATH at upload time:
+    as a plain string it ended up in the migrations, which then changed with each project setting.
+    """
+    return posixpath.join(settings.FLEXPORT_PDF_TEMPLATES_PATH, filename)
+
+
 class ExportTemplate(Model):
     """
     Model for manage PDF templates
     """
 
-    template = models.FileField(_("Template file"), upload_to=settings.FLEXPORT_PDF_TEMPLATES_PATH)
+    template = models.FileField(_("Template file"), upload_to=template_upload_to)
     name = models.CharField(_("Name"), max_length=50)
 
     class Meta:
