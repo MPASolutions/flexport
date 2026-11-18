@@ -8,20 +8,12 @@ from collections import Counter
 from collections.abc import Callable
 from decimal import Decimal
 
-import weasyprint
 from django.conf import settings
 from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.template.loader import render_to_string
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
-
-try:
-    # weasyprint 68 brought the URLFetcher class, 70 removed default_url_fetcher and the plain callables
-    from weasyprint import URLFetcher
-except ImportError:
-    URLFetcher = None
-    from weasyprint import default_url_fetcher
 
 
 def _deduplicate_headers(columns: list[str]) -> list[str]:
@@ -70,6 +62,21 @@ def _allowed_protocols() -> frozenset[str]:
     return frozenset(getattr(settings, "FLEXPORT_PDF_ALLOWED_PROTOCOLS", DEFAULT_PDF_ALLOWED_PROTOCOLS))
 
 
+@functools.cache
+def _weasyprint_url_fetcher_class() -> type | None:
+    """
+    The URLFetcher class of weasyprint, None before 68 which has no such class.
+
+    weasyprint 68 brought the URLFetcher class, 70 removed default_url_fetcher and the
+    plain callables. Imported on first use: weasyprint is heavy and only the pdf needs it.
+    """
+    try:
+        from weasyprint import URLFetcher
+    except ImportError:
+        return None
+    return URLFetcher
+
+
 def _allowed_url_fetcher(url):
     """
     Fetch what a document template asks for, and only over the schemes allowed.
@@ -77,6 +84,8 @@ def _allowed_url_fetcher(url):
     The plain callable for weasyprint before 68, which has no URLFetcher class
     (70 is the version of the Enogis environments).
     """
+    from weasyprint import default_url_fetcher
+
     allowed = _allowed_protocols()
     scheme = urllib.parse.urlparse(url).scheme.lower()
     if scheme not in allowed:
@@ -93,12 +102,15 @@ def _pdf_url_fetcher() -> Callable[[str], object]:
     and opens it on the next resource of the document. A new one per document, so
     the threads of a worker never share one.
     """
-    if URLFetcher is None:
+    url_fetcher_class = _weasyprint_url_fetcher_class()
+    if url_fetcher_class is None:
         return _allowed_url_fetcher
-    return URLFetcher(allowed_protocols=_allowed_protocols(), allow_redirects=False)
+    return url_fetcher_class(allowed_protocols=_allowed_protocols(), allow_redirects=False)
 
 
 def html_to_pdf(html, filename=None, download=True):
+    import weasyprint
+
     response = HttpResponse(content_type="application/pdf")
     weasyprint.HTML(string=html, url_fetcher=_pdf_url_fetcher()).write_pdf(response)
     if filename is not None:

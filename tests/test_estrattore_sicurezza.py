@@ -265,7 +265,7 @@ def test_weasyprint_non_segue_i_redirect(settings):
     """
     from flexport import utils_extractor
 
-    if utils_extractor.URLFetcher is None:
+    if utils_extractor._weasyprint_url_fetcher_class() is None:
         pytest.skip("weasyprint precedente alla 68: niente URLFetcher, urllib segue i redirect da solo")
 
     settings.FLEXPORT_PDF_ALLOWED_PROTOCOLS = {"http"}

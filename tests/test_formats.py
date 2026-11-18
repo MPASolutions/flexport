@@ -6,6 +6,11 @@ missing, and to keep a saved value on the list even then, so that opening the
 page of a broken export does not clear its configuration.
 """
 
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
 
 from flexport import formats
@@ -115,3 +120,24 @@ def test_the_form_keeps_the_saved_format_and_says_it_cannot_be_produced(monkeypa
     offered = [value for value, label in form.fields["file_type"].choices]
     assert "xls" in offered
     assert form.fields["file_type"].help_text
+
+
+# ###################################### LAZY IMPORTS ######################################
+
+
+def test_importing_the_extractor_does_not_load_weasyprint():
+    """
+    Every process imports the extractor at boot, while only the pdf needs weasyprint.
+
+    A fresh interpreter, because the rest of the suite has already loaded weasyprint.
+    """
+    code = "import sys, django; django.setup(); import flexport.utils_extractor; print('weasyprint' in sys.modules)"
+    result = subprocess.run(
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=Path(__file__).resolve().parent.parent,
+        env={**os.environ, "DJANGO_SETTINGS_MODULE": "tests.settings"},
+    )
+    assert result.stdout.strip().splitlines()[-1] == "False"
