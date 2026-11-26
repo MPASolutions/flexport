@@ -64,6 +64,13 @@ if importlib.util.find_spec("django_filtersmerger") is not None:
         # the webix list template loads its tag library
         INSTALLED_APPS += ["django_filtersmerger"]
 
+# With base installed the flexport models are MpaModel, whose DAL manager checks
+# the permission of cxpr.user even when ExportForm is built at import time. Every
+# project that has django-dal declares its context params: without them cxpr has
+# no user and the check raises AttributeError before a single test is collected.
+if importlib.util.find_spec("django_dal") is not None:
+    CONTEXT_PARAMS = "tests.testapp.context_params.TestContextParams"
+
 MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
