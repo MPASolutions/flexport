@@ -312,8 +312,10 @@ class FieldExport(Model):
     model = models.CharField(_("Path"), max_length=2000)
     field = models.CharField(_("Field"), max_length=2000, blank=True, null=True)
     field_header = models.CharField(_("Field header"), max_length=255, blank=True, null=True)
-    all_fields_exclude = models.TextField(
+    # not a TextField: some databases store it as a LOB and refuse the DISTINCT of the extractor
+    all_fields_exclude = models.CharField(
         _("Fields to leave out"),
+        max_length=2000,
         blank=True,
         default="",
         help_text=_("Only used when no field is chosen: comma separated names to leave out."),
