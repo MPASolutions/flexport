@@ -167,3 +167,12 @@ def test_the_migrations_match_the_models():
     from django.core.management import call_command
 
     call_command("makemigrations", "flexport", check=True, dry_run=True, verbosity=0)
+
+
+# ################################### DISTINCT ###################################
+
+
+def test_the_columns_the_extractor_reads_with_distinct_are_not_lobs():
+    # some databases store a TextField as a LOB and refuse a DISTINCT over it
+    for name in ("model", "field", "field_header", "all_fields_exclude"):
+        assert FieldExport._meta.get_field(name).get_internal_type() == "CharField", name
