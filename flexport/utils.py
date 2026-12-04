@@ -12,6 +12,7 @@ attach the message, how to report it to the user.
 
 from typing import TYPE_CHECKING, Any
 
+from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.utils.translation import gettext as _, ngettext
 
@@ -35,6 +36,10 @@ MAX_SHEET_NAME_LENGTH = 31
 # The formats that render a document out of a template instead of a grid.
 TEMPLATE_FORMATS = ("pdf", "html")
 
+# The settings only a csv reads, asked for where they are read and nowhere else.
+CSV_FORMATS = ("csv",)
+CSV_FIELDS = ("csv_delimiter", "csv_decimal_separator", "csv_bom", "csv_date_format", "csv_datetime_format")
+
 # Columns are numbered with gaps, so one can be slipped between two others.
 ORDER_STEP = 10
 
@@ -51,6 +56,39 @@ def is_valid_sheet_name(name: str) -> bool:
 def template_required_for(file_type: str | None) -> bool:
     """These formats render a template, and without one there is nothing to write."""
     return file_type in TEMPLATE_FORMATS
+
+
+def csv_settings_for(file_type: str | None) -> bool:
+    """Whether the format reads the csv settings: for any other they stay at their defaults."""
+    return file_type in CSV_FORMATS
+
+
+def unknown_permissions(export: "Export") -> list[str]:
+    """
+    The permissions named on the export and on its columns that this project does not have.
+
+    The form only checks the app_label.codename shape. A codename written wrong
+    passes it and then refuses everybody but a superuser, who usually is the one
+    configuring: without a warning the export looks fine to the only person who
+    would notice.
+    """
+    names = {export.permission} | set(export.fieldexport_set.values_list("permission", flat=True))
+    unknown = []
+    for name in sorted(filter(None, names)):
+        app_label, dot, codename = name.partition(".")
+        if not dot or not Permission.objects.filter(content_type__app_label=app_label, codename=codename).exists():
+            unknown.append(name)
+    return unknown
+
+
+def unknown_permissions_message(export: "Export") -> str | None:
+    """The warning about unknown_permissions, None when there is nothing to say."""
+    unknown = unknown_permissions(export)
+    if not unknown:
+        return None
+    return _("These permissions do not exist, so only a superuser holds them: %(names)s") % {
+        "names": ", ".join(unknown)
+    }
 
 
 def next_field_order(export: "Export | None") -> int:

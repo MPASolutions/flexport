@@ -1,19 +1,33 @@
+import csv
 import datetime
 import functools
 import io
+import numbers
 import os
 import tempfile
 import urllib.parse
 from collections import Counter
 from collections.abc import Callable
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from django.conf import settings
+from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.template.loader import render_to_string
+from django.utils import timezone
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
+
+from flexport.utils import csv_settings_for
+
+if TYPE_CHECKING:
+    import pandas
+    from django.contrib.auth.models import AbstractBaseUser, AnonymousUser
+    from django.db.models import QuerySet
+
+    from flexport.models import Export
 
 
 def _deduplicate_headers(columns: list[str]) -> list[str]:
@@ -136,21 +150,91 @@ def adapt_value(value):
         return float(value)
 
 
-def _neutralize_formula(value):
+# A text starting with one of these is read as a formula by a spreadsheet (OWASP
+# CSV Injection): "+", "-" and "@" open one as well as "=", and a leading tab or
+# carriage return hides the character that follows from the check of some programs.
+FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _neutralize_formula(value: object, every_prefix: bool = False) -> object:
     """
-    Defuse formula/DDE injection in xlsx cells (OWASP CSV/Formula Injection).
+    Defuse formula/DDE injection in xlsx and csv cells (OWASP CSV/Formula Injection).
 
     xlsxwriter writes a real OOXML formula, executed by Excel or LibreOffice on
     open, for a string starting with "=" (gated by its own "strings_to_formulas"
     option) or with "{=" and ending with "}" (an array formula, written
-    unconditionally, ignoring that option). Prefixing either with an apostrophe
-    keeps the content but forces xlsxwriter to store it as a plain string.
+    unconditionally, ignoring that option): those two are always prefixed. A csv
+    has no types at all, so there ``every_prefix`` covers every text starting
+    with one of FORMULA_PREFIXES, which is a formula to whoever opens it; an xlsx
+    asks for it with FLEXPORT_XLSX_NEUTRALIZE_ALL_PREFIXES, since a file saved
+    again as csv turns those texts into formulas. Prefixing with an apostrophe
+    keeps the content but makes it a plain string. Numbers are not touched: a
+    negative amount is a value, not a text.
     """
     if not isinstance(value, str):
         return value
-    if value.startswith("=") or (value.startswith("{=") and value.endswith("}")):
+    prefixes = FORMULA_PREFIXES if every_prefix else ("=",)
+    if value.startswith(prefixes) or (value.startswith("{=") and value.endswith("}")):
         return "'" + value
     return value
+
+
+def csv_cell(value: object, export: "Export") -> str:
+    """
+    The text of one csv cell, written the way the export asks.
+
+    Dates and numbers are formatted here and not by pandas: its options only reach
+    the columns it typed itself, while the cells of an export hold python objects.
+    A Decimal is written as it is, without passing through a float. The text is
+    neutralized before the formatting, so a negative number stays a number.
+    """
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "%s" % value
+    if isinstance(value, datetime.datetime):
+        # an aware value is written in the local time of the project, as the people
+        # reading the file count their days: in UTC an evening falls on the next day
+        if timezone.is_aware(value):
+            value = timezone.localtime(value).replace(tzinfo=None)
+        if export.csv_datetime_format:
+            return value.strftime(export.csv_datetime_format)
+        return value.isoformat(sep=" ", timespec="seconds")
+    if isinstance(value, datetime.date):
+        if export.csv_date_format:
+            return value.strftime(export.csv_date_format)
+        return value.isoformat()
+    if isinstance(value, numbers.Integral):  # numpy integers too, which are not int
+        return "%d" % value
+    if isinstance(value, (Decimal, numbers.Real)):
+        # numpy floats too. Written in plain notation: 1e-07 is not a number to a
+        # spreadsheet. The empty cells pandas leaves behind are nan, and an infinite
+        # value has no plain notation at all, so both leave the cell empty.
+        number = value if isinstance(value, Decimal) else Decimal(float.__repr__(float(value)))
+        if not number.is_finite():
+            return ""
+        return format(number, "f").replace(".", export.csv_decimal_separator or ".")
+    return _neutralize_formula("%s" % value, every_prefix=True)
+
+
+def write_csv(df: "pandas.DataFrame", export: "Export", filepath: str | io.BytesIO) -> None:
+    """
+    Write one sheet as csv, with the separators, the encoding and the dates the export asks for.
+
+    The header is neutralized as well: a column named by a dictionary key comes from
+    the data, not from the configuration.
+    """
+    text = io.StringIO()
+    writer = csv.writer(text, delimiter=export.csv_delimiter or ",", lineterminator="\r\n")
+    writer.writerow([_neutralize_formula("%s" % header, every_prefix=True) for header in df.columns])
+    for row in df.itertuples(index=False, name=None):
+        writer.writerow([csv_cell(value, export) for value in row])
+    content = text.getvalue().encode("utf-8-sig" if export.csv_bom else "utf-8")
+    if type(filepath) is str:
+        with open(filepath, "wb") as handle:
+            handle.write(content)
+    else:
+        filepath.write(content)
 
 
 def column_kind(values) -> str:
@@ -583,10 +667,31 @@ def _restyle_dates(worksheet, column, position: int, workbook, properties: dict,
 # ################################# MAIN FUNCTION ##################################
 
 
-def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_filename=None, debug=False):
+def is_column_allowed(permission: str, user: "AbstractBaseUser | AnonymousUser | None") -> bool:
+    """
+    Whether the user gets a column that asks for a permission.
+
+    A column without a permission is for everybody. One with a permission is left
+    out when nobody is named: an extraction run without a user cannot tell who
+    is going to read the file.
+    """
+    if not permission:
+        return True
+    return user is not None and user.has_perm(permission)
+
+
+def extractor(
+    export: "Export",
+    filepath: str | io.BytesIO | None = None,
+    qs: "QuerySet | list | None" = None,
+    internal_zip_filename: str | None = None,
+    debug: bool = False,
+    user: "AbstractBaseUser | AnonymousUser | None" = None,
+) -> io.BytesIO | HttpResponse | None:
     """
     Configurable export function for model instance attributes/properties to various file formats
 
+    The columns with a permission come out only when ``user`` holds it.
     """
     import pandas as pd
 
@@ -667,23 +772,35 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
     # #########################################################
     # process each sheet
     dfs = []
+    as_csv = csv_settings_for(export.file_type)
     sheets = list(export.sheetexport_set.all().order_by("order"))
+    if as_csv:
+        # a csv has room for one sheet: the first one configured, and never another
+        # one in its place when this user may read none of its columns
+        sheets = sheets[:1]
+    # whether a sheet came out empty because of the permissions of its columns
+    refused = False
     # A workbook cannot hold two sheets under one name: the writer would drop
     # the first one and nobody would be told. The names are made distinct the
     # same way the headers are.
     sheet_names = dict(zip([sheet.pk for sheet in sheets], _deduplicate_headers([s.sheet_name for s in sheets])))
     for sheet in sheets:
         sheet_name = sheet_names.get(sheet.pk, sheet.sheet_name)
-        # create dict structure of the configuration
-        paths = sheet.fieldexport_set.values(
-            "model",
-            "field",
-            "order",
-            "field_header",
-            "all_fields_exclude",
-            "style_column_id",
-            "style_field_id",
-        ).distinct()
+        # create dict structure of the configuration, without the columns this user may not read
+        configured = list(
+            sheet.fieldexport_set.values(
+                "model",
+                "field",
+                "order",
+                "field_header",
+                "all_fields_exclude",
+                "style_column_id",
+                "style_field_id",
+                "permission",
+            ).distinct()
+        )
+        paths = [path for path in configured if is_column_allowed(path["permission"], user)]
+        refused = refused or bool(configured and not paths)
         if not paths:
             # a sheet with no column has nothing to build a structure from, and
             # asking for one used to end in KeyError: 'None'
@@ -726,12 +843,15 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
                     if name not in descriptors:
                         descriptors[name] = item
                         column_order.append(name)
-                    row[name] = adapt_value(item["value"])
+                    # a csv is text: the Decimal is written as it is, a float would
+                    # bring its rounding into the file
+                    row[name] = item["value"] if as_csv else adapt_value(item["value"])
                 ROWS_OUT.append(row)
 
         if column_order:
-            # load the data into sheet
-            df = pd.DataFrame(ROWS_OUT, columns=column_order)
+            # load the data into sheet: for a csv the cells stay python objects, or
+            # pandas would turn an integer column with an empty cell into floats
+            df = pd.DataFrame(ROWS_OUT, columns=column_order, dtype=object if as_csv else None)
             # column reordering: sorted is stable, so columns sharing an order
             # keep the sequence they were met in
             _header_order = sorted(column_order, key=lambda name: descriptors[name]["order"])
@@ -744,7 +864,14 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
                 # formula (see _neutralize_formula); a project that writes formulas
                 # into export fields on purpose can opt back in via settings.
                 if not getattr(settings, "FLEXPORT_XLSX_ALLOW_FORMULAS", False):
-                    df = df.map(_neutralize_formula)
+                    every_prefix = getattr(settings, "FLEXPORT_XLSX_NEUTRALIZE_ALL_PREFIXES", False)
+                    df = df.map(_neutralize_formula, every_prefix=every_prefix)
+                    # The header too: a dictionary key or a configured heading such as
+                    # "=1+1" was written as a real formula. The styles below look the
+                    # columns up by their final name, so they follow the rename.
+                    headers = {name: _neutralize_formula(name, every_prefix=every_prefix) for name in df.columns}
+                    df = df.rename(columns=headers)
+                    descriptors = {headers.get(name, name): item for name, item in descriptors.items()}
                 df.to_excel(writer, sheet_name=sheet_name, index=False)
                 date_formats = {}
                 # the styles named by the <name>_styles convention are only known
@@ -813,6 +940,10 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
 
     # ############################ SAVE FILE #############################
     if len(dfs) == 0:
+        # nothing to write because every column asks for a permission this user
+        # lacks is a refusal, not a missing file
+        if refused:
+            raise PermissionDenied
         raise Http404
 
     if filepath is None:
@@ -907,6 +1038,9 @@ def extractor(export, filepath: str | io.BytesIO = None, qs=None, internal_zip_f
 
         if debug:
             print("saved SHP")
+
+    elif as_csv:
+        write_csv(dfs[0], export, filepath)
 
     elif export.file_type == "html":
         # there should be only one sheet here

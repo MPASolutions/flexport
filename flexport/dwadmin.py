@@ -49,6 +49,8 @@ from flexport.dwadmin_forms import (
 from flexport.models import Export, FieldExport, SheetExport, StyleExport
 from flexport.preview import PREVIEW_MAX_ROWS, PREVIEW_ROWS, _positive_int, explain_empty, preview_sheets
 from flexport.utils import (
+    CSV_FIELDS,
+    CSV_FORMATS,
     PAIR_SEPARATOR,
     TEMPLATE_FORMATS,
     can_manage_flexport,
@@ -56,6 +58,7 @@ from flexport.utils import (
     count_broken_columns,
     count_unreachable_columns,
     import_done_message,
+    unknown_permissions_message,
 )
 from flexport.utils_search import KIND_CONCRETE
 
@@ -87,7 +90,7 @@ class FieldExportInline(WebixTabularInlineFormSet):
     model = FieldExport
     form_class = FieldExportWebixForm
     sortable_field = "order"
-    panel_fields = ["all_fields_exclude", "style_field", "style_column"]
+    panel_fields = ["all_fields_exclude", "permission", "style_field", "style_column"]
     # No spare row, and this is the only place extra_views reads it from.
     factory_kwargs = {"extra": 0}
     template_name = "flexport/dwadmin/include/tabular_deferred.js"
@@ -307,6 +310,9 @@ class ExportAdmin(FlexportManagerMixin, admin.ModelWebixAdmin):
         """
         result = super(view.__class__, view).post_forms_valid(form, inlines, **kwargs)
         export = view.object
+        warning = unknown_permissions_message(export)
+        if warning is not None:
+            messages.warning(view.request, warning)
         if form is not None and "model" in getattr(form, "changed_data", []):
             model = export.model.model_class()
             if model is None:
@@ -345,6 +351,9 @@ class ExportAdmin(FlexportManagerMixin, admin.ModelWebixAdmin):
         # reads the template for, and reading it from here is what keeps the two
         # from drifting apart.
         context["flexport_template_formats"] = list(TEMPLATE_FORMATS)
+        # and the same for the settings only a csv reads
+        context["flexport_csv_formats"] = list(CSV_FORMATS)
+        context["flexport_csv_fields"] = ["id_%s" % name for name in CSV_FIELDS]
         # The two halves of a column travel joined, and the script that reads the
         # chosen path back apart has no business knowing how they were joined.
         context["flexport_pair_separator"] = PAIR_SEPARATOR
@@ -512,7 +521,7 @@ class ExportAdmin(FlexportManagerMixin, admin.ModelWebixAdmin):
         wanted = _positive_int(request.GET.get("rows"), PREVIEW_ROWS, PREVIEW_MAX_ROWS)
         context = {"export": export, "sheets": []}
         try:
-            context["sheets"] = preview_sheets(export, wanted)
+            context["sheets"] = preview_sheets(export, wanted, user=request.user)
         except PermissionDenied:
             # a refusal from the host project has to stay one
             raise

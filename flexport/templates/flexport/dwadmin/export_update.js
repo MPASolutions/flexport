@@ -37,28 +37,7 @@
 })();
 {% endif %}
 
-{# The document template is read by these file types and by no other, so it is asked for #}
-{# where it is read. The value is never cleared: a type chosen by mistake and put back #}
-{# would otherwise take the template with it. #}
-(function () {
-    var chosen = $$("id_file_type");
-    var template = $$("id_template");
-    if (chosen === undefined || template === undefined) {
-        return;
-    }
-    var reads_a_template = {{ flexport_template_formats|safe }};
-
-    function review() {
-        if (reads_a_template.indexOf("" + (chosen.getValue() || "")) !== -1) {
-            template.show();
-        } else {
-            template.hide();
-        }
-    }
-
-    chosen.attachEvent("onChange", review);
-    review();
-})();
+{% include "flexport/dwadmin/include/file_type_fields.js" %}
 
 {# Every column is a path that starts from the model, so another model leaves them pointing nowhere. #}
 {# The box that allows it stays out of sight until the choice on screen differs from the saved one. #}

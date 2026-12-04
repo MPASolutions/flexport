@@ -26,6 +26,7 @@ from flexport.utils import (
     count_broken_columns,
     count_unreachable_columns,
     import_done_message,
+    unknown_permissions_message,
 )
 from flexport.widgets import FieldPathWidget
 
@@ -259,6 +260,7 @@ class ExportAdmin(admin.ModelAdmin):
                 "fields": (
                     ("active"),
                     ("groups"),
+                    ("permission"),
                 ),
             },
         ),
@@ -269,6 +271,20 @@ class ExportAdmin(admin.ModelAdmin):
                 "fields": (
                     ("style_field"),
                     ("style_column"),
+                ),
+            },
+        ),
+        (
+            _("CSV"),
+            {
+                # follows the file type and not the switch, like the document template
+                "classes": ("flexport-csv-group",),
+                "fields": (
+                    ("csv_delimiter"),
+                    ("csv_decimal_separator"),
+                    ("csv_bom"),
+                    ("csv_date_format"),
+                    ("csv_datetime_format"),
                 ),
             },
         ),
@@ -323,7 +339,7 @@ class ExportAdmin(admin.ModelAdmin):
         # around a table that is only there to be read
         context = {"export": export, "sheets": []}
         try:
-            context["sheets"] = preview_sheets(export, wanted)
+            context["sheets"] = preview_sheets(export, wanted, user=request.user)
         except PermissionDenied:
             # a refusal from the host project has to stay one
             raise
@@ -337,6 +353,13 @@ class ExportAdmin(admin.ModelAdmin):
             if request.user.is_superuser:
                 context["trace"] = traceback.format_exc()
         return TemplateResponse(request, "admin/flexport/export/preview.html", context)
+
+    def save_related(self, request, form, formsets, change):
+        # the columns are saved here, after the export, and they name permissions too
+        super().save_related(request, form, formsets, change)
+        warning = unknown_permissions_message(form.instance)
+        if warning is not None:
+            messages.warning(request, warning)
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)

@@ -17,7 +17,7 @@
     "use strict";
 
     var GROUP = "#fieldexport_set-group";
-    var IN_PANEL = ["all_fields_exclude", "style_field", "style_column"];
+    var IN_PANEL = ["all_fields_exclude", "permission", "style_field", "style_column"];
     var WRITTEN_BY_PICKER = ["field"];
     var ORDER_STEP = 10;
 

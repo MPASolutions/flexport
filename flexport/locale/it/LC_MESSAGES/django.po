@@ -878,3 +878,66 @@ msgstr "Attributo non trovato"
 #: views.py:210
 msgid "Malformed request"
 msgstr "Richiesta malformata"
+
+msgid "Comma"
+msgstr "Virgola"
+
+msgid "Semicolon"
+msgstr "Punto e virgola"
+
+msgid "Tab"
+msgstr "Tabulazione"
+
+msgid "Vertical bar"
+msgstr "Barra verticale"
+
+msgid "Point"
+msgstr "Punto"
+
+msgid "CSV separator"
+msgstr "Separatore CSV"
+
+msgid "CSV only."
+msgstr "Solo CSV."
+
+msgid "CSV decimal separator"
+msgstr "Separatore decimale CSV"
+
+msgid "Write the CSV with the UTF-8 BOM"
+msgstr "Scrivi il CSV con il BOM UTF-8"
+
+msgid "CSV only. Excel needs it to read accented letters correctly."
+msgstr "Solo CSV. Serve a Excel per leggere bene le lettere accentate."
+
+msgid "CSV date format"
+msgstr "Formato della data CSV"
+
+msgid "CSV only. Empty means year-month-day. Example:"
+msgstr "Solo CSV. Vuoto vuol dire anno-mese-giorno. Esempio:"
+
+msgid "CSV date and time format"
+msgstr "Formato di data e ora CSV"
+
+msgid "CSV only. Empty means year-month-day hours:minutes:seconds. Example:"
+msgstr "Solo CSV. Vuoto vuol dire anno-mese-giorno ore:minuti:secondi. Esempio:"
+
+msgid "Permission"
+msgstr "Permesso"
+
+msgid "Who does not hold this permission gets the file without this column. Example:"
+msgstr "Chi non ha questo permesso riceve il file senza questa colonna. Esempio:"
+
+msgid "Only who holds this permission sees and runs the export, on top of the groups. Example:"
+msgstr "Solo chi ha questo permesso vede e lancia l'export, oltre ai gruppi. Esempio:"
+
+msgid "Replace and skip existing exclude each other."
+msgstr "Sostituire e saltare gli esistenti si escludono a vicenda."
+
+msgid "The export %(name)s already exists on this model and was left untouched."
+msgstr "L'export %(name)s esiste già su questo modello ed è stato lasciato com'era."
+
+msgid "Write the permission as app_label.codename."
+msgstr "Scrivi il permesso come app_label.codename."
+
+msgid "These permissions do not exist, so only a superuser holds them: %(names)s"
+msgstr "Questi permessi non esistono, quindi li ha solo un superuser: %(names)s"

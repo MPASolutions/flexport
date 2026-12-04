@@ -7,14 +7,16 @@ from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.contrib.contenttypes.models import ContentType
-from django.core.exceptions import PermissionDenied
-from django.http import Http404, HttpResponse, JsonResponse
+from django.core.exceptions import ImproperlyConfigured, PermissionDenied
+from django.db.models import Model, QuerySet
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils.http import content_disposition_header
+from django.utils.module_loading import import_string
 from django.utils.translation import gettext as _
 
 from flexport.models import Export
-from flexport.utils import search_content_types
+from flexport.utils import csv_settings_for, search_content_types
 from flexport.utils_configure import get_model_elements, get_related_models_recursive
 from flexport.utils_search import ROOT_PATH, resolve_path, search_from_path
 
@@ -234,6 +236,27 @@ def _refuse_unless_allowed_to_read(request, export) -> None:
         raise PermissionDenied
 
 
+def get_base_queryset(request: HttpRequest, model: type[Model]) -> QuerySet:
+    """
+    The records an export reads when nobody chose them, that is from the extraction url.
+
+    A project whose lists show each user only part of a table (a branch, a
+    company, a tenant) names in FLEXPORT_BASE_QUERYSET a function
+    ``(request, model) -> QuerySet`` that gives the same part: without it the url
+    would write the whole table into the file. Without the setting every record
+    is read, as before.
+    """
+    path = getattr(settings, "FLEXPORT_BASE_QUERYSET", None)
+    if not path:
+        return model.objects.all()
+    qs = import_string(path)(request, model)
+    if qs is None:
+        # a hook that forgot its return for this model must close the door: the
+        # extractor would otherwise read the table with no filter at all
+        raise ImproperlyConfigured("FLEXPORT_BASE_QUERYSET returned None for %s" % model._meta.label)
+    return qs
+
+
 @login_required
 def create_extraction(request, id_extract, qs=None):
     export = get_object_or_404(Export, id=id_extract)
@@ -250,7 +273,7 @@ def create_extraction(request, id_extract, qs=None):
         # to the url decides nothing, so the right to read the model is asked here.
         # Without this, any account at all downloads any table this export names.
         _refuse_unless_allowed_to_read(request, export)
-        qs = export.model.model_class().objects.all()
+        qs = get_base_queryset(request, export.model.model_class())
 
     # apply filtermerger if is present for this queryset, a plain list has no model
     if FilterMerger is not None and hasattr(qs, "model"):
@@ -258,14 +281,17 @@ def create_extraction(request, id_extract, qs=None):
         qs = filter_merger.get_queryset(qs.model, initial_queryset=qs)
 
     buffer = io.BytesIO()
-    export.extractor(filepath=buffer, qs=qs, internal_zip_filename=filename)
+    export.extractor(filepath=buffer, qs=qs, internal_zip_filename=filename, user=request.user)
     buffer.seek(0)
     buffer_bytes = buffer.getvalue()
     buffer.seek(0)
 
-    response = HttpResponse(
-        buffer, content_type=mimetypes.guess_type(export.file_type)[0] or "application/octet-stream"
-    )
+    if csv_settings_for(export.file_type):
+        # text, and the encoding the extractor wrote it in
+        content_type = "text/csv; charset=utf-8"
+    else:
+        content_type = mimetypes.guess_type(export.file_type)[0] or "application/octet-stream"
+    response = HttpResponse(buffer, content_type=content_type)
     # Quoted and escaped: the name comes from the configuration and may hold a
     # space, a quote or a semicolon, any of which turn a bare header into a
     # different one. content_disposition_header also writes the utf-8 form.
