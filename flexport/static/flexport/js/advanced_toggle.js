@@ -18,6 +18,9 @@
     var HIDDEN = "flexport-lite-hidden";
     // the document template is only read for these two, and it is required there
     var TEMPLATE_FORMATS = ["pdf", "html"];
+    // the block of the settings only a csv reads
+    var CSV_GROUP = ".flexport-csv-group";
+    var CSV_FORMATS = ["csv"];
 
     /*
      * The knob is a flex child of the rail and not a box placed at an offset:
@@ -113,6 +116,17 @@
         show(row, TEMPLATE_FORMATS.indexOf(String(chosen.value || "")) !== -1);
     }
 
+    /*
+     * The csv settings follow the file type in the same way. Their values are
+     * kept while hidden, so a type chosen by mistake and put back loses nothing.
+     */
+    function applyCsvRule() {
+        var chosen = document.querySelector("[name='file_type']");
+        if (!chosen) { return; }
+        var wanted = CSV_FORMATS.indexOf(String(chosen.value || "")) !== -1;
+        document.querySelectorAll(CSV_GROUP).forEach(function (node) { show(node, wanted); });
+    }
+
     function build(nodes) {
         dressUp();
         var label = document.createElement("label");
@@ -201,7 +215,11 @@
         }
 
         applyTemplateRule();
+        applyCsvRule();
         var chosen = document.querySelector("[name='file_type']");
-        if (chosen) { chosen.addEventListener("change", applyTemplateRule); }
+        if (chosen) {
+            chosen.addEventListener("change", applyTemplateRule);
+            chosen.addEventListener("change", applyCsvRule);
+        }
     });
 })();

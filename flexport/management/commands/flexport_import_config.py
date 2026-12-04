@@ -13,8 +13,14 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("path")
         parser.add_argument("--dry-run", action="store_true", help="Report what would happen and stop.")
-        parser.add_argument(
+        mode = parser.add_mutually_exclusive_group()
+        mode.add_argument(
             "--replace", action="store_true", help="Reuse the export with the same name instead of adding one."
+        )
+        mode.add_argument(
+            "--skip-existing",
+            action="store_true",
+            help="Leave alone an export with the same name on the same model instead of adding one.",
         )
 
     def handle(self, *args, **options):
@@ -34,9 +40,11 @@ class Command(BaseCommand):
             return
 
         try:
-            export, report = load_export(document, replace=options["replace"])
+            export, report = load_export(document, replace=options["replace"], skip_existing=options["skip_existing"])
         except ValueError as error:
             raise CommandError(str(error))
         for warning in report["warnings"]:
             self.stdout.write(self.style.WARNING(str(warning)))
+        if report["skipped"]:  # the warnings above already say so
+            return
         self.stdout.write(self.style.SUCCESS("export %s ready (id %s)" % (export.action_name, export.pk)))

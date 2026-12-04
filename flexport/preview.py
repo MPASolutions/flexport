@@ -10,8 +10,14 @@ with pandas.
 
 import copy
 import io
+from typing import TYPE_CHECKING
 
 from django.utils.translation import gettext as _
+
+if TYPE_CHECKING:
+    from django.contrib.auth.models import AbstractBaseUser, AnonymousUser
+
+    from flexport.models import Export
 
 PREVIEW_ROWS = 10
 PREVIEW_MAX_ROWS = 200
@@ -75,12 +81,17 @@ def preview_records(export, rows: int) -> list:
     return list(model._default_manager.all()[:rows])
 
 
-def preview_sheets(export, rows: int = PREVIEW_ROWS) -> list[dict]:
+def preview_sheets(
+    export: "Export",
+    rows: int = PREVIEW_ROWS,
+    user: "AbstractBaseUser | AnonymousUser | None" = None,
+) -> list[dict]:
     """
     One entry per sheet: its name, its headers and its rows, as plain strings.
 
     The file is produced in memory and read back, so the headers are the final
-    ones, deduplicated, in the order the export configures.
+    ones, deduplicated, in the order the export configures. The columns are the
+    ones ``user`` would get in the file.
     """
     import pandas as pd
 
@@ -92,7 +103,7 @@ def preview_sheets(export, rows: int = PREVIEW_ROWS) -> list[dict]:
     spreadsheet = copy.copy(export)
     spreadsheet.file_type = "xlsx"
     buffer = io.BytesIO()
-    spreadsheet.extractor(filepath=buffer, qs=records)
+    spreadsheet.extractor(filepath=buffer, qs=records, user=user)
     buffer.seek(0)
 
     sheets = []

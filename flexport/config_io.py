@@ -8,11 +8,16 @@ model, a style by name, a sheet by its own name, a group by name.
 """
 
 import json
+from typing import TYPE_CHECKING
 
 from django.contrib.auth.models import Group
 from django.contrib.contenttypes.models import ContentType
+from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.utils.translation import gettext as _
+
+if TYPE_CHECKING:
+    from flexport.models import Export
 
 FORMAT_VERSION = 1
 
@@ -23,11 +28,17 @@ EXPORT_FIELDS = (
     "description",
     "depth",
     "active",
+    "permission",
     "freeze_header",
     "autofilter",
+    "csv_delimiter",
+    "csv_decimal_separator",
+    "csv_bom",
+    "csv_date_format",
+    "csv_datetime_format",
 )
 
-FIELD_FIELDS = ("order", "model", "field", "field_header", "all_fields_exclude")
+FIELD_FIELDS = ("order", "model", "field", "field_header", "all_fields_exclude", "permission")
 
 
 def _style_name(style):
@@ -159,6 +170,13 @@ def _row_errors(model_cls, values: dict, field_names: tuple[str, ...], required:
                 _("%(name)s is too long: %(length)d characters, %(max)d allowed.")
                 % {"name": field.verbose_name, "length": len(value), "max": field.max_length}
             )
+        elif isinstance(value, str) and value:
+            # the rules of the field itself, the shape of a permission for one: a
+            # document does not pass through the forms that would apply them
+            try:
+                field.run_validators(value)
+            except ValidationError as error:
+                errors.append("%s: %s" % (field.verbose_name, " ".join(error.messages)))
     return errors
 
 
@@ -241,22 +259,41 @@ def inspect_document(document) -> dict:
 
 
 @transaction.atomic
-def load_export(document: dict, replace: bool = False):
+def load_export(document: dict, replace: bool = False, skip_existing: bool = False) -> tuple["Export", dict]:
     """
     Build the export described by the document.
 
     Anything missing here is left empty and reported by ``inspect_document``: an
     import never fails because a style has a different name in this project.
+
+    With ``skip_existing`` an export with the same name on the same model is left
+    exactly as it is, and returned with ``report["skipped"]`` set: a project that
+    ships its exports as initial data loads them at every deploy, and the ones
+    already there may have been changed by whoever uses them.
     """
     from flexport.models import Export, ExportTemplate, FieldExport, SheetExport, StyleExport
+
+    if replace and skip_existing:
+        raise ValueError(_("Replace and skip existing exclude each other."))
 
     report = inspect_document(document)
     if report["errors"]:
         raise ValueError(" ".join(str(error) for error in report["errors"]))
+    report["skipped"] = False
 
     payload = document["export"]
     app_label, model_name = payload["model"][:2]
     content_type = ContentType.objects.get(app_label=app_label, model=model_name)
+
+    if skip_existing:
+        existing = Export.objects.filter(action_name=payload["action_name"], model=content_type).order_by("pk").first()
+        if existing is not None:
+            report["skipped"] = True
+            report["warnings"].append(
+                _("The export %(name)s already exists on this model and was left untouched.")
+                % {"name": payload["action_name"]}
+            )
+            return existing, report
 
     def style(name):
         return StyleExport.objects.filter(name=name).first() if name else None
@@ -343,19 +380,24 @@ def inspect_documents(documents: list[dict]) -> dict:
 
 
 @transaction.atomic
-def load_documents(documents: list[dict], replace: bool = False) -> tuple[list, dict]:
+def load_documents(documents: list[dict], replace: bool = False, skip_existing: bool = False) -> tuple[list, dict]:
     """
     Build every export a file describes.
 
     One transaction for the whole file: a document refused halfway would otherwise
-    leave the ones before it written, and nobody knows which those were.
+    leave the ones before it written, and nobody knows which those were. The sheets
+    and the columns count what was written; ``skipped`` counts the exports left as
+    they were by ``skip_existing``.
     """
     exports = []
-    merged = {"errors": [], "warnings": [], "sheets": 0, "fields": 0}
+    merged = {"errors": [], "warnings": [], "sheets": 0, "fields": 0, "skipped": 0}
     for document in documents:
-        export, report = load_export(document, replace=replace)
+        export, report = load_export(document, replace=replace, skip_existing=skip_existing)
         exports.append(export)
         merged["warnings"] += report["warnings"]
+        if report["skipped"]:
+            merged["skipped"] += 1
+            continue
         merged["sheets"] += report["sheets"]
         merged["fields"] += report["fields"]
     return exports, merged

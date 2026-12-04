@@ -22,10 +22,12 @@ from django_webix.forms.formsets import BaseWebixInlineFormSet
 from flexport.formats import available_choices, is_available
 from flexport.models import Export, FieldExport, SheetExport, StyleExport
 from flexport.utils import (
+    CSV_FIELDS,
     PAIR_SEPARATOR,
     can_manage_flexport,
     column_note,
     count_valid_sheet_forms,
+    csv_settings_for,
     header_refused_for_every_field,
     is_valid_sheet_name,
     join_column_pair,
@@ -87,6 +89,11 @@ class ExportWebixForm(WebixModelForm):
             "action_name",
             "active",
             "app_label",
+            "csv_bom",
+            "csv_date_format",
+            "csv_datetime_format",
+            "csv_decimal_separator",
+            "csv_delimiter",
             "depth",
             "description",
             "exclude_models",
@@ -94,6 +101,7 @@ class ExportWebixForm(WebixModelForm):
             "file_type",
             "groups",
             "model",
+            "permission",
             "style_column",
             "style_field",
             "template",
@@ -158,6 +166,11 @@ class ExportWebixForm(WebixModelForm):
         # file type is what brings it back.
         if not template_required_for(self.instance.file_type if self.instance is not None else None):
             fs[self.add_prefix("template")].update({"hidden": True})
+        # The same holds for the settings only a csv reads: the script watching the
+        # file type brings them back, and their values stay as they are meanwhile.
+        if not csv_settings_for(self.instance.file_type if self.instance is not None else None):
+            for name in CSV_FIELDS:
+                fs[self.add_prefix(name)].update({"hidden": True})
 
         def row(name):
             return {"cols": [fs[self.add_prefix(name)]]}
@@ -177,9 +190,11 @@ class ExportWebixForm(WebixModelForm):
             row("description"),
             row("exclude_models"),
             row("groups"),
+            row("permission"),
             row("style_field"),
             row("style_column"),
         ]
+        advanced += [row(name) for name in CSV_FIELDS]
         return [
             {"rows": essential},
             collapsible_group(
@@ -305,6 +320,7 @@ class FieldExportWebixForm(WebixModelForm):
             "field",
             "field_header",
             "all_fields_exclude",
+            "permission",
             "style_field",
             "style_column",
         ]

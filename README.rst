@@ -5,8 +5,8 @@ flexport
 Configurable data export for Django projects. An export is a row in the
 database, not a piece of code: you choose a model, a few sheets and a list of
 columns, and the package walks the relations, flattens what it finds and writes
-a file. Excel, PDF, HTML and the usual geographic formats come out of the same
-configuration.
+a file. Excel, CSV, PDF, HTML and the usual geographic formats come out of the
+same configuration.
 
 The dependencies are Django, pandas and weasyprint. Everything else is optional
 and only needed by the format that uses it.
@@ -143,7 +143,8 @@ File types
 
 The formats a project can produce depend on the libraries in its environment:
 ``xlsx`` needs XlsxWriter, ``pdf`` needs weasyprint, the geographic ones need
-geopandas, fiona and shapely, and ``html`` needs nothing beyond Django. The
+geopandas, fiona and shapely, and ``html`` and ``csv`` need nothing beyond
+Django. The
 admin only offers what is importable, while the value already saved on an
 export stays on the list whatever its libraries: dropping it would clear the
 configuration of that export the first time somebody opened its page.
@@ -151,6 +152,28 @@ configuration of that export the first time somebody opened its page.
 ``xls`` is a special case. pandas dropped the ``xlwt`` engine in 2.0, so on any
 recent pandas the format cannot be written at all, whether or not ``xlwt`` is
 installed.
+
+``csv`` writes the first sheet of the export. The separator, the decimal
+separator, the UTF-8 BOM and the formats of dates and of dates with a time are
+set on the export, and default to a plain csv: comma, point, no BOM, ISO dates.
+A date with a time zone is written in the local time of the project. Decimals
+are written as they are, never through a float, and floats in plain notation,
+never as ``1e-07``; an infinite value or a missing one leaves the cell empty.
+The file is served as ``text/csv; charset=utf-8``. A text starting with
+``=``, ``+``, ``-``, ``@``, a tab or a carriage return is prefixed with an
+apostrophe, header included: a spreadsheet would run it as a formula.
+
+Permissions
+===========
+
+An export and each of its columns can name a permission, in the
+``app_label.codename`` form ``has_perm`` reads: the forms and the imported
+documents refuse any other shape, and saving a permission the project does not
+have shows a warning. Whoever lacks the permission of the export does not see its
+action and gets a 404 from its url; whoever lacks the permission of a column gets
+the file without that column, and a 403 when no column is left. Both suit the
+projects that grant rights through permissions rather than through groups, and
+both are empty by default.
 
 The configuration screens
 =========================
@@ -174,7 +197,8 @@ the enabling and the default styles are one click away. Nothing is written or
 cleared by the switch, so saving from the short way leaves the hidden values
 exactly as they were. The document template follows the file type instead: it
 is asked for where it is read, that is for PDF and HTML, and it is required
-there.
+there. The csv settings follow the file type in the same way and show only for
+CSV; with any other type they keep their values and are never refused.
 
 The model of an export is chosen in one search box that carries its application
 with it, and the application is written on the export by the form. Changing the
@@ -199,13 +223,24 @@ of its own, reached from the list. A style the target project does not have is
 left unset rather than invented, and a document written by an older version is
 still read.
 
+``--replace`` rewrites the export with the same name on the same model, sheets
+and columns included. ``--skip-existing`` leaves that export exactly as it is
+and creates only the ones missing: it is the way to ship exports as initial
+data and load them at every deploy without undoing what the users changed. The
+same choice is ``load_export(document, replace=False, skip_existing=False)``,
+whose report says ``skipped``, and ``load_documents``, whose report counts the
+skipped exports and only the sheets and columns written. The two options
+exclude each other.
+
 Programmatic API
 ================
 
-``Export.extractor(filepath, qs=None, internal_zip_filename=None, debug=False)``
+``Export.extractor(filepath, qs=None, internal_zip_filename=None, debug=False, user=None)``
     produce the file. ``filepath`` is a path or a file object and receives the
     output: it is not optional, and leaving it out raises. The ``pdf`` format is
-    the exception, and always answers with an ``HttpResponse``.
+    the exception, and always answers with an ``HttpResponse``. A column with a
+    permission comes out only when ``user`` holds it, so it is left out when no
+    user is given.
 
 ``Export.get_filename()``
     the name of the file, rendered from the ``file_name`` template of the
@@ -215,7 +250,9 @@ Programmatic API
 ``Export.is_enabled(request=None)``
     whether the export is active and this request may run it. An export with no
     group is enabled for everybody, and a superuser passes whatever the groups
-    say. Called without a request it only answers about ``active``.
+    say. The permission of the export, when there is one, is asked of the user
+    of the request on top of the groups. Called without a request it only
+    answers about ``active``, and an export with a permission is not enabled.
 
 ``Export.duplicate(action_name=None)``
     a copy of the export, its sheets and its columns. The styles stay shared,
@@ -223,7 +260,8 @@ Programmatic API
 
 ``flexport.views.create_extraction``
     the view behind the admin action, which applies the list filters of the
-    changelist when django-filtersmerger is installed.
+    changelist when django-filtersmerger is installed. Reached through its url
+    with no selection, it reads the records ``FLEXPORT_BASE_QUERYSET`` gives.
 
 ``flexport.utils_extractor.html_to_pdf(html, filename=None, download=True)``
     the PDF writer used by the ``pdf`` format.
@@ -245,10 +283,28 @@ Settings
     Defaults to false, which means none.
 
 ``FLEXPORT_XLSX_ALLOW_FORMULAS``
-    whether a cell that starts with ``=`` reaches the spreadsheet as a formula.
+    whether a cell or a header that starts with ``=`` reaches the spreadsheet as
+    a formula.
     Defaults to false, which writes it as text: the values come from the database
     and a spreadsheet runs a formula the moment somebody opens the file. Set it
     to true only where the exported data is meant to carry formulas.
+
+``FLEXPORT_XLSX_NEUTRALIZE_ALL_PREFIXES``
+    whether an xlsx also prefixes with an apostrophe the cells and headers that start with
+    ``+``, ``-``, ``@``, a tab or a carriage return. Defaults to false, which
+    prefixes only ``=`` and the array formulas ``{=...}``. xlsxwriter writes the
+    others as plain text, but a file saved again as csv turns them into
+    formulas. ``FLEXPORT_XLSX_ALLOW_FORMULAS`` set to true turns both off. A csv
+    is always neutralized, whatever these two say.
+
+``FLEXPORT_BASE_QUERYSET``
+    the dotted path of a function ``(request, model) -> QuerySet`` that gives
+    the records the extraction url reads when no selection comes with it. A
+    project whose lists show each user only part of a table names here the
+    function that gives the same part, or the url writes the whole table. A
+    function that returns None raises ImproperlyConfigured.
+    Defaults to none, which reads every record of the model. The admin and list
+    actions are not affected: they pass the rows of the list.
 
 ``FLEXPORT_PDF_ALLOWED_PROTOCOLS``
     the url schemes a document template may load while the pdf is built.

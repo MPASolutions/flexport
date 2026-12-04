@@ -1,8 +1,11 @@
+import io
 import posixpath
+from typing import TYPE_CHECKING
 
 from django.conf import settings
 from django.contrib.auth.models import Group
 from django.contrib.contenttypes.models import ContentType
+from django.core.validators import RegexValidator
 from django.db import transaction
 from django.template import Context, Template
 from django.utils.text import format_lazy
@@ -11,6 +14,11 @@ from django.utils.translation import gettext_lazy as _
 from flexport.fields import ColorLiteField
 from flexport.styles import NUM_FORMATS, style_to_css, style_to_properties
 from flexport.utils_extractor import extractor
+
+if TYPE_CHECKING:
+    from django.contrib.auth.models import AbstractBaseUser, AnonymousUser
+    from django.db.models import QuerySet
+    from django.http import HttpResponse
 
 try:
     from mpadjango.db.models import MpaModel as Model
@@ -30,6 +38,10 @@ def autocomplete_search_fields():
 
 
 ContentType.autocomplete_search_fields = staticmethod(autocomplete_search_fields)
+
+# A permission is read by has_perm, which only knows the app_label.codename form: a
+# bare codename or a stray space would quietly refuse everybody but a superuser.
+PERMISSION_VALIDATOR = RegexValidator(r"^\w+\.\w+\Z", _("Write the permission as app_label.codename."))
 
 
 # ###################################### EXPORT #######################################
@@ -72,6 +84,7 @@ class Export(Model):
         ("xls", "Excel XLS"),
         ("pdf", "PDF"),
         ("html", "HTML"),
+        ("csv", "CSV"),
         ("zip", "Shapefile"),  # shapefile should be saved in zip file because are multiple files
         # for the following geographic format display name should be the fiona driver name (case sensitive)
         ("kml", "KML"),
@@ -79,6 +92,16 @@ class Export(Model):
         ("gpx", "GPX"),
         ("gpkg", "GPKG"),
         ("geojson", "GeoJSON"),
+    )
+    CSV_DELIMITERS = (
+        (",", _("Comma")),
+        (";", _("Semicolon")),
+        ("\t", _("Tab")),
+        ("|", _("Vertical bar")),
+    )
+    CSV_DECIMAL_SEPARATORS = (
+        (".", _("Point")),
+        (",", _("Comma")),
     )
     # fields
     description = models.TextField(_("Export description"), blank=True, null=True)
@@ -112,7 +135,53 @@ class Export(Model):
     active = models.BooleanField(_("Active"), default=True, blank=True)
     freeze_header = models.BooleanField(_("Freeze the header row"), default=False, help_text=_("Excel only."))
     autofilter = models.BooleanField(_("Add the automatic filter"), default=False, help_text=_("Excel only."))
+    # blank is allowed so that a form written before these fields still validates:
+    # an empty value is written as the default
+    csv_delimiter = models.CharField(
+        _("CSV separator"), max_length=1, choices=CSV_DELIMITERS, default=",", blank=True, help_text=_("CSV only.")
+    )
+    csv_decimal_separator = models.CharField(
+        _("CSV decimal separator"),
+        max_length=1,
+        choices=CSV_DECIMAL_SEPARATORS,
+        default=".",
+        blank=True,
+        help_text=_("CSV only."),
+    )
+    csv_bom = models.BooleanField(
+        _("Write the CSV with the UTF-8 BOM"),
+        default=False,
+        help_text=_("CSV only. Excel needs it to read accented letters correctly."),
+    )
+    csv_date_format = models.CharField(
+        _("CSV date format"),
+        max_length=50,
+        blank=True,
+        default="",
+        help_text=format_lazy("{} {}", _("CSV only. Empty means year-month-day. Example:"), "%d/%m/%Y"),
+    )
+    csv_datetime_format = models.CharField(
+        _("CSV date and time format"),
+        max_length=50,
+        blank=True,
+        default="",
+        help_text=format_lazy(
+            "{} {}", _("CSV only. Empty means year-month-day hours:minutes:seconds. Example:"), "%d/%m/%Y %H:%M"
+        ),
+    )
     groups = models.ManyToManyField(Group, verbose_name=_("Enabled groups for this export"), blank=True)
+    permission = models.CharField(
+        _("Permission"),
+        max_length=255,
+        blank=True,
+        default="",
+        help_text=format_lazy(
+            "{} {}",
+            _("Only who holds this permission sees and runs the export, on top of the groups. Example:"),
+            "app_label.view_model",
+        ),
+        validators=[PERMISSION_VALIDATOR],
+    )
     exclude_models = models.ManyToManyField(
         ContentType, verbose_name=_("Exclude models"), blank=True, related_name="exclude_models"
     )
@@ -156,11 +225,32 @@ class Export(Model):
     def __str__(self):
         return self.action_name
 
-    def extractor(self, filepath=None, qs=None, internal_zip_filename=None, debug=False):
-        return extractor(self, filepath=filepath, qs=qs, internal_zip_filename=internal_zip_filename, debug=debug)
+    def extractor(
+        self,
+        filepath: str | io.BytesIO | None = None,
+        qs: "QuerySet | list | None" = None,
+        internal_zip_filename: str | None = None,
+        debug: bool = False,
+        user: "AbstractBaseUser | AnonymousUser | None" = None,
+    ) -> "io.BytesIO | HttpResponse | None":
+        """Write the file of this export: the columns with a permission only for a ``user`` holding it."""
+        return extractor(
+            self, filepath=filepath, qs=qs, internal_zip_filename=internal_zip_filename, debug=debug, user=user
+        )
 
     # what the short way of reading the change form leaves out
-    ADVANCED_FIELDS = ("file_type", "description", "depth", "active")
+    ADVANCED_FIELDS = (
+        "file_type",
+        "description",
+        "depth",
+        "active",
+        "permission",
+        "csv_delimiter",
+        "csv_decimal_separator",
+        "csv_bom",
+        "csv_date_format",
+        "csv_datetime_format",
+    )
 
     @property
     def has_advanced_settings(self) -> bool:
@@ -212,6 +302,13 @@ class Export(Model):
 
     def is_enabled(self, request=None):
         if self.active is False:
+            return False
+        # the permission is asked of the user of the request: without one nobody holds it
+        if self.permission and not (
+            request is not None
+            and getattr(request, "user", None) is not None
+            and request.user.has_perm(self.permission)
+        ):
             return False
         if not self.groups.exists():
             return True
@@ -319,6 +416,18 @@ class FieldExport(Model):
         blank=True,
         default="",
         help_text=_("Only used when no field is chosen: comma separated names to leave out."),
+    )
+    permission = models.CharField(
+        _("Permission"),
+        max_length=255,
+        blank=True,
+        default="",
+        help_text=format_lazy(
+            "{} {}",
+            _("Who does not hold this permission gets the file without this column. Example:"),
+            "app_label.view_model",
+        ),
+        validators=[PERMISSION_VALIDATOR],
     )
     # Deprecated, see the note on Export.style_model.
     style_model = models.ForeignKey(

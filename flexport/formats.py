@@ -15,6 +15,7 @@ FORMAT_REQUIREMENTS: dict[str, tuple[str, ...]] = {
     "xls": ("xlwt",),
     "pdf": ("weasyprint",),
     "html": (),
+    "csv": (),
     "zip": ("geopandas", "fiona", "shapely"),
     "kml": ("geopandas", "fiona", "shapely"),
     "gml": ("geopandas", "fiona", "shapely"),
