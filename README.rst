@@ -297,6 +297,11 @@ Settings
     formulas. ``FLEXPORT_XLSX_ALLOW_FORMULAS`` set to true turns both off. A csv
     is always neutralized, whatever these two say.
 
+``FLEXPORT_XLSX_BOOLEAN_LABELS``
+    whether an xlsx writes a boolean cell as the translated "Yes" or "No" instead
+    of the TRUE and FALSE of the spreadsheet. Defaults to false. A csv writes
+    ``True`` and ``False`` either way.
+
 ``FLEXPORT_BASE_QUERYSET``
     the dotted path of a function ``(request, model) -> QuerySet`` that gives
     the records the extraction url reads when no selection comes with it. A
