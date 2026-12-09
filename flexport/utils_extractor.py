@@ -12,7 +12,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from django.conf import settings
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
 from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.template.loader import render_to_string
@@ -395,7 +395,10 @@ def _get_instances(instance, part):
     field = instance._meta.get_field(part)
     if hasattr(field, "get_accessor_name"):
         part = field.get_accessor_name()
-        attr = getattr(instance, part)
+        try:
+            attr = getattr(instance, part)
+        except ObjectDoesNotExist:  # a reverse one to one without its record: empty cells
+            return []
     else:
         attr = getattr(instance, part)
     try:  # following the reverse foreign keys
@@ -660,7 +663,8 @@ def _restyle_dates(worksheet, column, position: int, workbook, properties: dict,
         cache[key] = workbook.add_format(merged)
 
     for offset, value in enumerate(values, start=1):
-        if isinstance(value, (datetime.date, datetime.datetime)):
+        # an empty cell of a datetime column is NaT for pandas, a datetime that cannot be written
+        if isinstance(value, (datetime.date, datetime.datetime)) and value == value:
             worksheet.write_datetime(offset, position, value, cache[key])
 
 
@@ -773,6 +777,10 @@ def extractor(
     # process each sheet
     dfs = []
     as_csv = csv_settings_for(export.file_type)
+    as_excel = export.file_type in ["xlsx", "xls"]
+    # a spreadsheet shows TRUE and FALSE in the language of the program: a project
+    # can ask for the yes and no of its own language instead
+    boolean_labels = as_excel and getattr(settings, "FLEXPORT_XLSX_BOOLEAN_LABELS", False)
     sheets = list(export.sheetexport_set.all().order_by("order"))
     if as_csv:
         # a csv has room for one sheet: the first one configured, and never another
@@ -846,6 +854,12 @@ def extractor(
                     # a csv is text: the Decimal is written as it is, a float would
                     # bring its rounding into the file
                     row[name] = item["value"] if as_csv else adapt_value(item["value"])
+                    if boolean_labels and isinstance(item["value"], bool):
+                        row[name] = _("Yes") if item["value"] else _("No")
+                    if as_excel and isinstance(item["value"], datetime.datetime) and timezone.is_aware(item["value"]):
+                        # a spreadsheet has no time zones and pandas refuses to write one:
+                        # local wall time. The other formats keep the value as it is
+                        row[name] = timezone.localtime(item["value"]).replace(tzinfo=None)
                 ROWS_OUT.append(row)
 
         if column_order:
