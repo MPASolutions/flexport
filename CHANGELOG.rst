@@ -7,6 +7,14 @@ All notable changes to this project will be documented in this file.
 The format is based on `Keep a Changelog <https://keepachangelog.com/en/1.1.0/>`_.
 This project uses calendar versioning (YY.M.PATCH).
 
+[Unreleased]
+++++++++++++
+
+Changed
+~~~~~~~
+* The documentation is published on Read the Docs at https://flexport.readthedocs.io,
+  built from ``.readthedocs.yaml`` and ``docs/requirements.txt``. The project URLs and the README link to it.
+
 [26.12.1] 2026-12-17
 ++++++++++++++++++++
 

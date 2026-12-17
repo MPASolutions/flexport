@@ -2,6 +2,10 @@
 flexport
 ========
 
+.. image:: https://readthedocs.org/projects/flexport/badge/?version=latest
+    :target: https://flexport.readthedocs.io/en/latest/
+    :alt: Documentation
+
 .. image:: https://img.shields.io/badge/license-GPLv3-blue.svg
     :target: https://github.com/MPASolutions/flexport/blob/main/LICENSE
     :alt: License: GPLv3
@@ -14,6 +18,8 @@ same configuration.
 
 The required dependencies are Django, pandas, weasyprint and XlsxWriter.
 Everything else is optional and only needed by the format that uses it.
+
+The full documentation is at https://flexport.readthedocs.io.
 
 Installation
 ============
