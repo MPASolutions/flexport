@@ -47,8 +47,8 @@ def explain_empty(export) -> str:
     of the time the table is simply empty, and the configuration is fine.
 
     This runs inside the handler of that 404 and asks questions of a model of the
-    host project, whose manager can refuse to answer away from its own context: an
-    Enogis one wants the context params of a request. Whatever comes out of that,
+    host project, whose manager can refuse to answer away from its own context: a
+    manager of that kind wants the context params of a request. Whatever comes out of that,
     the page still has to say the plain thing rather than turn into a 500.
     """
     try:

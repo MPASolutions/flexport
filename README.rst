@@ -2,25 +2,45 @@
 flexport
 ========
 
+.. image:: https://img.shields.io/badge/license-GPLv3-blue.svg
+    :target: https://github.com/MPASolutions/flexport/blob/main/LICENSE
+    :alt: License: GPLv3
+
 Configurable data export for Django projects. An export is a row in the
 database, not a piece of code: you choose a model, a few sheets and a list of
 columns, and the package walks the relations, flattens what it finds and writes
 a file. Excel, CSV, PDF, HTML and the usual geographic formats come out of the
 same configuration.
 
-The dependencies are Django, pandas and weasyprint. Everything else is optional
-and only needed by the format that uses it.
+The required dependencies are Django, pandas, weasyprint and XlsxWriter.
+Everything else is optional and only needed by the format that uses it.
 
 Installation
 ============
 
-Add ``flexport`` to ``INSTALLED_APPS`` and include its urls::
+Install the package; the geographic formats come with an extra::
+
+    pip install flexport
+    pip install "flexport[geo]"    # zip (shapefile), kml, gml, gpx, gpkg, geojson
+
+Add ``flexport`` to ``INSTALLED_APPS``, set ``FLEXPORT_PDF_TEMPLATES_PATH`` and
+include its urls::
+
+    INSTALLED_APPS = [
+        # ...
+        "flexport",
+    ]
+
+    # Required: where the uploaded document templates are stored.
+    # Without it Django refuses to start.
+    FLEXPORT_PDF_TEMPLATES_PATH = BASE_DIR / "flexport_templates"
 
     urlpatterns = [
         path("", include("flexport.urls")),
     ]
 
-The configuration screens live in the Django admin.
+Then run ``manage.py migrate``. The configuration screens live in the Django
+admin.
 
 The path contract
 =================
@@ -142,7 +162,7 @@ File types
 ==========
 
 The formats a project can produce depend on the libraries in its environment:
-``xlsx`` needs XlsxWriter, ``pdf`` needs weasyprint, the geographic ones need
+``xlsx`` needs XlsxWriter (always installed), ``pdf`` needs weasyprint, the geographic ones need
 geopandas, fiona and shapely, and ``html`` and ``csv`` need nothing beyond
 Django. The
 admin only offers what is importable, while the value already saved on an
@@ -382,3 +402,9 @@ Things worth knowing
   column to a name clash;
 * a fixture dumped after these migrations does not load on a database that has
   not been migrated.
+
+License
+=======
+
+flexport is released under the GNU General Public License v3.0 only. See the
+``LICENSE`` file.

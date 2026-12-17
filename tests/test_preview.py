@@ -362,7 +362,7 @@ def test_an_export_without_columns_is_told_apart_from_an_empty_table(make_export
 def test_the_explanation_of_an_empty_preview_never_becomes_a_server_error():
     """
     explain_empty is called inside the handler of the 404 the extractor raises, and
-    it counts the records of a model of the host project. A DAL manager of Enogis
+    it counts the records of a model of the host project. A DAL manager of the host project
     refuses to count outside its own context, and letting that out turns a page
     that had something to say into a server error.
     """

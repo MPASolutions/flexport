@@ -96,7 +96,7 @@ def _allowed_url_fetcher(url):
     Fetch what a document template asks for, and only over the schemes allowed.
 
     The plain callable for weasyprint before 68, which has no URLFetcher class
-    (70 is the version of the Enogis environments).
+    (70 is the version the package is developed against).
     """
     from weasyprint import default_url_fetcher
 
