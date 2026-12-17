@@ -1068,8 +1068,11 @@ def extractor(
                 "ROWS_RESTORED": df,
             },
         )
-        with open(filepath, "w") as f:
-            f.write(html)
+        if type(filepath) is str:
+            with open(filepath, "w") as f:
+                f.write(html)
+        else:
+            filepath.write(html.encode("utf-8"))
 
     elif export.file_type == "pdf":  # there should be only one sheet here
         html = render_to_string(
@@ -1080,6 +1083,9 @@ def extractor(
             },
         )
 
-        return html_to_pdf(html, filename=filepath, download=True)
+        if type(filepath) is str:
+            return html_to_pdf(html, filename=filepath, download=True)
+        # a buffer is what the caller serves: the pdf goes into it, not into a response nobody reads
+        filepath.write(html_to_pdf(html).content)
     else:
         raise Exception(_("Unknown file type, nothing was saved"))

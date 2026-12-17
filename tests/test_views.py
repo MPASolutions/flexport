@@ -124,6 +124,40 @@ def test_create_extraction_returns_a_downloadable_file(client, reader, make_expo
     assert int(response["Content-Length"]) > 0
 
 
+@pytest.fixture
+def table_template():
+    from flexport.models import ExportTemplate
+
+    template = ExportTemplate.objects.create(name="table")
+    template.template.name = "flexport_test_table.html"
+    template.save()
+    return template
+
+
+def test_create_extraction_serves_the_html_page(client, reader, make_export, appezzamento, table_template):
+    export = make_export(
+        Appezzamento, [("None", "codice", "CODICE")], file_type="html", template=table_template, file_name="dati"
+    )
+    client.force_login(reader)
+    response = client.get(reverse("flexport_create_extraction", kwargs={"id_extract": export.id}))
+    assert response.status_code == 200
+    assert response["Content-Disposition"] == 'attachment; filename="dati.html"'
+    assert appezzamento.codice in response.content.decode("utf-8")
+
+
+def test_create_extraction_serves_the_pdf_file(client, reader, make_export, appezzamento, table_template):
+    pytest.importorskip("weasyprint")
+    export = make_export(
+        Appezzamento, [("None", "codice", "CODICE")], file_type="pdf", template=table_template, file_name="dati"
+    )
+    client.force_login(reader)
+    response = client.get(reverse("flexport_create_extraction", kwargs={"id_extract": export.id}))
+    assert response.status_code == 200
+    assert response["Content-Disposition"] == 'attachment; filename="dati.pdf"'
+    assert response.content.startswith(b"%PDF")
+    assert int(response["Content-Length"]) == len(response.content)
+
+
 def test_create_extraction_refuses_who_may_not_read_the_model(client, plain, make_export, appezzamento):
     """A url carries no selection, so it asks for the whole table: that has a price."""
     export = make_export(Appezzamento, [("None", "codice", "CODICE")])
