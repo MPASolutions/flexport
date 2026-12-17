@@ -1,23 +1,30 @@
 [build-system]
-requires = ["setuptools>=61.0.0", "wheel"]
+requires = ["setuptools>=77.0.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "flexport"
 dynamic = ["version"]
-description = ""
+description = "Configurable data export for Django: Excel, CSV, PDF, HTML and geographic files from stored exports."
 authors = [
-    {name = "MPA Solutions", email = "info@mpasol.it"},
+    {name = "MPA Solutions soc. coop.", email = "info@mpasol.it"},
+    {name = "Enogis srl", email = "info@enogis.it"},
+    {name = "Arwa", email = "a.regolini@arwa.it"},
 ]
-license = {text = "GNU GPLv3 License"}
-readme = "README.rst"
+maintainers = [
+    {name = "Alessio Bazzanella", email = "bazzanella@mpasol.it"},
+    {name = "Alessandro Regolini", email = "a.regolini@arwa.it"},
+]
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+readme = {file = "README.rst", content-type = "text/x-rst"}
 requires-python = ">=3.12"
 classifiers = [
     "Environment :: Web Environment",
     "Framework :: Django",
     "Framework :: Django :: 6.0",
+    "Framework :: Django :: 6.1",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3.12",
@@ -26,17 +33,28 @@ classifiers = [
 ]
 
 dependencies = [
-    "Django",
-    "pandas",
-    "weasyprint",
+    "Django>=6.0",
+    "openpyxl>=3.1.5",
+    "pandas>=3.0",
+    "weasyprint>=68",
+    "xlsxwriter>=3.0",
 ]
-# Develop dependencies (optional)
+
 [project.optional-dependencies]
-dev = [
+# Geographic formats (zip, kml, gml, gpx, gpkg, geojson)
+geo = [
+    "fiona>=1.9",
+    "geopandas>=1.0",
+    "shapely>=2.0",
+]
+test = [
+    "pytest>=8.0",
+    "pytest-django>=4.8",
 ]
 
 [project.urls]
 Homepage = "https://github.com/MPASolutions/flexport"
+Changelog = "https://github.com/MPASolutions/flexport/blob/main/CHANGELOG.rst"
 
 [tool.setuptools]
 include-package-data = true

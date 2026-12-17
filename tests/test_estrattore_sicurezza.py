@@ -112,6 +112,7 @@ def test_xlsx_allow_formulas_setting_ripristina_il_vecchio_comportamento(make_ex
 
 
 @needs_gis
+@pytest.mark.usefixtures("geo_libs")
 def test_shapefile_internal_zip_filename_traversal_non_scrive_fuori_sandbox(make_export, tmp_path):
     """
     'basename' viene passato per os.path.basename() prima di comporre il path

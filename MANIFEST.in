@@ -1,4 +1,6 @@
 include CHANGELOG.rst
 include README.rst
+include LICENSE
+include AUTHORS.rst
 
 recursive-include flexport/ *

@@ -7,6 +7,13 @@ import pytest
 
 
 @pytest.fixture
+def geo_libs():
+    """Skip the test when the geographic extra (fiona, geopandas, shapely) is not installed."""
+    for module in ("fiona", "geopandas", "shapely"):
+        pytest.importorskip(module)
+
+
+@pytest.fixture
 def content_type():
     """Return the ContentType of a model from the test app."""
     from django.contrib.contenttypes.models import ContentType

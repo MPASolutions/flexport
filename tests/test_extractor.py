@@ -194,6 +194,7 @@ def rilievo():
 
 
 @needs_gis
+@pytest.mark.usefixtures("geo_libs")
 @pytest.mark.parametrize(
     "file_type,marker",
     [
@@ -217,6 +218,7 @@ def test_geographic_formats_are_written(make_export, rilievo, tmp_path, file_typ
 
 
 @needs_gis
+@pytest.mark.usefixtures("geo_libs")
 def test_shapefile_is_zipped(make_export, rilievo, tmp_path):
     from tests.testapp.models import Rilievo
 
@@ -227,6 +229,7 @@ def test_shapefile_is_zipped(make_export, rilievo, tmp_path):
 
 
 @needs_gis
+@pytest.mark.usefixtures("geo_libs")
 def test_a_geographic_export_without_a_geometry_column_is_refused(make_export, rilievo, tmp_path):
     from tests.testapp.models import Rilievo
 
