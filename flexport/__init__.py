@@ -1,3 +1,3 @@
-__version__ = "26.10.0"
+__version__ = "26.12.0"
 
 default_app_config = "flexport.apps.FlexportConfig"
