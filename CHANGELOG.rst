@@ -7,11 +7,18 @@ All notable changes to this project will be documented in this file.
 The format is based on `Keep a Changelog <https://keepachangelog.com/en/1.1.0/>`_.
 This project uses calendar versioning (YY.M.PATCH).
 
-[Unreleased]
-++++++++++++
+[26.12.2] 2026-12-17
+++++++++++++++++++++
+
+Fixed
+~~~~~
+
+* The pdf and html exports started from a list action (Django admin and django-webix) now reach the user: the pdf
+  download was empty and the html one failed with an error 500.
 
 Changed
 ~~~~~~~
+
 * The documentation is published on Read the Docs at https://flexport.readthedocs.io,
   built from ``.readthedocs.yaml`` and ``docs/requirements.txt``. The project URLs and the README link to it.
 
